@@ -238,10 +238,7 @@ export class StageComponent implements OnInit, OnDestroy {
         this.updatePresetsKeyMap();
         this.activatePreset(result.id);
       } catch (error) {
-        this.dialog.open(PresetNameDialogComponent, {
-          width: '320px',
-          data: { name: 'Could not import: invalid JSON preset' }
-        });
+        window.alert('Could not import this file. Please choose a valid JSVANA preset JSON file.');
       } finally {
         input.value = '';
         this.cdRef.markForCheck();
