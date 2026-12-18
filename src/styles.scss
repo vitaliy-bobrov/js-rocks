@@ -5,12 +5,14 @@
   --stompbox-bg: #fff;
   --led-color: #ba2424;
   --stompbox-label: #000;
+  --jsvana-burgundy: #651d32;
+  --jsvana-blue: #173b63;
 }
 
 html,
 body {
-  height: 100%;
-  background-color: #303030;
+  min-height: 100%;
+  background-color: #18212d;
 }
 
 body {
@@ -22,6 +24,16 @@ button {
   &:focus {
     outline: 0;
   }
+}
+
+.mat-toolbar.mat-primary {
+  background: var(--jsvana-burgundy);
+}
+
+.mat-drawer-container,
+.mat-drawer {
+  background: #18212d;
+  color: #f2f4f8;
 }
 
 .mat-drawer .mat-form-field {
@@ -53,15 +65,26 @@ button {
     transform: translateX(-50%);
     width: 74px;
     height: 74px;
-    background: #303030;
+    background: #18212d;
     top: -9px;
     border-radius: 50%;
   }
 }
 
+// Keep the pedalboard compact and make every stompbox share one footprint.
+jsr-stage > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+}
+
 jsr-stage .pedal {
-  display: inline-block;
-  margin: 12px 24px;
+  display: block;
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 jsr-stage .ng-sg-placeholder ~ .pedal {
