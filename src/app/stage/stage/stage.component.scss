@@ -1,21 +1,67 @@
 :host {
   display: grid;
-  color: #000;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 14px;
+  min-height: calc(100vh - 64px);
+  padding: 18px 16px 88px;
+  box-sizing: border-box;
+  color: #f2f4f8;
 
-  .add-button {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 1;
+  jsr-amp {
+    display: block;
+    width: min(100%, 720px);
+    margin: 0 auto 8px;
+  }
+
+  .jsvana-pedalboard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    width: min(100%, 1100px);
+    min-height: 18px;
+    margin: 0 auto;
   }
 
   .empty-board-message {
-    color: rgba(#fff, 0.8);
+    color: rgba(255, 255, 255, 0.82);
     text-align: center;
-    padding: 0 16px;
+    line-height: 1.6;
+    padding: 8px 16px;
+    margin: 0;
   }
 
   ngx-loadable {
     display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  .add-button {
+    position: static;
+    z-index: 1;
+    margin: 4px auto 0;
+    border-radius: 4px;
+    min-height: 42px;
+    padding: 0 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+
+    mat-icon {
+      margin-right: 6px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    padding: 12px 10px 84px;
+    gap: 10px;
+
+    .jsvana-pedalboard {
+      gap: 12px;
+    }
   }
 }
