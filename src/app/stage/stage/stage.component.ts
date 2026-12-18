@@ -35,24 +35,9 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class StageComponent implements OnInit, OnDestroy {
-  /**
-   * Whether the audio stream source is currently active.
-   */
   isLinePlugged = false;
-
-  /**
-   * Current stage amp and pedals configurations.
-   */
   config: Preset;
-
-  /**
-   * Currently selected preset id, empty for default preset.
-   */
   selectedPresetId: string;
-
-  /**
-   * Previously saved user presets.
-   */
   presets: PresetInfo[] = [];
 
   activeInputDevice$ = this.manager.input$;
@@ -66,9 +51,6 @@ export class StageComponent implements OnInit, OnDestroy {
     return this.manager.outputDevices;
   }
 
-  /**
-   * Effect types used to group pedals.
-   */
   readonly effectTypes = [
     'Tuner',
     'Compressor',
@@ -82,98 +64,20 @@ export class StageComponent implements OnInit, OnDestroy {
     'Reverb'
   ];
 
-  /**
-   * All available pedals meta data.
-   */
   readonly availablePedals: PedalDescriptor[] = [
-    {
-      id: 'jtu-3',
-      type: 'Tuner',
-      brand: 'JOSS',
-      name: 'Tuner',
-      model: 'JTU-3'
-    },
-    {
-      id: 'jcp-1',
-      type: 'Compressor',
-      brand: 'JOSS',
-      name: 'Lemon Squeeze',
-      model: 'JCP-1'
-    },
-    {
-      id: 'jbd-2',
-      type: 'Overdrive',
-      brand: 'JOSS',
-      name: 'Blues Driver',
-      model: 'JBD-2'
-    },
-    {
-      id: 'jod-3',
-      type: 'Overdrive',
-      brand: 'JOSS',
-      name: 'OverDrive',
-      model: 'JOD-3'
-    },
-    {
-      id: 'jds-1',
-      type: 'Distortion',
-      brand: 'JOSS',
-      name: 'Classic Distortion',
-      model: 'JDS-1'
-    },
-    {
-      id: 'jmt-2',
-      type: 'Distortion',
-      brand: 'JOSS',
-      name: 'Metal Area',
-      model: 'JMT-2'
-    },
-    {
-      id: 'js-bmf',
-      type: 'Fuzz',
-      brand: 'Ernesto-Saxophonist',
-      name: 'Massive Muff π'
-    },
-    {
-      id: 'jch-1',
-      type: 'Chorus',
-      brand: 'JOSS',
-      name: 'Cool Chorus',
-      model: 'JCH-1'
-    },
-    {
-      id: 'js-phase-pi-by-2',
-      type: 'Phaser',
-      brand: 'TSX',
-      name: 'phase π/2'
-    },
-    {
-      id: 'jtr-2',
-      type: 'Tremolo',
-      brand: 'JOSS',
-      name: 'Tremolo',
-      model: 'JTR-2'
-    },
-    {
-      id: 'soft-yellow-tremolo',
-      type: 'Tremolo',
-      brand: 'Crazy Doctor',
-      name: 'Soft Yellow Tremolo'
-    },
-    {
-      id: 'jdm-2',
-      type: 'Delay',
-      brand: 'JOSS',
-      name: 'Delay',
-      model: 'JDM-2'
-    },
-    {
-      id: 'jrv-6',
-      type: 'Reverb',
-      brand: 'JOSS',
-      name: 'Reverb',
-      model: 'JRV-6'
-    }
+    { id: 'jtu-3', type: 'Tuner', brand: 'JOSS', name: 'Tuner', model: 'JTU-3' },
+    { id: 'jcp-1', type: 'Compressor', brand: 'JOSS', name: 'Lemon Squeeze', model: 'JCP-1' },
+    { id: 'jbd-2', type: 'Overdrive', brand: 'JOSS', name: 'Blues Driver', model: 'JBD-2' },
+    { id: 'jod-3', type: 'Overdrive', brand: 'JOSS', name: 'OverDrive', model: 'JOD-3' },
+    { id: 'jds-1', type: 'Distortion', brand: 'JOSS', name: 'Classic Distortion', model: 'JDS-1' },
+    { id: 'jmt-2', type: 'Distortion', brand: 'JOSS', name: 'Metal Area', model: 'JMT-2' },
+    { id: 'js-bmf', type: 'Fuzz', brand: 'Ernesto-Saxophonist', name: 'Massive Muff π' },
+    { id: 'jch-1', type: 'Chorus', brand: 'JOSS', name: 'Cool Chorus', model: 'JCH-1' },
+    { id: 'js-phase-pi-by-2', type: 'Phaser', brand: 'TSX', name: 'phase π/2' },
+    { id: 'jtr-2', type: 'Tremolo', brand: 'JOSS', name: 'Tremolo', model: 'JTR-2' },
+    { id: 'soft-yellow-tremolo', type: 'Tremolo', brand: 'Crazy Doctor', name: 'Soft Yellow Tremolo' },
+    { id: 'jdm-2', type: 'Delay', brand: 'JOSS', name: 'Delay', model: 'JDM-2' },
+    { id: 'jrv-6', type: 'Reverb', brand: 'JOSS', name: 'Reverb', model: 'JRV-6' }
   ];
   private presetKeyMap: string[] = [''];
 
@@ -197,16 +101,10 @@ export class StageComponent implements OnInit, OnDestroy {
     this.presetsManager.setCurrentPreset(this.selectedPresetId);
   }
 
-  /**
-   * Updates input audio device.
-   */
   handleInputDeviceChange(event: MatSelectChange): void {
     this.manager.changeInputDevice(event.value);
   }
 
-  /**
-   * Updates output audio device.
-   */
   handleOutputDeviceChange(event: MatSelectChange): void {
     this.manager.changeOutputDevice(event.value);
   }
@@ -225,9 +123,6 @@ export class StageComponent implements OnInit, OnDestroy {
     this.activatePreset(id);
   }
 
-  /**
-   * Updates connect button and audio stream states.
-   */
   toggleLineConnection(): void {
     this.isLinePlugged = !this.isLinePlugged;
 
@@ -238,9 +133,6 @@ export class StageComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Reordering pedals on DnD interactions.
-   */
   dropPedal(event: NgsgOrderChange<EffectInfo>, pedal: EffectInfo): void {
     const previousIndex = event.previousOrder.indexOf(pedal);
     const currentIndex = event.currentOrder.indexOf(pedal);
@@ -248,9 +140,6 @@ export class StageComponent implements OnInit, OnDestroy {
     this.manager.moveEffect(previousIndex, currentIndex);
   }
 
-  /**
-   * Opens a dialog to define a new preset name.
-   */
   openPresetNameDialog(): void {
     const dialogRef = this.dialog.open(PresetNameDialogComponent, {
       width: '320px',
@@ -268,9 +157,6 @@ export class StageComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Saves preset to the storage.
-   */
   savePreset(name?: string): void {
     if (!name && !this.selectedPresetId) {
       return;
@@ -288,6 +174,77 @@ export class StageComponent implements OnInit, OnDestroy {
       this.presetsManager.setCurrentPreset(result.id);
       this.updatePresetsKeyMap();
     }
+  }
+
+  exportPresetJson(): void {
+    const preset = this.manager.takeSnapshot();
+    if (!preset) {
+      return;
+    }
+
+    const payload = {
+      format: 'jsvana-preset',
+      version: 1,
+      name: this.presets.find(item => item.id === this.selectedPresetId)?.name || 'JSVANA preset',
+      preset
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'jsvana-preset.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  importPresetJson(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        const preset = data && data.format === 'jsvana-preset' ? data.preset : data;
+        if (
+          !preset ||
+          !preset.cabinet ||
+          typeof preset.cabinet.model !== 'string' ||
+          !preset.cabinet.params ||
+          !Array.isArray(preset.pedals) ||
+          !preset.pedals.every(
+            pedal => pedal && typeof pedal.model === 'string' && pedal.model.length > 0
+          )
+        ) {
+          throw new Error('Invalid JSVANA preset structure');
+        }
+
+        const safePreset: Preset = {
+          cabinet: preset.cabinet,
+          pedals: preset.pedals
+        };
+        const result = this.presetsManager.addPreset(
+          safePreset,
+          typeof data.name === 'string' && data.name.trim()
+            ? data.name.trim()
+            : file.name.replace(/\.json$/i, '')
+        );
+        this.presets = result.presets;
+        this.updatePresetsKeyMap();
+        this.activatePreset(result.id);
+      } catch (error) {
+        window.alert('Could not import this file. Please choose a valid JSVANA preset JSON file.');
+      } finally {
+        input.value = '';
+        this.cdRef.markForCheck();
+      }
+    };
+    reader.readAsText(file);
   }
 
   deletePreset(): void {
@@ -352,11 +309,9 @@ export class StageComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(component.destroy$))
       .subscribe(() => this.removePedal(componentRef, pedal));
 
-    // If pedal with id doesn't exist this means we're adding WAP.
     component.info = this.availablePedals.find(
       descriptor => descriptor.id === pedal.model
     ) ?? {
-      // TODO: handle unique id.
       id: pedal.model,
       url: pedal.url,
       symbol: pedal.symbol
