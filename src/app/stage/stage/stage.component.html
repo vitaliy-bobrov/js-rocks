@@ -89,8 +89,9 @@
   Use "Add new effect" below to pick one.
 </p>
 
-<button mat-fab aria-label="Add new effect" type="button" class="add-button" color="accent" matTooltip="Add new effect" [matMenuTriggerFor]="pedalBoardMenu">
+<button mat-raised-button aria-label="Add new effect" type="button" class="add-button" color="accent" matTooltip="Add new effect" [matMenuTriggerFor]="pedalBoardMenu">
   <mat-icon svgIcon="add"></mat-icon>
+  Add new effect
 </button>
 
 <mat-menu #pedalBoardMenu="matMenu">
