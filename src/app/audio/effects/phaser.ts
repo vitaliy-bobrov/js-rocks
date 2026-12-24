@@ -40,10 +40,6 @@ export class Phaser extends Effect<PhaserSettings> {
   rate$ = this.rateSub$.asObservable();
   depth$ = this.depthSub$.asObservable();
 
-  /**
-   * Controls the volume balance between "dry" and "wet" chains.
-   * Varies between [0 .. 1], where 0 means full "dry", 1 - full "wet".
-   */
   set level(value: number) {
     this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
   }
@@ -52,9 +48,7 @@ export class Phaser extends Effect<PhaserSettings> {
    * Sets a rate in Hz for generating filers frequency shift in "wet" chain.
    */
   set rate(value: number) {
-    const rate = clamp(0, 20, value);
-    this.rateSub$.next(rate);
-    this.lfo.rate = rate;
+    this.setLfoRate(value, 20, this.rateSub$, this.lfo);
   }
 
   /**

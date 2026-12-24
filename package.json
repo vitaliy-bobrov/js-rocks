@@ -100,7 +100,7 @@
     }
   },
   "lint-staged": {
-    "*.{js,json,css,scss,md,yml,yaml,ts}": [
+    "*.{js,json,css,scss,md,yml,yaml,ts,html}": [
       "biome check --write --no-errors-on-unmatched"
     ],
     "*.{ts,html}": [

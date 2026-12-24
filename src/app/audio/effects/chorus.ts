@@ -45,30 +45,19 @@ export class Chorus extends Effect<ChorusSettings> {
   rate$ = this.rateSub$.asObservable();
   depth$ = this.depthSub$.asObservable();
 
-  /**
-   * Controls the volume balance between "dry" and "wet" chains.
-   * Varies between [0 .. 1], where 0 means full "dry", 1 - full "wet".
-   */
   set level(value: number) {
     this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
   }
 
-  /**
-   * Set a tone for "wet" channel with simple LP filter.
-   */
   set eq(value: number) {
-    const tone = clamp(0, 1, value);
-    this.eqSub$.next(tone);
-    this.eqNode.tone = tone;
+    this.setToneControl(value, this.eqNode, this.eqSub$);
   }
 
   /**
    * Sets a rate in Hz for generating delay in "wet" chain.
    */
   set rate(value: number) {
-    const rate = clamp(0, 20, value);
-    this.rateSub$.next(rate);
-    this.lfo.rate = rate;
+    this.setLfoRate(value, 20, this.rateSub$, this.lfo);
   }
 
   /**

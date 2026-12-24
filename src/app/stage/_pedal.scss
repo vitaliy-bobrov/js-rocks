@@ -54,3 +54,20 @@
     z-index: 1;
   }
 }
+
+@mixin pedal-name {
+  grid-area: name;
+  margin: 10px 8px 16px;
+  font-size: 22px;
+  line-height: 22px;
+  text-align: center;
+}
+
+@mixin stompbox-inset-shadow($outer-shadow) {
+  box-shadow:
+    inset 1px 1px 1px var(--stompbox-bg),
+    inset 3px 2px 2px rgba(255, 255, 255, 1),
+    inset -3px -2px 2px rgba(0, 0, 0, 0.25),
+    inset -1px -1px 1px var(--stompbox-bg),
+    $outer-shadow;
+}

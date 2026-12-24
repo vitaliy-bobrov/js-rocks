@@ -1,4 +1,4 @@
-<jsr-stompbox boss (remove)="remove.emit()">
+<jsr-pedal-shell [boss]="true" (remove)="remove.emit()">
   <div *ngIf="this.effect.note$ | async as note" class="pedal-layout">
     <div class="controls">
       <p class="led-label">check</p>
@@ -15,14 +15,10 @@
       <div class="sharp" [class.active]="note.symbol.length > 1">♯</div>
       <p class="lcd-sign">440 Hz</p>
     </div>
-
-    <jsr-large-switch
-      center
-      class="switch"
-      [name]="info.name"
-      [active]="effect.active$ | async"
-      [model]="info.model"
-      (switch)="effect.toggleBypass()"
-    ></jsr-large-switch>
+    <jsr-pedal-switch
+      [center]="true"
+      [effect]="effect"
+      [info]="info"
+    ></jsr-pedal-switch>
   </div>
-</jsr-stompbox>
+</jsr-pedal-shell>

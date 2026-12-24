@@ -1,14 +1,20 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  HostBinding,
+  NgModule,
+  Output
+} from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tuner } from '@audio/effects/tuner/tuner';
 import type { Active } from '@audio/interfaces/active.interface';
-import { KnobModule } from '../knob/knob.component';
-import { LargeSwitchModule } from '../large-switch/large-switch.component';
-import { LedModule } from '../led/led.component';
-import { PedalBaseComponent } from '../pedal-base.component';
+import { Subject } from 'rxjs';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { PedalEffectController } from '../pedal-effect-controller';
+import { PedalUiModule } from '../pedal-ui.module';
 import { SevenSegmentLcdModule } from '../seven-segment-lcd/seven-segment-lcd.component';
-import { StompboxModule } from '../stompbox/stompbox.component';
 import { CentsPositionPipe } from './cents-position.pipe';
 import { PitchClassNamePipe } from './pitch-class-name.pipe';
 
@@ -18,31 +24,45 @@ import { PitchClassNamePipe } from './pitch-class-name.pipe';
   styleUrls: ['./tuner.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TunerComponent extends PedalBaseComponent<Active, Tuner> {
+export class TunerComponent
+  implements OnInit, OnDestroy, PedalComponent<Active>
+{
+  @HostBinding('class.pedal')
+  pedalClassName = true;
+
+  @Output()
+  remove = new EventEmitter<void>();
+
+  destroy$ = new Subject<void>();
+
+  info: PedalDescriptor;
+
   params: Active = {
     active: false
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
-  constructor(manager: AudioContextManager) {
-    super(manager);
+  effect: Tuner;
+
+  private readonly effectController: PedalEffectController;
+
+  constructor(private manager: AudioContextManager) {
+    this.effectController = new PedalEffectController(manager);
   }
 
-  protected createEffect(): Tuner {
-    return new Tuner(this.manager.context, this.info.id, this.params);
+  ngOnInit(): void {
+    this.effect = this.effectController.attach(
+      new Tuner(this.manager.context, this.info.id, this.params)
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.effectController.detach(this.effect, this.destroy$);
   }
 }
 
 @NgModule({
   declarations: [CentsPositionPipe, TunerComponent, PitchClassNamePipe],
   bootstrap: [TunerComponent],
-  imports: [
-    CommonModule,
-    KnobModule,
-    LargeSwitchModule,
-    LedModule,
-    SevenSegmentLcdModule,
-    StompboxModule
-  ]
+  imports: [PedalUiModule, SevenSegmentLcdModule]
 })
 export class TunerModule {}

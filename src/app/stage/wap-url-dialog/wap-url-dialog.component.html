@@ -8,28 +8,15 @@
       autocomplete="off"
       required
       [(ngModel)]="data.url"
-    />
+    >
   </mat-form-field>
   <mat-form-field appearance="outline" color="accent">
     <mat-label>Node Name</mat-label>
-    <input
-      matInput
-      autocomplete="off"
-      required
-      [(ngModel)]="data.symbol"
-    />
+    <input matInput autocomplete="off" required [(ngModel)]="data.symbol">
   </mat-form-field>
 </div>
-<div mat-dialog-actions>
-  <button type="reset" mat-raised-button color="warn" (click)="onCancel()">
-    Cancel
-  </button>
-  <button
-    type="button"
-    mat-raised-button
-    color="accent"
-    [mat-dialog-close]="data"
-  >
-    Load
-  </button>
-</div>
+<jsr-dialog-actions
+  confirmLabel="Load"
+  [confirmData]="data"
+  (cancel)="onCancel()"
+></jsr-dialog-actions>

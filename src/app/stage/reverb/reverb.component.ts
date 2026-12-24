@@ -1,17 +1,22 @@
-import { CommonModule } from '@angular/common';
-import type { OnInit } from '@angular/core';
-import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  HostBinding,
+  NgModule,
+  Output
+} from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import type { ReverbSettings } from '@audio/effects/reverb';
 import { Reverb } from '@audio/effects/reverb';
-import { KnobModule } from '../knob/knob.component';
-import { LargeSwitchModule } from '../large-switch/large-switch.component';
-import { LedModule } from '../led/led.component';
-import { PedalBaseComponent } from '../pedal-base.component';
+import { Subject } from 'rxjs';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { PedalEffectController } from '../pedal-effect-controller';
+import { PedalUiModule } from '../pedal-ui.module';
 import type { SwitchOption } from '../slide-switch/slide-switch.component';
 import { SlideSwitchModule } from '../slide-switch/slide-switch.component';
-import { StompboxModule } from '../stompbox/stompbox.component';
 
 interface ReverbConvolver extends SwitchOption {
   gain: number;
@@ -24,9 +29,18 @@ interface ReverbConvolver extends SwitchOption {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReverbComponent
-  extends PedalBaseComponent<ReverbSettings, Reverb>
-  implements OnInit
+  implements OnInit, OnDestroy, PedalComponent<ReverbSettings>
 {
+  @HostBinding('class.pedal')
+  pedalClassName = true;
+
+  @Output()
+  remove = new EventEmitter<void>();
+
+  destroy$ = new Subject<void>();
+
+  info: PedalDescriptor;
+
   params: ReverbSettings = {
     level: 0.6,
     tone: 0.75,
@@ -34,6 +48,8 @@ export class ReverbComponent
     active: false,
     type: 'Hall'
   };
+
+  effect: Reverb;
 
   types: ReverbConvolver[] = [
     {
@@ -63,31 +79,34 @@ export class ReverbComponent
     }
   ];
   selectedType = this.types[3];
+  private readonly effectController: PedalEffectController;
 
   constructor(
-    manager: AudioContextManager,
+    private manager: AudioContextManager,
     private convolverService: ConvolverService
   ) {
-    super(manager);
+    this.effectController = new PedalEffectController(manager);
   }
 
-  override ngOnInit(): void {
+  ngOnInit(): void {
     this.selectedType = this.typeByLabel(this.params.type);
-    super.ngOnInit();
-  }
-
-  protected createEffect(): Reverb {
     const buffer$ = this.convolverService.loadIR(
       this.manager.context,
       this.selectedType.value
     );
-    return new Reverb(
-      this.manager.context,
-      this.info.id,
-      buffer$,
-      this.selectedType.gain,
-      this.params
+    this.effect = this.effectController.attach(
+      new Reverb(
+        this.manager.context,
+        this.info.id,
+        buffer$,
+        this.selectedType.gain,
+        this.params
+      )
     );
+  }
+
+  ngOnDestroy(): void {
+    this.effectController.detach(this.effect, this.destroy$);
   }
 
   switchType(path: string) {
@@ -114,13 +133,6 @@ export class ReverbComponent
 @NgModule({
   declarations: [ReverbComponent],
   bootstrap: [ReverbComponent],
-  imports: [
-    CommonModule,
-    KnobModule,
-    LargeSwitchModule,
-    LedModule,
-    SlideSwitchModule,
-    StompboxModule
-  ]
+  imports: [PedalUiModule, SlideSwitchModule]
 })
 export class ReverbModule {}

@@ -22,6 +22,7 @@
     <button
       type="button"
       role="menuitemradio"
+      [attr.aria-checked]="selectedPresetId === ''"
       mat-menu-item
       (click)="blankPreset()"
     >
@@ -38,6 +39,7 @@
       type="button"
       mat-menu-item
       role="menuitemradio"
+      [attr.aria-checked]="selectedPresetId === preset.id"
       *ngFor="let preset of presets"
       (click)="activatePreset(preset.id)"
     >
@@ -110,9 +112,9 @@
       [value]="activeInputDevice$ | async"
       (selectionChange)="handleInputDeviceChange($event)"
     >
-      <mat-option *ngFor="let input of inputDevices" [value]="input.id">{{
-        input.label
-      }}</mat-option>
+      <mat-option *ngFor="let input of inputDevices" [value]="input.id"
+        >{{ input.label }}</mat-option
+      >
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="fill">
@@ -121,9 +123,9 @@
       [value]="activeOutputDevice$ | async"
       (selectionChange)="handleOutputDeviceChange($event)"
     >
-      <mat-option *ngFor="let output of outputDevices" [value]="output.id">{{
-        output.label
-      }}</mat-option>
+      <mat-option *ngFor="let output of outputDevices" [value]="output.id"
+        >{{ output.label }}</mat-option
+      >
     </mat-select>
   </mat-form-field>
 </jsr-nav-configurations>
@@ -144,7 +146,7 @@
 </div>
 
 <p *ngIf="!config?.pedals?.length" class="empty-board-message mat-subheading-2">
-  No effects in you pedalboard :(<br />
+  No effects in you pedalboard :(<br>
   Use "Add new effect" button below to pick one.
 </p>
 
@@ -170,10 +172,7 @@
   >
     {{ type }}
   </button>
-  <button
-      type="button"
-      mat-menu-item
-      (click)="requestWAP()">
+  <button type="button" mat-menu-item (click)="requestWAP()">
     WAP (Web Audio Plugin)
   </button>
 </mat-menu>

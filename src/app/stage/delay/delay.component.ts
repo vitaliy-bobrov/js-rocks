@@ -1,14 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  HostBinding,
+  NgModule,
+  Output
+} from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { DelaySettings } from '@audio/effects/delay';
 import { Delay } from '@audio/effects/delay';
-import { KnobModule } from '../knob/knob.component';
-import { LargeSwitchModule } from '../large-switch/large-switch.component';
-import { LedModule } from '../led/led.component';
-import { PedalBaseComponent } from '../pedal-base.component';
-import { StompboxModule } from '../stompbox/stompbox.component';
-import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.component';
+import { Subject } from 'rxjs';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { PedalEffectController } from '../pedal-effect-controller';
+import { PedalUiModule } from '../pedal-ui.module';
 
 @Component({
   selector: 'jsr-delay',
@@ -16,7 +21,19 @@ import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.co
   styleUrls: ['./delay.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DelayComponent extends PedalBaseComponent<DelaySettings, Delay> {
+export class DelayComponent
+  implements OnInit, OnDestroy, PedalComponent<DelaySettings>
+{
+  @HostBinding('class.pedal')
+  pedalClassName = true;
+
+  @Output()
+  remove = new EventEmitter<void>();
+
+  destroy$ = new Subject<void>();
+
+  info: PedalDescriptor;
+
   params: DelaySettings = {
     level: 0.5,
     time: 160,
@@ -24,29 +41,31 @@ export class DelayComponent extends PedalBaseComponent<DelaySettings, Delay> {
     active: false
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
-  constructor(manager: AudioContextManager) {
-    super(manager);
+  effect: Delay;
+
+  private readonly effectController: PedalEffectController;
+
+  constructor(private manager: AudioContextManager) {
+    this.effectController = new PedalEffectController(manager);
   }
 
-  protected createEffect(): Delay {
-    return new Delay(this.manager.context, this.info.id, {
-      ...this.params,
-      feedbackCutoff: 2200
-    });
+  ngOnInit(): void {
+    this.effect = this.effectController.attach(
+      new Delay(this.manager.context, this.info.id, {
+        ...this.params,
+        feedbackCutoff: 2200
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.effectController.detach(this.effect, this.destroy$);
   }
 }
 
 @NgModule({
   declarations: [DelayComponent],
   bootstrap: [DelayComponent],
-  imports: [
-    CommonModule,
-    KnobModule,
-    LargeSwitchModule,
-    LedModule,
-    StompboxModule,
-    ThreeKnobLayoutModule
-  ]
+  imports: [PedalUiModule]
 })
 export class DelayModule {}

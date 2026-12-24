@@ -8,6 +8,8 @@ import type {
   IAudioContext,
   IAudioNode
 } from 'standardized-audio-context';
+import type { LFO } from './lfo';
+import type { ToneControl } from './tone';
 
 /**
  * Minimal effect information interface to extend.
@@ -186,6 +188,37 @@ export abstract class Effect<D extends Active> implements Disposable {
     wet.gain.setTargetAtTime(values[1], this.currentTime, 0.01);
 
     return gain;
+  }
+
+  protected setToneControl(
+    value: number,
+    node: ToneControl,
+    subject: BehaviorSubject<number>
+  ): void {
+    const tone = clamp(0, 1, value);
+    subject.next(tone);
+    node.tone = tone;
+  }
+
+  protected setLevelGain(
+    value: number,
+    node: GainNode<AudioContext>,
+    subject: BehaviorSubject<number>
+  ): void {
+    const gain = clamp(0, 1, value);
+    subject.next(gain);
+    node.gain.setTargetAtTime(gain, this.currentTime, 0.01);
+  }
+
+  protected setLfoRate(
+    value: number,
+    max: number,
+    subject: BehaviorSubject<number>,
+    lfo: LFO
+  ): void {
+    const rate = clamp(0, max, value);
+    subject.next(rate);
+    lfo.rate = rate;
   }
 
   /**

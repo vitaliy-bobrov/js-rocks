@@ -1,5 +1,4 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { PortalModule } from '@angular/cdk/portal';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBadgeModule } from '@angular/material/badge';
@@ -14,10 +13,12 @@ import { SharedModule } from '@shared/shared.module';
 import { NgsgModule } from 'ng-sortgrid';
 import { LoadableModule } from 'ngx-loadable';
 import { AmpComponent } from './amp/amp.component';
+import { DialogActionsModule } from './dialog-actions/dialog-actions.component';
 import { KnobModule } from './knob/knob.component';
 import { LedModule } from './led/led.component';
 import { NavConfigurationsComponent } from './nav-configurations/nav-configurations.component';
 import { PageActionsComponent } from './page-actions/page-actions.component';
+import { PortalOutletModule } from './portal-outlet/portal-outlet.component';
 import { PresetNameDialogComponent } from './preset-name-dialog/preset-name-dialog.component';
 import { PickByPropPipe } from './stage/pick-by-prop.pipe';
 import { StageComponent } from './stage/stage.component';
@@ -37,6 +38,7 @@ import { WapUrlDialogComponent } from './wap-url-dialog/wap-url-dialog.component
   imports: [
     A11yModule,
     AudioModule,
+    DialogActionsModule,
     FormsModule,
     KnobModule,
     LedModule,
@@ -138,7 +140,7 @@ import { WapUrlDialogComponent } from './wap-url-dialog/wap-url-dialog.component
     MatSelectModule,
     MatTooltipModule,
     NgsgModule,
-    PortalModule,
+    PortalOutletModule,
     SharedModule,
     StageRoutingModule
   ]

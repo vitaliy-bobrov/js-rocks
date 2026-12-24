@@ -1,3 +1,5 @@
+@import '../pedal';
+
 :host {
   --stompbox-bg: #ff811a;
   --led-size: 16px;
@@ -40,11 +42,7 @@
   }
 
   .name {
-    grid-area: name;
-    margin: 10px 8px 16px;
-    font-size: 22px;
-    line-height: 22px;
-    text-align: center;
+    @include pedal-name();
   }
 
   .switch {

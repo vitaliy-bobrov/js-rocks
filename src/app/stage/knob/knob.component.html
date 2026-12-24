@@ -1,7 +1,5 @@
 <label>
-  <ng-container *ngIf="labelPosition === 'top'">
-    {{ label }}
-  </ng-container>
+  <ng-container *ngIf="labelPosition === 'top'"> {{ label }} </ng-container>
 
   <input
     #control
@@ -12,7 +10,7 @@
     [step]="step | number"
     [value]="value | number"
     (change)="onValueChange($event)"
-  />
+  >
 
   <div
     #knob
@@ -27,7 +25,5 @@
     </div>
   </div>
 
-  <ng-container *ngIf="labelPosition === 'bottom'">
-    {{ label }}
-  </ng-container>
+  <ng-container *ngIf="labelPosition === 'bottom'"> {{ label }} </ng-container>
 </label>

@@ -48,9 +48,7 @@ export class Reverb extends Effect<ReverbSettings> {
   }
 
   set tone(value: number) {
-    const tone = clamp(0, 1, value);
-    this.toneSub$.next(tone);
-    this.toneNode.tone = tone;
+    this.setToneControl(value, this.toneNode, this.toneSub$);
   }
 
   set level(value: number) {

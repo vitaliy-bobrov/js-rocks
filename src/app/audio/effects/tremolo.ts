@@ -49,9 +49,7 @@ export class Tremolo extends Effect<TremoloSettings> {
    * Sets a rate in Hz for generating gain value.
    */
   set rate(value: number) {
-    const rate = clamp(0, 10, value);
-    this.rateSub$.next(rate);
-    this.lfo.rate = rate;
+    this.setLfoRate(value, 10, this.rateSub$, this.lfo);
   }
 
   /**

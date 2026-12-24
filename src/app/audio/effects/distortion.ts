@@ -66,15 +66,11 @@ export class Distortion extends Effect<DistortionSettings> {
   }
 
   set tone(value: number) {
-    const tone = clamp(0, 1, value);
-    this.toneSub$.next(tone);
-    this.toneNode.tone = tone;
+    this.setToneControl(value, this.toneNode, this.toneSub$);
   }
 
   set level(value: number) {
-    const gain = clamp(0, 1, value);
-    this.levelSub$.next(gain);
-    this.levelNode.gain.setTargetAtTime(gain, this.currentTime, 0.01);
+    this.setLevelGain(value, this.levelNode, this.levelSub$);
   }
 
   constructor(

@@ -17,7 +17,6 @@
       "!!**/.agents",
       "!!**/patches",
       "!!**/src/assets",
-      "!!**/*.html",
       "!!**/pnpm-lock.yaml",
       "!!**/skills-lock.json"
     ],
@@ -66,6 +65,15 @@
       "lineEnding": "lf",
       "quoteStyle": "single",
       "trailingNewline": true
+    },
+    "linter": {
+      "enabled": true
+    }
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true
     },
     "linter": {
       "enabled": true
@@ -131,6 +139,19 @@
         "rules": {
           "suspicious": {
             "noDuplicateTestHooks": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/app/stage/amp/amp.component.html",
+        "src/app/stage/stage/stage.component.html"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useAriaPropsForRole": "off"
           }
         }
       }

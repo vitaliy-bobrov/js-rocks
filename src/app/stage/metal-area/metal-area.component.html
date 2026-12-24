@@ -1,4 +1,4 @@
-<jsr-stompbox boss (remove)="remove.emit()">
+<jsr-pedal-shell [boss]="true" (remove)="remove.emit()">
   <div class="pedal-layout">
     <jsr-three-knob-layout with-plate>
       <p class="led-label">check</p>
@@ -26,14 +26,10 @@
         (valueChanged)="effect.tone = $event"
       ></jsr-knob>
     </jsr-three-knob-layout>
-
-    <jsr-large-switch
-      center
-      class="switch"
-      [name]="info.name"
-      [active]="effect.active$ | async"
-      [model]="info.model"
-      (switch)="effect.toggleBypass()"
-    ></jsr-large-switch>
+    <jsr-pedal-switch
+      [center]="true"
+      [effect]="effect"
+      [info]="info"
+    ></jsr-pedal-switch>
   </div>
-</jsr-stompbox>
+</jsr-pedal-shell>

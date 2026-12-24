@@ -1,13 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  HostBinding,
+  NgModule,
+  Output
+} from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { ChorusSettings } from '@audio/effects/chorus';
 import { Chorus } from '@audio/effects/chorus';
-import { KnobModule } from '../knob/knob.component';
-import { LargeSwitchModule } from '../large-switch/large-switch.component';
-import { LedModule } from '../led/led.component';
-import { PedalBaseComponent } from '../pedal-base.component';
-import { StompboxModule } from '../stompbox/stompbox.component';
+import { Subject } from 'rxjs';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { PedalEffectController } from '../pedal-effect-controller';
+import { PedalUiModule } from '../pedal-ui.module';
 
 @Component({
   selector: 'jsr-cool-chorus',
@@ -15,10 +21,19 @@ import { StompboxModule } from '../stompbox/stompbox.component';
   styleUrls: ['./cool-chorus.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CoolChorusComponent extends PedalBaseComponent<
-  ChorusSettings,
-  Chorus
-> {
+export class CoolChorusComponent
+  implements OnInit, OnDestroy, PedalComponent<ChorusSettings>
+{
+  @HostBinding('class.pedal')
+  pedalClassName = true;
+
+  @Output()
+  remove = new EventEmitter<void>();
+
+  destroy$ = new Subject<void>();
+
+  info: PedalDescriptor;
+
   params: ChorusSettings = {
     level: 0.5,
     eq: 0.5,
@@ -29,28 +44,31 @@ export class CoolChorusComponent extends PedalBaseComponent<
     active: false
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
-  constructor(manager: AudioContextManager) {
-    super(manager);
+  effect: Chorus;
+
+  private readonly effectController: PedalEffectController;
+
+  constructor(private manager: AudioContextManager) {
+    this.effectController = new PedalEffectController(manager);
   }
 
-  protected createEffect(): Chorus {
-    return new Chorus(this.manager.context, this.info.id, {
-      ...this.params,
-      type: 'sine'
-    });
+  ngOnInit(): void {
+    this.effect = this.effectController.attach(
+      new Chorus(this.manager.context, this.info.id, {
+        ...this.params,
+        type: 'sine'
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.effectController.detach(this.effect, this.destroy$);
   }
 }
 
 @NgModule({
   declarations: [CoolChorusComponent],
   bootstrap: [CoolChorusComponent],
-  imports: [
-    CommonModule,
-    KnobModule,
-    LargeSwitchModule,
-    LedModule,
-    StompboxModule
-  ]
+  imports: [PedalUiModule]
 })
 export class CoolChorusModule {}

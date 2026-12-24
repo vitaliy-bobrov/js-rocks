@@ -8,19 +8,11 @@
       autocomplete="off"
       required
       [(ngModel)]="data.name"
-    />
+    >
   </mat-form-field>
 </div>
-<div mat-dialog-actions>
-  <button type="reset" mat-raised-button color="warn" (click)="onCancel()">
-    Cancel
-  </button>
-  <button
-    type="button"
-    mat-raised-button
-    color="accent"
-    [mat-dialog-close]="data.name"
-  >
-    Save
-  </button>
-</div>
+<jsr-dialog-actions
+  confirmLabel="Save"
+  [confirmData]="data.name"
+  (cancel)="onCancel()"
+></jsr-dialog-actions>

@@ -31,10 +31,7 @@ export class Compressor extends Effect<CompressorSettings> {
   threshold$ = this.thresholdSub$.asObservable();
 
   set level(value: number) {
-    const gain = clamp(0, 1, value);
-    this.levelSub$.next(gain);
-
-    this.levelNode.gain.setTargetAtTime(gain, this.currentTime, 0.01);
+    this.setLevelGain(value, this.levelNode, this.levelSub$);
   }
 
   set attack(value: number) {

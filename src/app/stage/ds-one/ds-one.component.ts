@@ -1,14 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  HostBinding,
+  NgModule,
+  Output
+} from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { DistortionSettings } from '@audio/effects/distortion';
 import { Distortion } from '@audio/effects/distortion';
-import { KnobModule } from '../knob/knob.component';
-import { LargeSwitchModule } from '../large-switch/large-switch.component';
-import { LedModule } from '../led/led.component';
-import { PedalBaseComponent } from '../pedal-base.component';
-import { StompboxModule } from '../stompbox/stompbox.component';
-import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.component';
+import { Subject } from 'rxjs';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { PedalEffectController } from '../pedal-effect-controller';
+import { PedalUiModule } from '../pedal-ui.module';
 
 @Component({
   selector: 'jsr-ds-one',
@@ -16,10 +21,19 @@ import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.co
   styleUrls: ['./ds-one.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DsOneComponent extends PedalBaseComponent<
-  DistortionSettings,
-  Distortion
-> {
+export class DsOneComponent
+  implements OnInit, OnDestroy, PedalComponent<DistortionSettings>
+{
+  @HostBinding('class.pedal')
+  pedalClassName = true;
+
+  @Output()
+  remove = new EventEmitter<void>();
+
+  destroy$ = new Subject<void>();
+
+  info: PedalDescriptor;
+
   params: DistortionSettings = {
     level: 0.5,
     distortion: 0.5,
@@ -27,33 +41,35 @@ export class DsOneComponent extends PedalBaseComponent<
     active: false
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
-  constructor(manager: AudioContextManager) {
-    super(manager);
+  effect: Distortion;
+
+  private readonly effectController: PedalEffectController;
+
+  constructor(private manager: AudioContextManager) {
+    this.effectController = new PedalEffectController(manager);
   }
 
-  protected createEffect(): Distortion {
+  ngOnInit(): void {
     // Config based on Boss DS-1 analysis https://www.electrosmash.com/boss-ds1-analysis.
-    return new Distortion(this.manager.context, this.info.id, this.params, {
-      curveType: 'sunshine',
-      preFilterRange: [33, 5000],
-      toneControlType: 'mixed',
-      toneRange: [234, 1063],
-      postFilter: 8000
-    });
+    this.effect = this.effectController.attach(
+      new Distortion(this.manager.context, this.info.id, this.params, {
+        curveType: 'sunshine',
+        preFilterRange: [33, 5000],
+        toneControlType: 'mixed',
+        toneRange: [234, 1063],
+        postFilter: 8000
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.effectController.detach(this.effect, this.destroy$);
   }
 }
 
 @NgModule({
   declarations: [DsOneComponent],
   bootstrap: [DsOneComponent],
-  imports: [
-    CommonModule,
-    KnobModule,
-    LargeSwitchModule,
-    LedModule,
-    StompboxModule,
-    ThreeKnobLayoutModule
-  ]
+  imports: [PedalUiModule]
 })
 export class DsOneModule {}
