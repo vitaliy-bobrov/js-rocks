@@ -8,6 +8,7 @@ import { takeWhile, tap } from 'rxjs/operators';
 import { Effect } from '../effect';
 import { Active } from '@audio/interfaces/active.interface';
 import { Note, TunerResponseMessage } from './tuner.interface';
+import { createTunerWorker } from './tuner.worker-factory';
 
 export class Tuner extends Effect<Active> {
   private static readonly emptyNote: Note = {
@@ -40,9 +41,7 @@ export class Tuner extends Effect<Active> {
     this.connectNodes(this.processor);
     this.applyDefaults();
 
-    this.worker = new Worker(new URL('./tuner.worker', import.meta.url), {
-      type: 'module'
-    });
+    this.worker = createTunerWorker();
     this.worker.onmessage = ({ data }: TunerResponseMessage) => {
       if (this.isBypassEnabled) {
         return;

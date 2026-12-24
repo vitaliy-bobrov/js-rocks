@@ -72,18 +72,24 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "buildTarget": "js-rocks:build"
+            "browserTarget": "js-rocks:build"
           },
           "configurations": {
             "production": {
-              "buildTarget": "js-rocks:build:production"
+              "browserTarget": "js-rocks:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "js-rocks:build"
+            "browserTarget": "js-rocks:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
         },
         "deploy": {
@@ -99,8 +105,7 @@
             "main": "src/main.server.ts",
             "tsConfig": "src/tsconfig.server.json",
             "sourceMap": true,
-            "optimization": false,
-            "buildOptimizer": false
+            "optimization": false
           },
           "configurations": {
             "production": {
@@ -112,8 +117,7 @@
                 }
               ],
               "sourceMap": false,
-              "optimization": true,
-              "buildOptimizer": true
+              "optimization": true
             }
           },
           "defaultConfiguration": ""
@@ -150,10 +154,17 @@
               "devServerTarget": "js-rocks:serve:production"
             }
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["e2e/**/*.ts"]
+          }
         }
       }
     }
   },
+  "defaultProject": "js-rocks",
   "cli": {
     "analytics": "e45a4c42-f20a-4bc2-9043-93763a98e8ac"
   }
