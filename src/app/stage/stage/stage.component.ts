@@ -241,14 +241,16 @@ export class StageComponent implements OnInit, OnDestroy {
    * Opens a dialog to define a new preset name.
    */
   openPresetNameDialog(): void {
+    const trigger = this.blurActiveElement();
     const dialogRef = this.dialog.open(PresetNameDialogComponent, {
       width: '320px',
       data: { name: '' }
     });
 
-    dialogRef
-      .afterClosed()
-      .subscribe((name: string | undefined) => this.savePreset(name));
+    dialogRef.afterClosed().subscribe((name: string | undefined) => {
+      trigger?.focus();
+      this.savePreset(name);
+    });
   }
 
   requestSavePreset(): void {
@@ -309,14 +311,25 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   requestWAP(): void {
+    const trigger = this.blurActiveElement();
     const dialogRef = this.dialog.open(WapUrlDialogComponent, {
       width: '320px',
       data: { url: '' }
     });
 
-    dialogRef
-      .afterClosed()
-      .subscribe((data: WapData) => this.addWapPedal(data));
+    dialogRef.afterClosed().subscribe((data: WapData) => {
+      trigger?.focus();
+      this.addWapPedal(data);
+    });
+  }
+
+  private blurActiveElement(): HTMLElement | null {
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement) {
+      activeElement.blur();
+      return activeElement;
+    }
+    return null;
   }
 
   private addWapPedal(data: WapData): void {
