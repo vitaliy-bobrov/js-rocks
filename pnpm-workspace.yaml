@@ -1,0 +1,12 @@
+packageImportMethod: copy
+verifyDepsBeforeRun: false
+
+allowBuilds:
+  '@angular/cli': true
+  esbuild: true
+  core-js: false
+  es5-ext: false
+  husky: false
+  nice-napi: false
+  protobufjs: false
+  re2: false

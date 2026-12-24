@@ -4,7 +4,7 @@ JS Rocks - Web Audio electric guitar effects and cabinets.
 
 ## Try it now ➡ [js-rocks.web.app](https://js-rocks.web.app)
 
-[![Build Status](https://travis-ci.org/vitaliy-bobrov/js-rocks.svg?branch=main)](https://travis-ci.org/vitaliy-bobrov/js-rocks) ![GitHub](https://img.shields.io/github/license/vitaliy-bobrov/js-rocks)
+[![CI](https://github.com/vitaliy-bobrov/js-rocks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vitaliy-bobrov/js-rocks/actions/workflows/ci.yml) ![GitHub](https://img.shields.io/github/license/vitaliy-bobrov/js-rocks)
 
 ![](https://github.com/vitaliy-bobrov/js-rocks/blob/main/src/assets/og-image.jpg)
 
