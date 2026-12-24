@@ -17,7 +17,7 @@ import { MatDialogModule } from '@angular/material/dialog';
         type="reset"
         mat-raised-button
         color="warn"
-        (click)="cancel.emit()"
+        (click)="cancelAction.emit()"
       >
         Cancel
       </button>
@@ -41,7 +41,7 @@ export class DialogActionsComponent {
   confirmData: unknown;
 
   @Output()
-  cancel = new EventEmitter<void>();
+  cancelAction = new EventEmitter<void>();
 }
 
 @NgModule({

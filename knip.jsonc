@@ -17,7 +17,7 @@
   "ignoreDependencies": [
     // Pinned for @angular/fire runtime resolution (see AGENTS.md compatibility pins).
     "firebase",
-    // Pinned to the Angular 17 devkit version (see AGENTS.md compatibility pins).
+    // Pinned to the Angular 18 devkit version (see AGENTS.md compatibility pins).
     "@angular-devkit/architect",
     // Loaded by name from postcss.config.js; Knip cannot infer PostCSS plugin strings.
     "cssnano"

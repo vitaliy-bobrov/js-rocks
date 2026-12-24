@@ -6,15 +6,20 @@
 @include mat.core();
 
 // Define the theme.
-$js-rocks-primary: mat.define-palette(mat.$purple-palette, 700, 500, 800);
-$js-rocks-accent: mat.define-palette(mat.$green-palette, A200, A100, A400);
-$js-rocks-theme: mat.define-dark-theme(
+$js-rocks-primary: mat.m2-define-palette(mat.$m2-purple-palette, 700, 500, 800);
+$js-rocks-accent: mat.m2-define-palette(
+  mat.$m2-green-palette,
+  A200,
+  A100,
+  A400
+);
+$js-rocks-theme: mat.m2-define-dark-theme(
   (
     color: (
       primary: $js-rocks-primary,
       accent: $js-rocks-accent,
     ),
-    typography: mat.define-typography-config(),
+    typography: mat.m2-define-typography-config(),
     density: 0,
   )
 );

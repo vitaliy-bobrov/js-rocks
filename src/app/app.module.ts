@@ -1,4 +1,7 @@
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi
+} from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
@@ -19,12 +22,12 @@ import { AppRoutingModule } from './app-routing.module';
 
 @NgModule({
   declarations: [AppComponent],
+  bootstrap: [AppComponent],
   imports: [
     AppRoutingModule,
     SharedModule,
     BrowserModule.withServerTransition({ appId: 'serverApp' }),
     BrowserAnimationsModule,
-    HttpClientModule,
     MatButtonModule,
     MatListModule,
     MatSidenavModule,
@@ -37,8 +40,8 @@ import { AppRoutingModule } from './app-routing.module';
   ],
   providers: [
     { provide: 'googleTagManagerId', useValue: 'UA-90372372-2' },
-    { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 2500 } }
-  ],
-  bootstrap: [AppComponent]
+    { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 2500 } },
+    provideHttpClient(withInterceptorsFromDi())
+  ]
 })
 export class AppModule {}

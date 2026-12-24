@@ -63,7 +63,7 @@ describe('DialogActionsComponent', () => {
 
   it('should emit cancel event on cancel click', () => {
     const emitted = jest.fn();
-    component.cancel.subscribe(emitted);
+    component.cancelAction.subscribe(emitted);
     const cancel = (
       fixture.nativeElement as HTMLElement
     ).querySelector<HTMLButtonElement>('button[type="reset"]');
