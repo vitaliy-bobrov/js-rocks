@@ -1,20 +1,26 @@
 import type { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
-import type { SwUpdate } from '@angular/service-worker';
+import type { SwUpdate, VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 
 import { SwUpdateService } from './sw-update.service';
 
 describe('SwUpdateService', () => {
-  let available$: Subject<void>;
   let action$: Subject<void>;
   let activateUpdate: jest.Mock;
   let open: jest.Mock;
   let reload: jest.Mock;
   let service: SwUpdateService;
+  let versionUpdates$: Subject<VersionEvent>;
+
+  const versionReadyEvent: VersionEvent = {
+    type: 'VERSION_READY',
+    currentVersion: { hash: 'current' },
+    latestVersion: { hash: 'latest' }
+  };
 
   beforeEach(() => {
-    available$ = new Subject<void>();
     action$ = new Subject<void>();
+    versionUpdates$ = new Subject<VersionEvent>();
     activateUpdate = jest.fn().mockResolvedValue(undefined);
     open = jest.fn().mockReturnValue({
       onAction: () => action$
@@ -22,7 +28,7 @@ describe('SwUpdateService', () => {
     reload = jest.fn();
 
     const swUpdate = {
-      available: available$,
+      versionUpdates: versionUpdates$,
       activateUpdate
     } as unknown as SwUpdate;
     const snackBar = { open } as unknown as MatSnackBar;
@@ -40,15 +46,15 @@ describe('SwUpdateService', () => {
   });
 
   afterEach(() => {
-    available$.complete();
     action$.complete();
+    versionUpdates$.complete();
     jest.restoreAllMocks();
   });
 
   it('should open a snackbar when a new version becomes available', () => {
     service.subscribeForUpdates();
 
-    available$.next();
+    versionUpdates$.next(versionReadyEvent);
 
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(
@@ -59,7 +65,7 @@ describe('SwUpdateService', () => {
 
   it('should activate the update and reload the window when the snackbar action is triggered', async () => {
     service.subscribeForUpdates();
-    available$.next();
+    versionUpdates$.next(versionReadyEvent);
 
     action$.next();
     await Promise.resolve();
@@ -68,18 +74,41 @@ describe('SwUpdateService', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it('should ignore version events that are not ready', () => {
+    const detectedEvent: VersionEvent = {
+      type: 'VERSION_DETECTED',
+      version: { hash: 'latest' }
+    };
+    const failedEvent: VersionEvent = {
+      type: 'VERSION_INSTALLATION_FAILED',
+      version: { hash: 'latest' },
+      error: 'install failed'
+    };
+    const noNewVersionEvent: VersionEvent = {
+      type: 'NO_NEW_VERSION_DETECTED',
+      version: { hash: 'current' }
+    };
+    service.subscribeForUpdates();
+
+    versionUpdates$.next(detectedEvent);
+    versionUpdates$.next(failedEvent);
+    versionUpdates$.next(noNewVersionEvent);
+
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('should not react to availability after the service is destroyed', () => {
     service.subscribeForUpdates();
 
     service.ngOnDestroy();
-    available$.next();
+    versionUpdates$.next(versionReadyEvent);
 
     expect(open).not.toHaveBeenCalled();
   });
 
   it('should not react to a snackbar action after the service is destroyed', async () => {
     service.subscribeForUpdates();
-    available$.next();
+    versionUpdates$.next(versionReadyEvent);
 
     service.ngOnDestroy();
     action$.next();
@@ -99,7 +128,7 @@ describe('SwUpdateService', () => {
       })
     );
     service.subscribeForUpdates();
-    available$.next();
+    versionUpdates$.next(versionReadyEvent);
 
     action$.next();
     await Promise.resolve();
@@ -122,7 +151,7 @@ describe('SwUpdateService', () => {
     open.mockReturnValue(snackBarRef);
 
     service.subscribeForUpdates();
-    available$.next();
+    versionUpdates$.next(versionReadyEvent);
 
     expect(onAction).toHaveBeenCalledTimes(1);
   });

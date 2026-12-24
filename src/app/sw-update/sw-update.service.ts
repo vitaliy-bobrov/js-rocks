@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SwUpdate } from '@angular/service-worker';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -19,17 +19,22 @@ export class SwUpdateService implements OnDestroy {
   ) {}
 
   subscribeForUpdates() {
-    this.swUpdate.available.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      const snackBarRef = this.snackBar.open(
-        'Newer version of the app is available.',
-        'Refresh'
-      );
+    this.swUpdate.versionUpdates
+      .pipe(
+        filter(event => event.type === 'VERSION_READY'),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        const snackBarRef = this.snackBar.open(
+          'Newer version of the app is available.',
+          'Refresh'
+        );
 
-      snackBarRef
-        .onAction()
-        .pipe(takeUntil(this.destroy$))
-        .subscribe(() => this.activateUpdate());
-    });
+        snackBarRef
+          .onAction()
+          .pipe(takeUntil(this.destroy$))
+          .subscribe(() => this.activateUpdate());
+      });
   }
 
   ngOnDestroy() {
