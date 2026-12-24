@@ -21,7 +21,7 @@
     "duplication": "jscpd src",
     "quality": "pnpm lint && pnpm format:check && pnpm knip && pnpm duplication && pnpm test:coverage",
     "e2e": "ng e2e",
-    "deploy": "ng deploy",
+    "deploy": "pnpm build:ci && firebase deploy --only hosting:js-rocks --project js-rocks --non-interactive",
     "pwa-asset": "pwa-asset-generator -c -m ./src/manifest.webmanifest -i ./src/index.html -q 90 -b '#303030' logo.png ./src/assets/icon",
     "test:watch": "jest --watch"
   },
