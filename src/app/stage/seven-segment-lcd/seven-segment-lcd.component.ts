@@ -1,16 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-  NgModule
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BitMaskPipe } from './bit-mask.pipe';
 
 @Component({
   selector: 'jsr-seven-segment-lcd',
   templateUrl: './seven-segment-lcd.component.html',
   styleUrls: ['./seven-segment-lcd.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BitMaskPipe]
 })
 export class SevenSegmentLcdComponent {
   private static dictionary = new Map([
@@ -39,9 +35,3 @@ export class SevenSegmentLcdComponent {
     this.normalizedSymbol = SevenSegmentLcdComponent.dictionary.get(lowerValue);
   }
 }
-
-@NgModule({
-  declarations: [BitMaskPipe, SevenSegmentLcdComponent],
-  exports: [SevenSegmentLcdComponent]
-})
-export class SevenSegmentLcdModule {}

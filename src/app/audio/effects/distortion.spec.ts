@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { DistortionSettings, DistortionTuningOptions } from './distortion';
 import { Distortion } from './distortion';
@@ -50,7 +49,7 @@ function createDistortion(
 ) {
   const context = new AudioContextMock();
   const distortion = new Distortion(
-    context as unknown as AudioContext,
+    context,
     'distortion',
     { ...baseDefaults, ...overrides },
     tunings

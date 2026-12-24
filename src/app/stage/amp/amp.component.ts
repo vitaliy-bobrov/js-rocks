@@ -1,3 +1,4 @@
+import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import type {
   OnChanges,
   OnDestroy,
@@ -5,9 +6,15 @@ import type {
   SimpleChanges
 } from '@angular/core';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import { Cabinet, CabinetInfo } from '@audio/effects/cabinet';
+import { KnobComponent } from '../knob/knob.component';
+import { LedComponent } from '../led/led.component';
 
 interface CabinetModel {
   brand: string;
@@ -24,7 +31,20 @@ interface CabinetModel {
   selector: 'jsr-amp',
   templateUrl: './amp.component.html',
   styleUrls: ['./amp.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    MatIconButton,
+    MatTooltip,
+    MatMenuTrigger,
+    MatIcon,
+    MatMenu,
+    NgFor,
+    MatMenuItem,
+    NgIf,
+    KnobComponent,
+    LedComponent,
+    AsyncPipe
+  ]
 })
 export class AmpComponent implements OnInit, OnDestroy, OnChanges {
   effect: Cabinet;

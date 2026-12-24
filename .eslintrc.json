@@ -20,8 +20,7 @@
           "e2e/tsconfig.e2e.json"
         ],
         "createDefaultProgram": true,
-        "sourceType": "module",
-        "tsconfigRootDir": "."
+        "sourceType": "module"
       },
       "extends": [
         "plugin:@angular-eslint/recommended",

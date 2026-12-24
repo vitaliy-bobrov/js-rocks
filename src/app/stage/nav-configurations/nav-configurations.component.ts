@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { PortalOutletComponent } from '../portal-outlet/portal-outlet.component';
 
 @Component({
   selector: 'jsr-nav-configurations',
@@ -6,6 +7,7 @@ import { Component } from '@angular/core';
     <jsr-portal-outlet container="#nav-configurations-container">
       <ng-content></ng-content>
     </jsr-portal-outlet>
-  `
+  `,
+  imports: [PortalOutletComponent]
 })
 export class NavConfigurationsComponent {}

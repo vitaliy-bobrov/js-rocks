@@ -7,7 +7,8 @@ import { ThreeKnobLayoutComponent } from './three-knob-layout.component';
 @Component({
   selector: 'jsr-three-knob-test-host',
   template:
-    '<jsr-three-knob-layout><span class="projected">Knob</span></jsr-three-knob-layout>'
+    '<jsr-three-knob-layout><span class="projected">Knob</span></jsr-three-knob-layout>',
+  imports: [ThreeKnobLayoutComponent]
 })
 class ThreeKnobTestHostComponent {}
 
@@ -17,7 +18,7 @@ describe('ThreeKnobLayoutComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      declarations: [ThreeKnobLayoutComponent, ThreeKnobTestHostComponent]
+      imports: [ThreeKnobLayoutComponent, ThreeKnobTestHostComponent]
     }).compileComponents();
   }));
 

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import type { ElementRef } from '@angular/core';
 import {
   ChangeDetectionStrategy,
@@ -7,7 +7,6 @@ import {
   HostBinding,
   HostListener,
   Input,
-  NgModule,
   Output,
   QueryList,
   ViewChildren
@@ -22,7 +21,8 @@ export interface SwitchOption {
   selector: 'jsr-slide-switch',
   templateUrl: './slide-switch.component.html',
   styleUrls: ['./slide-switch.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgFor, NgIf]
 })
 export class SlideSwitchComponent {
   @HostBinding('attr.tabindex')
@@ -79,10 +79,3 @@ export class SlideSwitchComponent {
       : 0;
   }
 }
-
-@NgModule({
-  declarations: [SlideSwitchComponent],
-  imports: [CommonModule],
-  exports: [SlideSwitchComponent]
-})
-export class SlideSwitchModule {}

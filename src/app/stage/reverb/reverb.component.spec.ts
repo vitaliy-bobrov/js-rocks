@@ -9,8 +9,6 @@ import type { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
-import { SlideSwitchModule } from '../slide-switch/slide-switch.component';
 import { ReverbComponent } from './reverb.component';
 
 describe('ReverbComponent', () => {
@@ -27,8 +25,7 @@ describe('ReverbComponent', () => {
       .mockReturnValue(of({} as AudioBuffer));
 
     await TestBed.configureTestingModule({
-      declarations: [ReverbComponent],
-      imports: [PedalUiModule, SlideSwitchModule],
+      imports: [ReverbComponent],
       providers: [
         { provide: AudioContextManager, useValue: manager },
         { provide: ConvolverService, useValue: { loadIR } }

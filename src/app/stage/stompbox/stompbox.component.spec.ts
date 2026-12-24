@@ -3,7 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 
-import { StompboxComponent, StompboxModule } from './stompbox.component';
+import { StompboxComponent } from './stompbox.component';
 
 describe('StompboxComponent', () => {
   let component: StompboxComponent;
@@ -11,7 +11,7 @@ describe('StompboxComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      imports: [StompboxModule]
+      imports: [StompboxComponent]
     }).compileComponents();
   }));
 

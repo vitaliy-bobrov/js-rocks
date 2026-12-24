@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,13 +12,14 @@ import { Delay } from '@audio/effects/delay';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-delay',
   templateUrl: './delay.component.html',
   styleUrls: ['./delay.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class DelayComponent
   implements OnInit, OnDestroy, PedalComponent<DelaySettings>
@@ -62,10 +62,3 @@ export class DelayComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [DelayComponent],
-  bootstrap: [DelayComponent],
-  imports: [PedalUiModule]
-})
-export class DelayModule {}

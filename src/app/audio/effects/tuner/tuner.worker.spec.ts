@@ -13,6 +13,7 @@ describe('tuner worker', () => {
       .spyOn(globalThis, 'postMessage')
       .mockImplementation(() => undefined);
 
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload the worker after resetModules
     require('./tuner.worker');
 
     const calls = addEventListenerSpy.mock.calls as unknown as [

@@ -3,10 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
-import {
-  DialogActionsComponent,
-  DialogActionsModule
-} from './dialog-actions.component';
+import { DialogActionsComponent } from './dialog-actions.component';
 
 describe('DialogActionsComponent', () => {
   let component: DialogActionsComponent;
@@ -16,7 +13,7 @@ describe('DialogActionsComponent', () => {
   beforeEach(waitForAsync(() => {
     dialogRef = { close: jest.fn() };
     void TestBed.configureTestingModule({
-      imports: [DialogActionsModule],
+      imports: [DialogActionsComponent],
       providers: [
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: null }

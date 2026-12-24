@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { PhaserSettings } from './phaser';
 import { Phaser } from './phaser';
@@ -44,7 +43,7 @@ const baseDefaults: PhaserSettings = {
 
 function createPhaser(settings: PhaserSettings = baseDefaults) {
   const context = new AudioContextMock();
-  const phaser = new Phaser(context as unknown as AudioContext, 'phaser', {
+  const phaser = new Phaser(context, 'phaser', {
     ...settings
   });
   return {

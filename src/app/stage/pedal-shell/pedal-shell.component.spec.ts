@@ -4,7 +4,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 
-import { PedalShellComponent, PedalShellModule } from './pedal-shell.component';
+import { PedalShellComponent } from './pedal-shell.component';
 
 describe('PedalShellComponent', () => {
   let component: PedalShellComponent;
@@ -12,7 +12,7 @@ describe('PedalShellComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      imports: [PedalShellModule]
+      imports: [PedalShellComponent]
     }).compileComponents();
   }));
 

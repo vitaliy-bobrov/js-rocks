@@ -1,18 +1,8 @@
-import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectorRef } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
-import { DialogActionsModule } from '../dialog-actions/dialog-actions.component';
 import { PresetNameDialogComponent } from './preset-name-dialog.component';
 
 describe('PresetNameDialogComponent', () => {
@@ -25,16 +15,7 @@ describe('PresetNameDialogComponent', () => {
     close = jest.fn();
     data = { name: 'Rock' };
     void TestBed.configureTestingModule({
-      declarations: [PresetNameDialogComponent],
-      imports: [
-        A11yModule,
-        DialogActionsModule,
-        FormsModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        NoopAnimationsModule
-      ],
+      imports: [PresetNameDialogComponent],
       providers: [
         { provide: MatDialogRef, useValue: { close } },
         { provide: MAT_DIALOG_DATA, useValue: data }

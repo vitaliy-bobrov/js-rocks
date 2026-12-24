@@ -3,7 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import * as axe from 'axe-core';
 
-import { KnobComponent, KnobModule } from './knob.component';
+import { KnobComponent } from './knob.component';
 
 function createKnobRect(): DOMRect {
   return {
@@ -16,7 +16,7 @@ function createKnobRect(): DOMRect {
     x: 10,
     y: 20,
     toJSON: () => ({})
-  } as unknown as DOMRect;
+  };
 }
 
 function createPointerEvent(
@@ -48,7 +48,7 @@ describe('KnobComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      imports: [KnobModule]
+      imports: [KnobComponent]
     }).compileComponents();
   }));
 

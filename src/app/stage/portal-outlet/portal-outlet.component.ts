@@ -1,5 +1,5 @@
 import type { PortalOutlet } from '@angular/cdk/portal';
-import { CdkPortal, DomPortalOutlet, PortalModule } from '@angular/cdk/portal';
+import { CdkPortal, DomPortalOutlet } from '@angular/cdk/portal';
 import type { AfterViewInit, OnDestroy } from '@angular/core';
 import {
   ApplicationRef,
@@ -7,7 +7,6 @@ import {
   ComponentFactoryResolver,
   Injector,
   Input,
-  NgModule,
   ViewChild
 } from '@angular/core';
 
@@ -17,7 +16,8 @@ import {
     <ng-template cdkPortal>
       <ng-content></ng-content>
     </ng-template>
-  `
+  `,
+  imports: [CdkPortal]
 })
 export class PortalOutletComponent implements AfterViewInit, OnDestroy {
   @Input()
@@ -48,10 +48,3 @@ export class PortalOutletComponent implements AfterViewInit, OnDestroy {
     this.portalHost.detach();
   }
 }
-
-@NgModule({
-  declarations: [PortalOutletComponent],
-  imports: [PortalModule],
-  exports: [PortalOutletComponent]
-})
-export class PortalOutletModule {}

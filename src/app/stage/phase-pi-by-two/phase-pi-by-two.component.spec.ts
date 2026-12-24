@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Phaser } from '@audio/effects/phaser';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { PhasePiByTwoComponent } from './phase-pi-by-two.component';
 
 describe('PhasePiByTwoComponent', () => {
@@ -18,8 +17,7 @@ describe('PhasePiByTwoComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [PhasePiByTwoComponent],
-      imports: [PedalUiModule],
+      imports: [PhasePiByTwoComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

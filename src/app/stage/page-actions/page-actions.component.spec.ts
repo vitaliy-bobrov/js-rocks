@@ -1,7 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 
-import { PortalOutletModule } from '../portal-outlet/portal-outlet.component';
 import { PageActionsComponent } from './page-actions.component';
 
 describe('PageActionsComponent', () => {
@@ -11,8 +10,7 @@ describe('PageActionsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      declarations: [PageActionsComponent],
-      imports: [PortalOutletModule]
+      imports: [PageActionsComponent]
     }).compileComponents();
   }));
 

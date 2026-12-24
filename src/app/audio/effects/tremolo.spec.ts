@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { TremoloSettings } from './tremolo';
 import { Tremolo } from './tremolo';
@@ -35,7 +34,7 @@ const baseDefaults: TremoloSettings = {
 
 function createTremolo(settings: TremoloSettings = baseDefaults) {
   const context = new AudioContextMock();
-  const tremolo = new Tremolo(context as unknown as AudioContext, 'tremolo', {
+  const tremolo = new Tremolo(context, 'tremolo', {
     ...settings
   });
   return {
@@ -82,7 +81,7 @@ describe('Tremolo', () => {
       rate: 3,
       depth: 50,
       active: false
-    } as TremoloSettings);
+    });
 
     expect(internals.lfo.osc.type).toBe('sine');
     expect(internals.lfo.osc.periodicWave).toBeNull();

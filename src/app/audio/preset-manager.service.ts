@@ -17,7 +17,9 @@ export interface PresetInfo {
   name: string;
 }
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class PresetManagerService {
   static readonly CURRENT_PRESET_KEY = 'jsr_current_preset';
   static readonly PRESETS_KEY = 'jsr_presets';

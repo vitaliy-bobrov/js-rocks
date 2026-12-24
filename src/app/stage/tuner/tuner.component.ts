@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,8 +12,8 @@ import type { Active } from '@audio/interfaces/active.interface';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
-import { SevenSegmentLcdModule } from '../seven-segment-lcd/seven-segment-lcd.component';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
+import { SevenSegmentLcdComponent } from '../seven-segment-lcd/seven-segment-lcd.component';
 import { CentsPositionPipe } from './cents-position.pipe';
 import { PitchClassNamePipe } from './pitch-class-name.pipe';
 
@@ -22,7 +21,13 @@ import { PitchClassNamePipe } from './pitch-class-name.pipe';
   selector: 'jsr-tuner',
   templateUrl: './tuner.component.html',
   styleUrls: ['./tuner.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    PEDAL_UI_IMPORTS,
+    SevenSegmentLcdComponent,
+    CentsPositionPipe,
+    PitchClassNamePipe
+  ]
 })
 export class TunerComponent
   implements OnInit, OnDestroy, PedalComponent<Active>
@@ -59,10 +64,3 @@ export class TunerComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [CentsPositionPipe, TunerComponent, PitchClassNamePipe],
-  bootstrap: [TunerComponent],
-  imports: [PedalUiModule, SevenSegmentLcdModule]
-})
-export class TunerModule {}

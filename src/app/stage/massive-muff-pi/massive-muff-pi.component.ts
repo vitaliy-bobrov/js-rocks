@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,13 +12,14 @@ import { Muff } from '@audio/effects/muff';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-massive-muff-pi',
   templateUrl: './massive-muff-pi.component.html',
   styleUrls: ['./massive-muff-pi.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class MassiveMuffPiComponent
   implements OnInit, OnDestroy, PedalComponent<MuffSettings>
@@ -66,10 +66,3 @@ export class MassiveMuffPiComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [MassiveMuffPiComponent],
-  bootstrap: [MassiveMuffPiComponent],
-  imports: [PedalUiModule]
-})
-export class MassiveMuffPiModule {}

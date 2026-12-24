@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { ChorusSettings } from './chorus';
 import { Chorus } from './chorus';
@@ -51,7 +50,7 @@ const baseDefaults: ChorusSettings = {
 
 function createChorus(overrides: Partial<ChorusSettings> = {}) {
   const context = new AudioContextMock();
-  const chorus = new Chorus(context as unknown as AudioContext, 'chorus', {
+  const chorus = new Chorus(context, 'chorus', {
     ...baseDefaults,
     ...overrides
   });

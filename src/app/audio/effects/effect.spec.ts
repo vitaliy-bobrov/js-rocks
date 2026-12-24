@@ -32,11 +32,7 @@ class TestEffect extends Effect<TestSettings> {
 
 function createEffect() {
   const context = new AudioContextMock();
-  const effect = new TestEffect(
-    context as unknown as AudioContext,
-    'test-effect',
-    []
-  );
+  const effect = new TestEffect(context, 'test-effect', []);
   return { context, effect };
 }
 
@@ -46,11 +42,7 @@ function createEffectWithNodes(count: number) {
     { length: count },
     () => context.createGain() as unknown as IAudioNode<AudioContext>
   );
-  const effect = new TestEffect(
-    context as unknown as AudioContext,
-    'test-effect',
-    nodes
-  );
+  const effect = new TestEffect(context, 'test-effect', nodes);
   return { context, effect, nodes };
 }
 
@@ -179,11 +171,7 @@ describe('Effect', () => {
     const context = new AudioContextMock();
     const plain = context.createGain() as unknown as IAudioNode<AudioContext>;
     const stoppable = stoppableNode(context);
-    const effect = new TestEffect(
-      context as unknown as AudioContext,
-      'test-effect',
-      [plain, stoppable]
-    );
+    const effect = new TestEffect(context, 'test-effect', [plain, stoppable]);
     const complete = jest.fn();
     const active = jest.fn();
     effect.active$.subscribe({ next: active, complete });

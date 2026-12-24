@@ -3,11 +3,10 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatButton } from '@angular/material/button';
+import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
 
 @Component({
   selector: 'jsr-dialog-actions',
@@ -31,7 +30,8 @@ import { MatDialogModule } from '@angular/material/dialog';
       </button>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatDialogActions, MatButton, MatDialogClose]
 })
 export class DialogActionsComponent {
   @Input()
@@ -43,10 +43,3 @@ export class DialogActionsComponent {
   @Output()
   cancelAction = new EventEmitter<void>();
 }
-
-@NgModule({
-  declarations: [DialogActionsComponent],
-  imports: [MatButtonModule, MatDialogModule],
-  exports: [DialogActionsComponent]
-})
-export class DialogActionsModule {}

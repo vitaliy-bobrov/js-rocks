@@ -5,7 +5,7 @@ import { AppShellComponent } from './app-shell.component';
 describe('AppShellComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AppShellComponent]
+      imports: [AppShellComponent]
     }).compileComponents();
   });
 

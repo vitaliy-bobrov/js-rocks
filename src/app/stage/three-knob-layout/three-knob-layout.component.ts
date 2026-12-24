@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'jsr-three-knob-layout',
@@ -7,9 +7,3 @@ import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ThreeKnobLayoutComponent {}
-
-@NgModule({
-  declarations: [ThreeKnobLayoutComponent],
-  exports: [ThreeKnobLayoutComponent]
-})
-export class ThreeKnobLayoutModule {}

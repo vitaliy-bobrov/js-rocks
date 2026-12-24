@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { DelaySettings } from './delay';
 import { Delay } from './delay';
@@ -35,7 +34,7 @@ const baseDefaults: DelaySettings = {
 
 function createDelay(overrides: Partial<DelaySettings> = {}) {
   const context = new AudioContextMock();
-  const delay = new Delay(context as unknown as AudioContext, 'delay', {
+  const delay = new Delay(context, 'delay', {
     ...baseDefaults,
     ...overrides
   });

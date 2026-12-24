@@ -2,8 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   HostBinding,
-  Input,
-  NgModule
+  Input
 } from '@angular/core';
 
 @Component({
@@ -17,9 +16,3 @@ export class LedComponent {
   @HostBinding('class.active')
   active = false;
 }
-
-@NgModule({
-  declarations: [LedComponent],
-  exports: [LedComponent]
-})
-export class LedModule {}

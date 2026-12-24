@@ -4,10 +4,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 
-import {
-  LargeSwitchComponent,
-  LargeSwitchModule
-} from './large-switch.component';
+import { LargeSwitchComponent } from './large-switch.component';
 
 describe('LargeSwitchComponent', () => {
   let component: LargeSwitchComponent;
@@ -15,7 +12,7 @@ describe('LargeSwitchComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      imports: [LargeSwitchModule]
+      imports: [LargeSwitchComponent]
     }).compileComponents();
   }));
 

@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tremolo } from '@audio/effects/tremolo';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { SoftYellowTremoloComponent } from './soft-yellow-tremolo.component';
 
 describe('SoftYellowTremoloComponent', () => {
@@ -18,8 +17,7 @@ describe('SoftYellowTremoloComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [SoftYellowTremoloComponent],
-      imports: [PedalUiModule],
+      imports: [SoftYellowTremoloComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

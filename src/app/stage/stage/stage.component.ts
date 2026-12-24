@@ -1,4 +1,5 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
+import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import type { ComponentRef, OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
@@ -6,25 +7,73 @@ import {
   Component,
   HostListener
 } from '@angular/core';
+import { MatBadge } from '@angular/material/badge';
+import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatLabel } from '@angular/material/input';
+import {
+  MatMenu,
+  MatMenuContent,
+  MatMenuItem,
+  MatMenuTrigger
+} from '@angular/material/menu';
 import type { MatSelectChange } from '@angular/material/select';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { MatTooltip } from '@angular/material/tooltip';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { EffectInfo } from '@audio/effects/effect';
 import type { AudioIO } from '@audio/interfaces/audio-io.interface';
 import type { Preset, PresetInfo } from '@audio/preset-manager.service';
 import { PresetManagerService } from '@audio/preset-manager.service';
 import type { NgsgOrderChange } from 'ng-sortgrid';
+import { NgsgModule } from 'ng-sortgrid';
 import { takeUntil } from 'rxjs/operators';
+import { AmpComponent } from '../amp/amp.component';
+import {
+  LoadablePedalComponent,
+  PEDAL_LOADERS
+} from '../lazy-pedal/lazy-pedal.component';
+import { NavConfigurationsComponent } from '../nav-configurations/nav-configurations.component';
+import { PageActionsComponent } from '../page-actions/page-actions.component';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { pedalLoaders } from '../pedal-loaders';
 import { PresetNameDialogComponent } from '../preset-name-dialog/preset-name-dialog.component';
 import type { WapData } from '../wap-url-dialog/wap-url-dialog.component';
 import { WapUrlDialogComponent } from '../wap-url-dialog/wap-url-dialog.component';
+import { PickByPropPipe } from './pick-by-prop.pipe';
 
 @Component({
   selector: 'jsr-stage',
   templateUrl: './stage.component.html',
   styleUrls: ['./stage.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    PageActionsComponent,
+    MatFabButton,
+    MatTooltip,
+    MatIcon,
+    MatMenu,
+    MatMenuItem,
+    NgFor,
+    MatIconButton,
+    MatMenuTrigger,
+    MatBadge,
+    NgIf,
+    NavConfigurationsComponent,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    AmpComponent,
+    LoadablePedalComponent,
+    NgsgModule,
+    MatMenuContent,
+    AsyncPipe,
+    DecimalPipe,
+    PickByPropPipe
+  ],
+  providers: [{ provide: PEDAL_LOADERS, useValue: pedalLoaders }]
 })
 export class StageComponent implements OnInit, OnDestroy {
   /**

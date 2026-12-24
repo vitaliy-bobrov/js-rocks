@@ -1,6 +1,6 @@
 import type { Observable } from 'rxjs';
 import { of } from 'rxjs';
-import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
+import type { AudioBuffer } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { ReverbSettings } from './reverb';
 import { Reverb } from './reverb';
@@ -46,13 +46,10 @@ function createReverb(
   const buffer = { duration: 1 } as unknown as AudioBuffer;
   const buffer$ = options.buffer$ ?? of(buffer);
   const makeUpGain = options.makeUpGain ?? 3;
-  const reverb = new Reverb(
-    context as unknown as AudioContext,
-    'reverb',
-    buffer$,
-    makeUpGain,
-    { ...baseDefaults, ...options.overrides }
-  );
+  const reverb = new Reverb(context, 'reverb', buffer$, makeUpGain, {
+    ...baseDefaults,
+    ...options.overrides
+  });
   return {
     context,
     reverb,

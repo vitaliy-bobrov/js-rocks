@@ -7,17 +7,10 @@
     "postcss.config.js"
   ],
   "project": ["src/**/*.ts", "e2e/**/*.ts"],
-  // Exported Angular component classes are consumed by NgModule declarations in the same file.
-  "ignoreIssues": {
-    "src/app/stage/pedal-shell/pedal-shell.component.ts": ["exports"],
-    "src/app/stage/pedal-switch/pedal-switch.component.ts": ["exports"],
-    "src/app/stage/dialog-actions/dialog-actions.component.ts": ["exports"],
-    "src/app/stage/portal-outlet/portal-outlet.component.ts": ["exports"]
-  },
   "ignoreDependencies": [
     // Pinned for @angular/fire runtime resolution (see AGENTS.md compatibility pins).
     "firebase",
-    // Pinned to the Angular 18 devkit version (see AGENTS.md compatibility pins).
+    // Pinned to the Angular 19 devkit version (see AGENTS.md compatibility pins).
     "@angular-devkit/architect",
     // Loaded by name from postcss.config.js; Knip cannot infer PostCSS plugin strings.
     "cssnano"

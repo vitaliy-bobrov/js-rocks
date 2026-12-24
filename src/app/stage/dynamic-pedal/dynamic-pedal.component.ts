@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
@@ -6,7 +5,6 @@ import {
   ElementRef,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -62,10 +60,3 @@ export class DynamicPedalComponent
     this.manager.removeEffect(this.effect);
   }
 }
-
-@NgModule({
-  declarations: [DynamicPedalComponent],
-  bootstrap: [DynamicPedalComponent],
-  imports: [CommonModule]
-})
-export class DynamicPedalModule {}

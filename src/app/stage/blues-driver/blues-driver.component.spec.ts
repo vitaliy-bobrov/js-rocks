@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Distortion } from '@audio/effects/distortion';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { BluesDriverComponent } from './blues-driver.component';
 
 describe('BluesDriverComponent', () => {
@@ -18,8 +17,7 @@ describe('BluesDriverComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [BluesDriverComponent],
-      imports: [PedalUiModule],
+      imports: [BluesDriverComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

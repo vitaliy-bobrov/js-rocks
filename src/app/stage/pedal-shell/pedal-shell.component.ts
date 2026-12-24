@@ -3,10 +3,9 @@ import {
   Component,
   EventEmitter,
   Input,
-  NgModule,
   Output
 } from '@angular/core';
-import { StompboxModule } from '../stompbox/stompbox.component';
+import { StompboxComponent } from '../stompbox/stompbox.component';
 
 @Component({
   selector: 'jsr-pedal-shell',
@@ -25,7 +24,8 @@ import { StompboxModule } from '../stompbox/stompbox.component';
       }
     `
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [StompboxComponent]
 })
 export class PedalShellComponent {
   @Input()
@@ -34,10 +34,3 @@ export class PedalShellComponent {
   @Output()
   remove = new EventEmitter<void>();
 }
-
-@NgModule({
-  declarations: [PedalShellComponent],
-  imports: [StompboxModule],
-  exports: [PedalShellComponent]
-})
-export class PedalShellModule {}

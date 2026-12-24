@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -14,9 +13,8 @@ import { Reverb } from '@audio/effects/reverb';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 import type { SwitchOption } from '../slide-switch/slide-switch.component';
-import { SlideSwitchModule } from '../slide-switch/slide-switch.component';
 
 interface ReverbConvolver extends SwitchOption {
   gain: number;
@@ -26,7 +24,8 @@ interface ReverbConvolver extends SwitchOption {
   selector: 'jsr-reverb',
   templateUrl: './reverb.component.html',
   styleUrls: ['./reverb.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class ReverbComponent
   implements OnInit, OnDestroy, PedalComponent<ReverbSettings>
@@ -129,10 +128,3 @@ export class ReverbComponent
     return item || this.types[2];
   }
 }
-
-@NgModule({
-  declarations: [ReverbComponent],
-  bootstrap: [ReverbComponent],
-  imports: [PedalUiModule, SlideSwitchModule]
-})
-export class ReverbModule {}

@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { CompressorSettings } from './compressor';
 import { Compressor } from './compressor';
@@ -29,11 +28,10 @@ const baseDefaults: CompressorSettings = {
 
 function createCompressor(overrides: Partial<CompressorSettings> = {}) {
   const context = new AudioContextMock();
-  const compressor = new Compressor(
-    context as unknown as AudioContext,
-    'compressor',
-    { ...baseDefaults, ...overrides }
-  );
+  const compressor = new Compressor(context, 'compressor', {
+    ...baseDefaults,
+    ...overrides
+  });
   return {
     context,
     compressor,

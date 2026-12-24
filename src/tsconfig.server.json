@@ -4,8 +4,5 @@
     "outDir": "../out-tsc/app-server",
     "types": ["node"]
   },
-  "files": ["main.server.ts"],
-  "angularCompilerOptions": {
-    "entryModule": "./app/app.server.module#AppServerModule"
-  }
+  "files": ["main.server.ts"]
 }

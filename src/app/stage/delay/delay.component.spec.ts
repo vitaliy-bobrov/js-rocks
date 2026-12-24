@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Delay } from '@audio/effects/delay';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { DelayComponent } from './delay.component';
 
 describe('DelayComponent', () => {
@@ -18,8 +17,7 @@ describe('DelayComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [DelayComponent],
-      imports: [PedalUiModule],
+      imports: [DelayComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,13 +12,14 @@ import { Distortion } from '@audio/effects/distortion';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-ds-one',
   templateUrl: './ds-one.component.html',
   styleUrls: ['./ds-one.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class DsOneComponent
   implements OnInit, OnDestroy, PedalComponent<DistortionSettings>
@@ -66,10 +66,3 @@ export class DsOneComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [DsOneComponent],
-  bootstrap: [DsOneComponent],
-  imports: [PedalUiModule]
-})
-export class DsOneModule {}

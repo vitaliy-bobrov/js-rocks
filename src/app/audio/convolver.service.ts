@@ -4,7 +4,9 @@ import type { Observable } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class ConvolverService {
   private irPath = 'assets/impulses';
 

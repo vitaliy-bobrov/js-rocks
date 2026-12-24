@@ -2,10 +2,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import type { SwitchOption } from './slide-switch.component';
-import {
-  SlideSwitchComponent,
-  SlideSwitchModule
-} from './slide-switch.component';
+import { SlideSwitchComponent } from './slide-switch.component';
 
 describe('SlideSwitchComponent', () => {
   let component: SlideSwitchComponent;
@@ -18,7 +15,7 @@ describe('SlideSwitchComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      imports: [SlideSwitchModule]
+      imports: [SlideSwitchComponent]
     }).compileComponents();
   }));
 

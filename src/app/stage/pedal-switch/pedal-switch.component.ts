@@ -1,8 +1,8 @@
-import { CommonModule } from '@angular/common';
-import { Component, HostBinding, Input, NgModule } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, HostBinding, Input } from '@angular/core';
 import { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
-import { LargeSwitchModule } from '../large-switch/large-switch.component';
+import { LargeSwitchComponent } from '../large-switch/large-switch.component';
 import { PedalDescriptor } from '../pedal.interface';
 
 @Component({
@@ -27,7 +27,8 @@ import { PedalDescriptor } from '../pedal.interface';
         height: 100%;
       }
     `
-  ]
+  ],
+  imports: [LargeSwitchComponent, AsyncPipe]
 })
 export class PedalSwitchComponent {
   @HostBinding('class.switch')
@@ -42,10 +43,3 @@ export class PedalSwitchComponent {
   @Input()
   center = false;
 }
-
-@NgModule({
-  declarations: [PedalSwitchComponent],
-  imports: [CommonModule, LargeSwitchModule],
-  exports: [PedalSwitchComponent]
-})
-export class PedalSwitchModule {}

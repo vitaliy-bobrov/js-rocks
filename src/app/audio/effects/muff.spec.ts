@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { MuffSettings, MuffTuningOptions } from './muff';
 import { Muff } from './muff';
@@ -44,7 +43,7 @@ function createMuff(
 ) {
   const context = new AudioContextMock();
   const muff = new Muff(
-    context as unknown as AudioContext,
+    context,
     'muff',
     { ...baseDefaults, ...overrides },
     tunings

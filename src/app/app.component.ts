@@ -1,10 +1,14 @@
-import { isPlatformServer } from '@angular/common';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
-import { MatIconRegistry } from '@angular/material/icon';
-import { MatDrawer } from '@angular/material/sidenav';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatDrawer, MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { DomSanitizer } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { GoogleTagManagerService } from 'angular-google-tag-manager';
 import { tap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
@@ -13,7 +17,17 @@ import { SwUpdateService } from './sw-update/sw-update.service';
 @Component({
   selector: 'jsr-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
+  imports: [
+    CommonModule,
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatListModule,
+    MatSidenavModule,
+    MatToolbarModule,
+    RouterModule
+  ]
 })
 export class AppComponent implements OnInit {
   @ViewChild(MatDrawer, { static: true })

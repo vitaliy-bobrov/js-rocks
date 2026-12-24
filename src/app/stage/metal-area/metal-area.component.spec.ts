@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Distortion } from '@audio/effects/distortion';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { MetalAreaComponent } from './metal-area.component';
 
 describe('MetalAreaComponent', () => {
@@ -18,8 +17,7 @@ describe('MetalAreaComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [MetalAreaComponent],
-      imports: [PedalUiModule],
+      imports: [MetalAreaComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

@@ -47,7 +47,7 @@ function createLfo(
   max?: number
 ) {
   const context = new AudioContextMock();
-  const lfo = new LFO(context as unknown as AudioContext, type, min, max);
+  const lfo = new LFO(context, type, min, max);
   const state = lfo as unknown as LfoState;
   return { context, lfo, state };
 }

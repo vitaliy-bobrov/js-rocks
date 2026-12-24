@@ -2,26 +2,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  NgModule,
   Output
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatMiniFabButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'jsr-stompbox',
   templateUrl: './stompbox.component.html',
   styleUrls: ['./stompbox.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatMiniFabButton, MatIcon]
 })
 export class StompboxComponent {
   @Output()
   remove = new EventEmitter<void>();
 }
-
-@NgModule({
-  declarations: [StompboxComponent],
-  imports: [MatButtonModule, MatIconModule],
-  exports: [StompboxComponent]
-})
-export class StompboxModule {}

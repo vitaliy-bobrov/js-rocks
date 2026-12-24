@@ -7,8 +7,6 @@ import { Tuner } from '@audio/effects/tuner/tuner';
 import type { Note } from '@audio/effects/tuner/tuner.interface';
 import { take } from 'rxjs/operators';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
-import { SevenSegmentLcdModule } from '../seven-segment-lcd/seven-segment-lcd.component';
 import { CentsPositionPipe } from './cents-position.pipe';
 import { PitchClassNamePipe } from './pitch-class-name.pipe';
 import { TunerComponent } from './tuner.component';
@@ -23,8 +21,7 @@ describe('TunerComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [TunerComponent, CentsPositionPipe, PitchClassNamePipe],
-      imports: [PedalUiModule, SevenSegmentLcdModule],
+      imports: [TunerComponent, CentsPositionPipe, PitchClassNamePipe],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

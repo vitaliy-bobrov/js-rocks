@@ -10,7 +10,7 @@ describe('LedComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      declarations: [LedComponent]
+      imports: [LedComponent]
     }).compileComponents();
   }));
 

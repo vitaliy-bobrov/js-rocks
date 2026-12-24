@@ -1,6 +1,6 @@
 import type { Observable } from 'rxjs';
 import { BehaviorSubject, of } from 'rxjs';
-import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
+import type { AudioBuffer } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import { Cabinet } from './cabinet';
 
@@ -40,13 +40,7 @@ function createCabinet(
   const buffer$ = options.buffer$ ?? of(buffer);
   const gain = options.gain ?? 2;
   const maxGain = options.maxGain ?? 10;
-  const cabinet = new Cabinet(
-    context as unknown as AudioContext,
-    'cabinet',
-    buffer$,
-    gain,
-    maxGain
-  );
+  const cabinet = new Cabinet(context, 'cabinet', buffer$, gain, maxGain);
 
   return {
     context,

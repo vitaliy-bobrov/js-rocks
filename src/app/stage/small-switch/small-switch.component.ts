@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,18 +7,18 @@ import {
   HostBinding,
   HostListener,
   Input,
-  NgModule,
   Output,
   ViewChild
 } from '@angular/core';
 
-import { LedModule } from '../led/led.component';
+import { LedComponent } from '../led/led.component';
 
 @Component({
   selector: 'jsr-small-switch',
   templateUrl: './small-switch.component.html',
   styleUrls: ['./small-switch.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgIf, LedComponent]
 })
 export class SmallSwitchComponent {
   @HostBinding('attr.tabindex')
@@ -41,10 +41,3 @@ export class SmallSwitchComponent {
     this.control.nativeElement.focus();
   }
 }
-
-@NgModule({
-  declarations: [SmallSwitchComponent],
-  imports: [CommonModule, LedModule],
-  exports: [SmallSwitchComponent]
-})
-export class SmallSwitchModule {}

@@ -136,7 +136,7 @@ describe('StageComponent', () => {
     presetsManager.getCurrentPreset.mockReturnValue(createPreset());
 
     await TestBed.configureTestingModule({
-      declarations: [StageComponent],
+      imports: [StageComponent],
       providers: [
         { provide: MatDialog, useValue: dialog },
         { provide: ChangeDetectorRef, useValue: cdRef },

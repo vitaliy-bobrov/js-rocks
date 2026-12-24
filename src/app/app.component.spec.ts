@@ -59,7 +59,7 @@ describe('AppComponent', () => {
     router = { events: routerEvents };
 
     await TestBed.configureTestingModule({
-      declarations: [AppComponent],
+      imports: [AppComponent],
       providers: [
         { provide: MatIconRegistry, useValue: iconRegistry },
         { provide: DomSanitizer, useValue: sanitizer },

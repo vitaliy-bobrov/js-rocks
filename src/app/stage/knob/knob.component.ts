@@ -1,5 +1,5 @@
 import type { Point } from '@angular/cdk/drag-drop';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DecimalPipe, DOCUMENT, NgIf } from '@angular/common';
 import type {
   AfterViewInit,
   OnChanges,
@@ -16,11 +16,10 @@ import {
   HostListener,
   Inject,
   Input,
-  NgModule,
   Output,
   ViewChild
 } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { clamp, mapToMinMax, percentFromMinMax } from '@audio/utils';
 import { fromEvent, Subject } from 'rxjs';
 import {
@@ -36,7 +35,8 @@ import { ValueLabelPipe } from './value-label.pipe';
   selector: 'jsr-knob',
   templateUrl: './knob.component.html',
   styleUrls: ['./knob.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgIf, MatTooltip, DecimalPipe, ValueLabelPipe]
 })
 export class KnobComponent
   implements OnInit, AfterViewInit, OnChanges, OnDestroy
@@ -276,10 +276,3 @@ export class KnobComponent
     this.valueChanged.emit(rounded);
   }
 }
-
-@NgModule({
-  declarations: [KnobComponent, ValueLabelPipe],
-  imports: [CommonModule, MatTooltipModule],
-  exports: [KnobComponent, ValueLabelPipe]
-})
-export class KnobModule {}

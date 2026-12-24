@@ -1,19 +1,15 @@
-import type { ComponentRef } from '@angular/core';
+import type { ComponentRef, Type } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  NgModule,
   Output
 } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import type { PedalComponent } from '../pedal.interface';
-import type {
-  LoadablePedalLoader,
-  LoadablePedalModule
-} from './lazy-pedal.component';
+import type { LoadablePedalLoader } from './lazy-pedal.component';
 import { LoadablePedalComponent, PEDAL_LOADERS } from './lazy-pedal.component';
 
 @Component({
@@ -30,22 +26,18 @@ class TestPedalComponent implements PedalComponent<unknown> {
   remove = new EventEmitter<void>();
 }
 
-@NgModule({
-  declarations: [TestPedalComponent],
-  bootstrap: [TestPedalComponent]
-})
-class TestPedalModule {}
+type PedalComponentType = Type<PedalComponent<unknown>>;
 
 interface DeferredLoader {
-  promise: Promise<LoadablePedalModule>;
+  promise: Promise<PedalComponentType>;
   reject: (reason?: unknown) => void;
-  resolve: (value: LoadablePedalModule) => void;
+  resolve: (value: PedalComponentType) => void;
 }
 
 function createDeferredLoader(): DeferredLoader {
-  let resolve: (value: LoadablePedalModule) => void = () => undefined;
+  let resolve: (value: PedalComponentType) => void = () => undefined;
   let reject: (reason?: unknown) => void = () => undefined;
-  const promise = new Promise<LoadablePedalModule>((res, rej) => {
+  const promise = new Promise<PedalComponentType>((res, rej) => {
     resolve = res;
     reject = rej;
   });
@@ -53,15 +45,11 @@ function createDeferredLoader(): DeferredLoader {
   return { promise, reject, resolve };
 }
 
-function createModuleResult(): LoadablePedalModule {
-  return { component: TestPedalComponent, module: TestPedalModule };
-}
-
 async function configureTestBed(
   loaders: Record<string, LoadablePedalLoader>
 ): Promise<void> {
   await TestBed.configureTestingModule({
-    declarations: [LoadablePedalComponent],
+    imports: [LoadablePedalComponent],
     providers: [{ provide: PEDAL_LOADERS, useValue: loaders }]
   }).compileComponents();
 }
@@ -83,8 +71,8 @@ describe('LoadablePedalComponent', () => {
   });
 
   it('does not load until it is shown', async () => {
-    const loader = jest.fn<Promise<LoadablePedalModule>, []>(() =>
-      Promise.resolve(createModuleResult())
+    const loader = jest.fn<Promise<PedalComponentType>, []>(() =>
+      Promise.resolve(TestPedalComponent)
     );
     await configureTestBed({ test: loader });
     const fixture = createFixture('test', false);
@@ -99,9 +87,9 @@ describe('LoadablePedalComponent', () => {
     expect(loader).toHaveBeenCalledTimes(1);
   });
 
-  it('loads the pedal module and emits its component reference', async () => {
-    const loader = jest.fn<Promise<LoadablePedalModule>, []>(() =>
-      Promise.resolve(createModuleResult())
+  it('loads the pedal component and emits its component reference', async () => {
+    const loader = jest.fn<Promise<PedalComponentType>, []>(() =>
+      Promise.resolve(TestPedalComponent)
     );
     await configureTestBed({ test: loader });
     const fixture = createFixture('test');
@@ -135,7 +123,7 @@ describe('LoadablePedalComponent', () => {
   });
 
   it('leaves the view empty when loading fails', async () => {
-    const loader = jest.fn<Promise<LoadablePedalModule>, []>(() =>
+    const loader = jest.fn<Promise<PedalComponentType>, []>(() =>
       Promise.reject(new Error('load failed'))
     );
     await configureTestBed({ test: loader });
@@ -154,8 +142,8 @@ describe('LoadablePedalComponent', () => {
     const first = createDeferredLoader();
     const second = createDeferredLoader();
     const loaders = {
-      first: jest.fn<Promise<LoadablePedalModule>, []>(() => first.promise),
-      second: jest.fn<Promise<LoadablePedalModule>, []>(() => second.promise)
+      first: jest.fn<Promise<PedalComponentType>, []>(() => first.promise),
+      second: jest.fn<Promise<PedalComponentType>, []>(() => second.promise)
     };
     await configureTestBed(loaders);
     const fixture = createFixture('first');
@@ -165,14 +153,14 @@ describe('LoadablePedalComponent', () => {
     });
 
     fixture.detectChanges();
-    first.resolve(createModuleResult());
+    first.resolve(TestPedalComponent);
     await Promise.resolve();
     fixture.detectChanges();
     const firstDestroy = jest.spyOn(emitted[0], 'destroy');
 
     fixture.componentRef.setInput('model', 'second');
     fixture.detectChanges();
-    second.resolve(createModuleResult());
+    second.resolve(TestPedalComponent);
     await Promise.resolve();
     fixture.detectChanges();
 
@@ -188,8 +176,8 @@ describe('LoadablePedalComponent', () => {
     const first = createDeferredLoader();
     const second = createDeferredLoader();
     const loaders = {
-      first: jest.fn<Promise<LoadablePedalModule>, []>(() => first.promise),
-      second: jest.fn<Promise<LoadablePedalModule>, []>(() => second.promise)
+      first: jest.fn<Promise<PedalComponentType>, []>(() => first.promise),
+      second: jest.fn<Promise<PedalComponentType>, []>(() => second.promise)
     };
     await configureTestBed(loaders);
     const fixture = createFixture('first');
@@ -201,9 +189,9 @@ describe('LoadablePedalComponent', () => {
     fixture.detectChanges();
     fixture.componentRef.setInput('model', 'second');
     fixture.detectChanges();
-    second.resolve(createModuleResult());
+    second.resolve(TestPedalComponent);
     await Promise.resolve();
-    first.resolve(createModuleResult());
+    first.resolve(TestPedalComponent);
     await Promise.resolve();
     fixture.detectChanges();
 
@@ -214,9 +202,9 @@ describe('LoadablePedalComponent', () => {
     );
   });
 
-  it('destroys the loaded pedal and module on destroy', async () => {
-    const loader = jest.fn<Promise<LoadablePedalModule>, []>(() =>
-      Promise.resolve(createModuleResult())
+  it('destroys the loaded pedal on destroy', async () => {
+    const loader = jest.fn<Promise<PedalComponentType>, []>(() =>
+      Promise.resolve(TestPedalComponent)
     );
     await configureTestBed({ test: loader });
     const fixture = createFixture('test');
@@ -230,22 +218,18 @@ describe('LoadablePedalComponent', () => {
     fixture.detectChanges();
     const internal = fixture.componentInstance as unknown as {
       componentRef: ComponentRef<PedalComponent<unknown>> | null;
-      moduleRef: { destroy: () => void } | null;
     };
     const componentDestroy = jest.spyOn(emitted[0], 'destroy');
-    const moduleDestroy = jest.spyOn(internal.moduleRef, 'destroy');
 
     fixture.destroy();
 
     expect(componentDestroy).toHaveBeenCalledTimes(1);
-    expect(moduleDestroy).toHaveBeenCalledTimes(1);
     expect(internal.componentRef).toBeNull();
-    expect(internal.moduleRef).toBeNull();
   });
 
   it('ignores a pending load that resolves after destroy', async () => {
     const deferred = createDeferredLoader();
-    const loader = jest.fn<Promise<LoadablePedalModule>, []>(
+    const loader = jest.fn<Promise<PedalComponentType>, []>(
       () => deferred.promise
     );
     await configureTestBed({ test: loader });
@@ -255,7 +239,7 @@ describe('LoadablePedalComponent', () => {
 
     fixture.detectChanges();
     fixture.destroy();
-    deferred.resolve(createModuleResult());
+    deferred.resolve(TestPedalComponent);
     await Promise.resolve();
 
     expect(init).not.toHaveBeenCalled();
@@ -263,7 +247,7 @@ describe('LoadablePedalComponent', () => {
 
   it('ignores a pending rejection that arrives after destroy', async () => {
     const deferred = createDeferredLoader();
-    const loader = jest.fn<Promise<LoadablePedalModule>, []>(
+    const loader = jest.fn<Promise<PedalComponentType>, []>(
       () => deferred.promise
     );
     await configureTestBed({ test: loader });

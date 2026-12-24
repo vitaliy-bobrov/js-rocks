@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,13 +12,14 @@ import { Phaser } from '@audio/effects/phaser';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-phase-pi-by-two',
   templateUrl: './phase-pi-by-two.component.html',
   styleUrls: ['./phase-pi-by-two.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class PhasePiByTwoComponent
   implements OnInit, OnDestroy, PedalComponent<PhaserSettings>
@@ -66,10 +66,3 @@ export class PhasePiByTwoComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [PhasePiByTwoComponent],
-  bootstrap: [PhasePiByTwoComponent],
-  imports: [PedalUiModule]
-})
-export class PhasePiByTwoModule {}

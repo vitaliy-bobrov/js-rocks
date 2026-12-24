@@ -1,7 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 
-import { PortalOutletModule } from '../portal-outlet/portal-outlet.component';
 import { NavConfigurationsComponent } from './nav-configurations.component';
 
 describe('NavConfigurationsComponent', () => {
@@ -11,8 +10,7 @@ describe('NavConfigurationsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      declarations: [NavConfigurationsComponent],
-      imports: [PortalOutletModule]
+      imports: [NavConfigurationsComponent]
     }).compileComponents();
   }));
 

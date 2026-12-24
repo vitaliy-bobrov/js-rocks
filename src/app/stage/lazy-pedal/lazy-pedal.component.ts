@@ -1,19 +1,11 @@
-import type {
-  ComponentRef,
-  NgModuleRef,
-  OnChanges,
-  OnDestroy,
-  Type
-} from '@angular/core';
+import type { ComponentRef, OnChanges, OnDestroy, Type } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  createNgModule,
   EventEmitter,
   Inject,
   InjectionToken,
-  Injector,
   Input,
   Output,
   ViewChild,
@@ -21,12 +13,7 @@ import {
 } from '@angular/core';
 import type { PedalComponent } from '../pedal.interface';
 
-export interface LoadablePedalModule {
-  component: Type<PedalComponent<unknown>>;
-  module: Type<unknown>;
-}
-
-export type LoadablePedalLoader = () => Promise<LoadablePedalModule>;
+export type LoadablePedalLoader = () => Promise<Type<PedalComponent<unknown>>>;
 
 export const PEDAL_LOADERS = new InjectionToken<
   Record<string, LoadablePedalLoader>
@@ -50,7 +37,6 @@ export class LoadablePedalComponent implements OnChanges, OnDestroy {
   @ViewChild('content', { read: ViewContainerRef, static: true })
   content: ViewContainerRef;
 
-  private moduleRef: NgModuleRef<unknown> | null = null;
   private componentRef: ComponentRef<PedalComponent<unknown>> | null = null;
   private loadId = 0;
   private destroyed = false;
@@ -58,7 +44,6 @@ export class LoadablePedalComponent implements OnChanges, OnDestroy {
   constructor(
     @Inject(PEDAL_LOADERS)
     private readonly loaders: Record<string, LoadablePedalLoader>,
-    private readonly injector: Injector,
     private readonly cdRef: ChangeDetectorRef
   ) {}
 
@@ -87,16 +72,13 @@ export class LoadablePedalComponent implements OnChanges, OnDestroy {
     }
 
     try {
-      const { component, module } = await loader();
+      const component = await loader();
 
       if (this.destroyed || loadId !== this.loadId) {
         return;
       }
 
-      this.moduleRef = createNgModule(module, this.injector);
-      this.componentRef = this.content.createComponent(component, {
-        ngModuleRef: this.moduleRef
-      });
+      this.componentRef = this.content.createComponent(component);
       this.init.emit(this.componentRef);
       this.cdRef.markForCheck();
     } catch {
@@ -110,8 +92,6 @@ export class LoadablePedalComponent implements OnChanges, OnDestroy {
 
   private destroyView(): void {
     this.componentRef?.destroy();
-    this.moduleRef?.destroy();
     this.componentRef = null;
-    this.moduleRef = null;
   }
 }

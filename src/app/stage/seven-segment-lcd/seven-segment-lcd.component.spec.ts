@@ -10,7 +10,7 @@ describe('SevenSegmentLcdComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      declarations: [SevenSegmentLcdComponent, BitMaskPipe]
+      imports: [SevenSegmentLcdComponent, BitMaskPipe]
     }).compileComponents();
   }));
 

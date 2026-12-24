@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Muff } from '@audio/effects/muff';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { MassiveMuffPiComponent } from './massive-muff-pi.component';
 
 describe('MassiveMuffPiComponent', () => {
@@ -18,8 +17,7 @@ describe('MassiveMuffPiComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [MassiveMuffPiComponent],
-      imports: [PedalUiModule],
+      imports: [MassiveMuffPiComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

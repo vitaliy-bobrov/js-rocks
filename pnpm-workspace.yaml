@@ -4,6 +4,7 @@ verifyDepsBeforeRun: false
 allowBuilds:
   "@angular/cli": true
   "@parcel/watcher": false
+  "@firebase/util": false
   esbuild: true
   core-js: false
   core-js-pure: false

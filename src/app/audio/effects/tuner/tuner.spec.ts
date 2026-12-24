@@ -1,4 +1,3 @@
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import { Tuner } from './tuner';
 import type { Note } from './tuner.interface';
@@ -40,7 +39,7 @@ const noteA: Note = {
 
 function createTuner() {
   const context = new AudioContextMock();
-  const tuner = new Tuner(context as unknown as AudioContext, 'tuner', {
+  const tuner = new Tuner(context, 'tuner', {
     active: false
   });
   return {

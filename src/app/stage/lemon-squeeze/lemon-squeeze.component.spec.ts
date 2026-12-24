@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Compressor } from '@audio/effects/compressor';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { LemonSqueezeComponent } from './lemon-squeeze.component';
 
 describe('LemonSqueezeComponent', () => {
@@ -18,8 +17,7 @@ describe('LemonSqueezeComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [LemonSqueezeComponent],
-      imports: [PedalUiModule],
+      imports: [LemonSqueezeComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

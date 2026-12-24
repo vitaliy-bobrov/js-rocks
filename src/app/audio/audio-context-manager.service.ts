@@ -35,7 +35,9 @@ interface AudioConstraints extends MediaTrackConstraints {
   latency?: number;
 }
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class AudioContextManager implements OnDestroy {
   static readonly CURRENT_INPUT_KEY = 'jsr_current_input';
   static readonly CURRENT_OUTPUT_KEY = 'jsr_current_output';
@@ -57,7 +59,7 @@ export class AudioContextManager implements OnDestroy {
   private isWapSdkLoaded = false;
 
   private get sinkAudioElement(): MediaElementWithSinkId {
-    return this.audioElement as unknown as MediaElementWithSinkId;
+    return this.audioElement;
   }
 
   readonly master$ = this.masterSub$.asObservable();
@@ -84,7 +86,7 @@ export class AudioContextManager implements OnDestroy {
   }
 
   private get mediaDevices(): MediaDevices {
-    return (navigator as unknown as Navigator).mediaDevices;
+    return navigator.mediaDevices;
   }
 
   constructor(private storage: LocalStorageService) {

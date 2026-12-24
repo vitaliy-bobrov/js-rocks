@@ -1,4 +1,3 @@
-import type { AudioContext } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import { MixedTone, StandardTone } from './tone';
 
@@ -11,7 +10,7 @@ interface FilterState {
 
 function createStandardTone(range?: [number, number]) {
   const context = new AudioContextMock();
-  const tone = new StandardTone(context as unknown as AudioContext, range);
+  const tone = new StandardTone(context, range);
   const filter = (
     tone as unknown as {
       filter: FilterState;
@@ -35,7 +34,7 @@ interface MixedToneState {
 
 function createMixedTone(range?: [number, number]) {
   const context = new AudioContextMock();
-  const tone = new MixedTone(context as unknown as AudioContext, range);
+  const tone = new MixedTone(context, range);
   const state = tone as unknown as MixedToneState;
   return { context, tone, state };
 }

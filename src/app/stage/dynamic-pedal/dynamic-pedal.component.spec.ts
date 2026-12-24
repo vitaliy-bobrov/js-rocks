@@ -15,7 +15,7 @@ describe('DynamicPedalComponent', () => {
     manager = createAudioContextManagerMock();
 
     await TestBed.configureTestingModule({
-      declarations: [DynamicPedalComponent],
+      imports: [DynamicPedalComponent],
       providers: [{ provide: AudioContextManager, useValue: manager }]
     }).compileComponents();
   });

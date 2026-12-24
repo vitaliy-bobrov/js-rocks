@@ -2,10 +2,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 
-import {
-  SmallSwitchComponent,
-  SmallSwitchModule
-} from './small-switch.component';
+import { SmallSwitchComponent } from './small-switch.component';
 
 describe('SmallSwitchComponent', () => {
   let component: SmallSwitchComponent;
@@ -13,7 +10,7 @@ describe('SmallSwitchComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      imports: [SmallSwitchModule]
+      imports: [SmallSwitchComponent]
     }).compileComponents();
   }));
 

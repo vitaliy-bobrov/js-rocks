@@ -6,17 +6,17 @@ import {
   HostBinding,
   HostListener,
   Input,
-  NgModule,
   Output,
   ViewChild
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'jsr-large-switch',
   templateUrl: './large-switch.component.html',
   styleUrls: ['./large-switch.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIcon]
 })
 export class LargeSwitchComponent {
   @HostBinding('attr.tabindex')
@@ -42,10 +42,3 @@ export class LargeSwitchComponent {
     this.control.nativeElement.focus();
   }
 }
-
-@NgModule({
-  declarations: [LargeSwitchComponent],
-  imports: [MatIconModule],
-  exports: [LargeSwitchComponent]
-})
-export class LargeSwitchModule {}

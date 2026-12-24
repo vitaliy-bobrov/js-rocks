@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,13 +12,14 @@ import { Tremolo } from '@audio/effects/tremolo';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-soft-yellow-tremolo',
   templateUrl: './soft-yellow-tremolo.component.html',
   styleUrls: ['./soft-yellow-tremolo.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class SoftYellowTremoloComponent
   implements OnInit, OnDestroy, PedalComponent<TremoloSettings>
@@ -60,10 +60,3 @@ export class SoftYellowTremoloComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [SoftYellowTremoloComponent],
-  bootstrap: [SoftYellowTremoloComponent],
-  imports: [PedalUiModule]
-})
-export class SoftYellowTremoloModule {}

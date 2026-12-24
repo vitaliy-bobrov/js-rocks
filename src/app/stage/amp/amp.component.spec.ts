@@ -1,10 +1,7 @@
 import { SimpleChange } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
@@ -14,7 +11,6 @@ import type { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
-import { PedalUiModule } from '../pedal-ui.module';
 import { AmpComponent } from './amp.component';
 
 describe('AmpComponent', () => {
@@ -31,14 +27,7 @@ describe('AmpComponent', () => {
       .mockReturnValue(of({} as AudioBuffer));
 
     await TestBed.configureTestingModule({
-      declarations: [AmpComponent],
-      imports: [
-        PedalUiModule,
-        MatButtonModule,
-        MatIconModule,
-        MatMenuModule,
-        MatTooltipModule
-      ],
+      imports: [AmpComponent],
       providers: [
         { provide: AudioContextManager, useValue: manager },
         { provide: ConvolverService, useValue: { loadIR } }

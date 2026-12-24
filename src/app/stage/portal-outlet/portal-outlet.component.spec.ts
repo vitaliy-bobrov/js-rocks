@@ -1,4 +1,3 @@
-import { PortalModule } from '@angular/cdk/portal';
 import { Component } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
@@ -11,7 +10,8 @@ import { PortalOutletComponent } from './portal-outlet.component';
     <jsr-portal-outlet container="#portal-test-target">
       <span class="projected">Portal</span>
     </jsr-portal-outlet>
-  `
+  `,
+  imports: [PortalOutletComponent]
 })
 class PortalOutletTestHostComponent {}
 
@@ -22,8 +22,7 @@ describe('PortalOutletComponent', () => {
 
   beforeEach(waitForAsync(() => {
     void TestBed.configureTestingModule({
-      declarations: [PortalOutletComponent, PortalOutletTestHostComponent],
-      imports: [PortalModule]
+      imports: [PortalOutletComponent, PortalOutletTestHostComponent]
     }).compileComponents();
   }));
 

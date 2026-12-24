@@ -4,7 +4,6 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  NgModule,
   Output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
@@ -13,13 +12,14 @@ import { Distortion } from '@audio/effects/distortion';
 import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
-import { PedalUiModule } from '../pedal-ui.module';
+import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-blues-driver',
   templateUrl: './blues-driver.component.html',
   styleUrls: ['./blues-driver.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PEDAL_UI_IMPORTS]
 })
 export class BluesDriverComponent
   implements OnInit, OnDestroy, PedalComponent<DistortionSettings>
@@ -61,10 +61,3 @@ export class BluesDriverComponent
     this.effectController.detach(this.effect, this.destroy$);
   }
 }
-
-@NgModule({
-  declarations: [BluesDriverComponent],
-  bootstrap: [BluesDriverComponent],
-  imports: [PedalUiModule]
-})
-export class BluesDriverModule {}
