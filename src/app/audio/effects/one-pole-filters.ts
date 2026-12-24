@@ -8,7 +8,10 @@ export interface IIRCoefficients {
 /**
  * Creates one-pole low pass IIR filter coefficients for cut-off frequency.
  */
-export function onePoleLowpass(frequency: number, sampleRate: number): IIRCoefficients {
+export function onePoleLowpass(
+  frequency: number,
+  sampleRate: number
+): IIRCoefficients {
   const t = 1 / (2 * Math.PI * frequency);
   const a0 = 1 / (t * sampleRate);
   const b1 = a0 - 1;
@@ -22,7 +25,10 @@ export function onePoleLowpass(frequency: number, sampleRate: number): IIRCoeffi
 /**
  * Creates one-pole high pass IIR filter coefficients for cut-off frequency.
  */
-export function onePoleHighpass(frequency: number, sampleRate: number): IIRCoefficients {
+export function onePoleHighpass(
+  frequency: number,
+  sampleRate: number
+): IIRCoefficients {
   const t = 1 / (2 * Math.PI * frequency);
   const b1 = 1 / (t * sampleRate) - 1;
 

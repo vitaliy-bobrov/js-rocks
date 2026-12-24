@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { StageComponent } from './stage.component';
 
@@ -7,10 +8,9 @@ xdescribe('StageComponent', () => {
   let fixture: ComponentFixture<StageComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ StageComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [StageComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

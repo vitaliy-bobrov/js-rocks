@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SmallSwitchComponent } from './small-switch.component';
 
@@ -7,10 +8,9 @@ xdescribe('SmallSwitchComponent', () => {
   let fixture: ComponentFixture<SmallSwitchComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ SmallSwitchComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [SmallSwitchComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

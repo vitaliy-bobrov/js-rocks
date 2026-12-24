@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { WapUrlDialogComponent } from './wap-url-dialog.component';
 
@@ -8,9 +9,8 @@ xdescribe('WapUrlDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ WapUrlDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [WapUrlDialogComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

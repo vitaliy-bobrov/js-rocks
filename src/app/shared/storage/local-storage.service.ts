@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Storage } from './storage.interface';
+import type { Storage } from './storage.interface';
 
 @Injectable({
   providedIn: 'root'

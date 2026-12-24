@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BluesDriverComponent } from './blues-driver.component';
 
@@ -7,10 +8,9 @@ xdescribe('BluesDriverComponent', () => {
   let fixture: ComponentFixture<BluesDriverComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ BluesDriverComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [BluesDriverComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

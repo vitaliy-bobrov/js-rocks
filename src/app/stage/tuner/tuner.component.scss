@@ -1,17 +1,17 @@
+@import '../pedal';
+
 :host {
   --stompbox-bg: #eef0e5;
   --stompbox-label: #fff;
-  display: block;
 
-  .pedal-layout {
-    display: grid;
-    grid-template-areas: 'controls' 'switch';
-    grid-template-rows: 1fr 65%;
-    height: 100%;
-  }
+  @include pedal-shell();
 
   .controls {
-    display: grid;
+    @include pedal-controls-surface(
+      linear-gradient(125deg, #353535, #353535 25%, #000 27%),
+      $padding: 10px 6px 4px,
+      $justify-items: center
+    );
     grid-template-areas:
       '.   .  led label .'
       'minus . zero . plus'
@@ -19,26 +19,6 @@
       '. lcd lcd lcd sharp'
       '. lcd-sign lcd-sign lcd-sign .';
     grid-auto-columns: 1fr 1fr auto 1fr 1fr;
-    justify-items: center;
-    text-align: center;
-    padding: 10px 6px 4px;
-    position: relative;
-
-    &:before {
-      content: '';
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      bottom: 4px;
-      left: 6px;
-      border-radius: 0.25em;
-      background-image: linear-gradient(125deg, #353535, #353535 25%, #000 27%);
-      z-index: 0;
-    }
-
-    > * {
-      z-index: 1;
-    }
   }
 
   p {
@@ -49,10 +29,7 @@
   }
 
   .led-label {
-    grid-area: label;
-    font-size: 9px;
     text-align: left;
-    text-transform: uppercase;
     margin: 0 0 0 6px;
     justify-self: start;
   }
@@ -111,7 +88,8 @@
       right: 0;
       bottom: 0;
       left: 0;
-      box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.4),
+      box-shadow:
+        inset 2px 2px 3px rgba(255, 255, 255, 0.4),
         inset -3px -2px 2px rgba(0, 0, 0, 0.3),
         inset 2px -2px 2px rgba(0, 0, 0, 0.55);
       border-radius: 6px;
@@ -126,7 +104,9 @@
         var(--cents-led) 42%,
         var(--cents-led) 42%
       );
-      box-shadow: 0 0 4px var(--cents-led), 0 0 16px white,
+      box-shadow:
+        0 0 4px var(--cents-led),
+        0 0 16px white,
         0 0 16px var(--cents-led);
     }
 
@@ -159,6 +139,5 @@
 
   .switch {
     --stompbox-label: #f02d02;
-    grid-area: switch;
   }
 }

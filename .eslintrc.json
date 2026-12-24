@@ -1,9 +1,15 @@
 {
   "root": true,
-  "ignorePatterns": ["projects/**/*"],
+  "ignorePatterns": [
+    "dist/**",
+    "coverage/**",
+    ".angular/**",
+    "node_modules/**"
+  ],
   "overrides": [
     {
       "files": ["*.ts"],
+      "parser": "@typescript-eslint/parser",
       "parserOptions": {
         "project": [
           "tsconfig.json",
@@ -13,12 +19,33 @@
           "tsconfig.worker.json",
           "e2e/tsconfig.e2e.json"
         ],
-        "createDefaultProgram": true
+        "createDefaultProgram": true,
+        "sourceType": "module",
+        "tsconfigRootDir": "."
       },
       "extends": [
         "plugin:@angular-eslint/recommended",
-        "plugin:@angular-eslint/template/process-inline-templates"
+        "plugin:@angular-eslint/template/process-inline-templates",
+        "plugin:@typescript-eslint/recommended",
+        "plugin:@typescript-eslint/recommended-requiring-type-checking",
+        "plugin:@typescript-eslint/strict"
       ],
+      "plugins": ["import"],
+      "settings": {
+        "import/resolver": {
+          "typescript": {
+            "alwaysTryTypes": true,
+            "project": [
+              "tsconfig.json",
+              "src/tsconfig.app.json",
+              "src/tsconfig.server.json",
+              "tsconfig.spec.json",
+              "tsconfig.worker.json",
+              "e2e/tsconfig.e2e.json"
+            ]
+          }
+        }
+      },
       "rules": {
         "@angular-eslint/directive-selector": [
           "error",
@@ -27,13 +54,45 @@
         "@angular-eslint/component-selector": [
           "error",
           { "type": "element", "prefix": "jsr", "style": "kebab-case" }
-        ]
+        ],
+        "@typescript-eslint/consistent-type-imports": [
+          "error",
+          { "prefer": "type-imports", "fixStyle": "separate-type-imports" }
+        ],
+        "@typescript-eslint/no-import-type-side-effects": "error",
+        "@typescript-eslint/no-extraneous-class": [
+          "error",
+          { "allowWithDecorator": true }
+        ],
+        "@typescript-eslint/no-unnecessary-condition": "off",
+        "@typescript-eslint/prefer-nullish-coalescing": "off",
+        "import/no-cycle": ["error", { "maxDepth": 10 }],
+        "import/no-duplicates": "error",
+        "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+        "import/no-self-import": "error",
+        "import/no-unresolved": "error",
+        "import/no-useless-path-segments": "error"
       }
     },
     {
       "files": ["*.html"],
+      "parser": "@angular-eslint/template-parser",
       "extends": ["plugin:@angular-eslint/template/recommended"],
-      "rules": {}
+      "rules": {
+        "@angular-eslint/template/accessibility-alt-text": "error",
+        "@angular-eslint/template/accessibility-elements-content": "error",
+        "@angular-eslint/template/accessibility-label-for": "error",
+        "@angular-eslint/template/accessibility-label-has-associated-control": "error",
+        "@angular-eslint/template/accessibility-table-scope": "error",
+        "@angular-eslint/template/accessibility-valid-aria": "error",
+        "@angular-eslint/template/button-has-type": "error",
+        "@angular-eslint/template/click-events-have-key-events": "error",
+        "@angular-eslint/template/mouse-events-have-key-events": "error",
+        "@angular-eslint/template/no-any": "error",
+        "@angular-eslint/template/no-autofocus": "error",
+        "@angular-eslint/template/no-distracting-elements": "error",
+        "@angular-eslint/template/no-positive-tabindex": "error"
+      }
     }
   ]
 }

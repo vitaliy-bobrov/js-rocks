@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import { TunerRequestMessage, TunerResponse } from './tuner.interface';
+import type { TunerRequestMessage, TunerResponse } from './tuner.interface';
 
 const middleA = 440;
 const semitone = 69;
@@ -72,7 +72,7 @@ function findNote(frequency: number) {
  * Returns note standard musical frequency.
  */
 function getStandardFrequency(note: number) {
-  return middleA * Math.pow(2, (note - semitone) / 12);
+  return middleA * 2 ** ((note - semitone) / 12);
 }
 
 /**

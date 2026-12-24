@@ -1,17 +1,19 @@
+import type { Active } from '@audio/interfaces/active.interface';
+import { clamp, dBToGain } from '@audio/utils';
+import { BehaviorSubject } from 'rxjs';
+import type { AudioContext } from 'standardized-audio-context';
 import {
-  AudioContext,
   GainNode,
   IIRFilterNode,
   WaveShaperNode
 } from 'standardized-audio-context';
-import { BehaviorSubject } from 'rxjs';
-
-import { Effect, EffectInfo } from './effect';
-import { clamp, dBToGain } from '@audio/utils';
-import { CurveType, makeDistortionCurve } from './distortion-curves';
-import { ToneControl, MixedTone } from './tone';
-import { onePoleLowpass, onePoleHighpass } from './one-pole-filters';
-import { Active } from '@audio/interfaces/active.interface';
+import type { CurveType } from './distortion-curves';
+import { makeDistortionCurve } from './distortion-curves';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
+import { onePoleHighpass, onePoleLowpass } from './one-pole-filters';
+import type { ToneControl } from './tone';
+import { MixedTone } from './tone';
 
 export interface MuffTuningOptions {
   curveType: CurveType;
@@ -27,7 +29,7 @@ export interface MuffSettings extends Active {
   tone: number;
 }
 
-export interface MuffInfo extends EffectInfo {
+interface MuffInfo extends EffectInfo {
   params: MuffSettings;
 }
 

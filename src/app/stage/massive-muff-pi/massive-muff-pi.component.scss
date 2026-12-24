@@ -55,9 +55,13 @@
     font-size: 22px;
     line-height: 22px;
     text-align: center;
-    text-shadow: 1px 1px var(--muff-color), -1px -1px var(--muff-color),
-      -1px 1px var(--muff-color), 1px -1px var(--muff-color),
-      -2px 1px var(--muff-color), -3px 2px var(--muff-color),
+    text-shadow:
+      1px 1px var(--muff-color),
+      -1px -1px var(--muff-color),
+      -1px 1px var(--muff-color),
+      1px -1px var(--muff-color),
+      -2px 1px var(--muff-color),
+      -3px 2px var(--muff-color),
       -2px 3px var(--muff-color);
   }
 

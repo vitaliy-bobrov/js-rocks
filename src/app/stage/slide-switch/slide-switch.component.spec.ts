@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SlideSwitchComponent } from './slide-switch.component';
 
@@ -7,10 +8,9 @@ xdescribe('SlideSwitchComponent', () => {
   let fixture: ComponentFixture<SlideSwitchComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ SlideSwitchComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [SlideSwitchComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

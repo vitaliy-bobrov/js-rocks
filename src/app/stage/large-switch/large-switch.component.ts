@@ -35,7 +35,7 @@ export class LargeSwitchComponent {
   switch = new EventEmitter<void>();
 
   @ViewChild('control', { static: true })
-  control: ElementRef;
+  control: ElementRef<HTMLButtonElement>;
 
   @HostListener('focus')
   onFocus() {

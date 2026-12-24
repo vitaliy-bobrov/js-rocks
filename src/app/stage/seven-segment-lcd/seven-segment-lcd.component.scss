@@ -10,9 +10,10 @@ $inactive-color: hsl(345, 15%, 16%);
 :host {
   display: block;
   width: $segment-h-width + ($segment-corner * 2) + ($lcd-padding-inline * 2);
-  height: ($lcd-padding-block * 2) + ($segment-v-width * 2)+ (
-      $segment-corner * 4
-    ) + 8px + $segment-height;
+  height: ($lcd-padding-block * 2) + ($segment-v-width * 2) +
+    ($segment-corner * 4) +
+    8px +
+    $segment-height;
   background-color: #232323;
   position: relative;
 

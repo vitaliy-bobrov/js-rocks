@@ -1,13 +1,10 @@
-import {
-  AnalyserNode,
-  AudioContext,
-  BiquadFilterNode
-} from 'standardized-audio-context';
+import type { Active } from '@audio/interfaces/active.interface';
 import { BehaviorSubject, interval } from 'rxjs';
 import { takeWhile, tap } from 'rxjs/operators';
+import type { AudioContext } from 'standardized-audio-context';
+import { AnalyserNode, BiquadFilterNode } from 'standardized-audio-context';
 import { Effect } from '../effect';
-import { Active } from '@audio/interfaces/active.interface';
-import { Note, TunerResponseMessage } from './tuner.interface';
+import type { Note, TunerResponseMessage } from './tuner.interface';
 import { createTunerWorker } from './tuner.worker-factory';
 
 export class Tuner extends Effect<Active> {
@@ -24,7 +21,11 @@ export class Tuner extends Effect<Active> {
 
   note$ = this.noteSub$.asObservable();
 
-  constructor(context: AudioContext, id: string, protected defaults: Active) {
+  constructor(
+    context: AudioContext,
+    id: string,
+    protected defaults: Active
+  ) {
     super(context, id);
 
     this.preHPFilter = new BiquadFilterNode(context, {
@@ -49,8 +50,6 @@ export class Tuner extends Effect<Active> {
 
       this.noteSub$.next(data.note ?? Tuner.emptyNote);
     };
-
-    this.detectPitch = this.detectPitch.bind(this);
   }
 
   toggleBypass() {
@@ -61,7 +60,7 @@ export class Tuner extends Effect<Active> {
     } else {
       interval(300)
         .pipe(
-          tap(this.detectPitch),
+          tap(() => this.detectPitch()),
           takeWhile(() => !this.isBypassEnabled)
         )
         .subscribe();

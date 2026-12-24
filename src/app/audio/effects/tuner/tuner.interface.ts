@@ -5,7 +5,7 @@ export interface Note {
   cents: number | null;
 }
 
-export interface TunerRequest {
+interface TunerRequest {
   buffer: Uint8Array;
   sampleRate: number;
 }

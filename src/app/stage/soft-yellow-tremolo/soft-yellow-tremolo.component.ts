@@ -1,21 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  HostBinding,
-  NgModule,
-  OnDestroy,
-  OnInit,
-  Output
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
+import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { Tremolo, TremoloSettings } from '@audio/effects/tremolo';
+import type { TremoloSettings } from '@audio/effects/tremolo';
+import { Tremolo } from '@audio/effects/tremolo';
 import { KnobModule } from '../knob/knob.component';
 import { LedModule } from '../led/led.component';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import { PedalBaseComponent } from '../pedal-base.component';
 import { SmallSwitchModule } from '../small-switch/small-switch.component';
 import { StompboxModule } from '../stompbox/stompbox.component';
 import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.component';
@@ -26,18 +16,10 @@ import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.co
   styleUrls: ['./soft-yellow-tremolo.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SoftYellowTremoloComponent
-  implements OnInit, OnDestroy, PedalComponent<TremoloSettings> {
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
-
-  effect: Tremolo;
-
+export class SoftYellowTremoloComponent extends PedalBaseComponent<
+  TremoloSettings,
+  Tremolo
+> {
   params: TremoloSettings = {
     level: 0.5,
     rate: 3,
@@ -46,20 +28,13 @@ export class SoftYellowTremoloComponent
     type: 'sine'
   };
 
-  info: PedalDescriptor;
-
-  constructor(private manager: AudioContextManager) {}
-
-  ngOnInit() {
-    this.effect = new Tremolo(this.manager.context, this.info.id, this.params);
-    this.manager.addEffect(this.effect);
+  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
+  constructor(manager: AudioContextManager) {
+    super(manager);
   }
 
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.manager.removeEffect(this.effect);
-    this.effect.dispose();
+  protected createEffect(): Tremolo {
+    return new Tremolo(this.manager.context, this.info.id, this.params);
   }
 }
 

@@ -1,15 +1,15 @@
-import {
-  AudioContext,
-  IIRFilterNode,
-  GainNode,
-  BiquadFilterNode,
-  ChannelSplitterNode,
-  ChannelMergerNode
-} from 'standardized-audio-context';
+import type { Disposable } from '@audio/interfaces/disposable.interface';
 
 import { expScale, mapToMinMax } from '@audio/utils';
-import { Disposable } from '@audio/interfaces/disposable.interface';
-import { onePoleLowpass, onePoleHighpass } from './one-pole-filters';
+import type { AudioContext } from 'standardized-audio-context';
+import {
+  BiquadFilterNode,
+  ChannelMergerNode,
+  ChannelSplitterNode,
+  GainNode,
+  IIRFilterNode
+} from 'standardized-audio-context';
+import { onePoleHighpass, onePoleLowpass } from './one-pole-filters';
 
 export class StandardTone implements Disposable {
   private filter: BiquadFilterNode<AudioContext>;

@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MassiveMuffPiComponent } from './massive-muff-pi.component';
 
@@ -7,10 +8,9 @@ xdescribe('MassiveMuffPiComponent', () => {
   let fixture: ComponentFixture<MassiveMuffPiComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ MassiveMuffPiComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [MassiveMuffPiComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,14 +1,14 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
-import { TunerComponent } from './tuner.component';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SevenSegmentLcdModule } from '../seven-segment-lcd/seven-segment-lcd.component';
+import { TunerComponent } from './tuner.component';
 
 xdescribe('TunerComponent', () => {
   let component: TunerComponent;
   let fixture: ComponentFixture<TunerComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       declarations: [TunerComponent, SevenSegmentLcdModule]
     }).compileComponents();
   }));

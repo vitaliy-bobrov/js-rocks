@@ -1,8 +1,8 @@
 import {
-  Component,
   ChangeDetectionStrategy,
-  Input,
+  Component,
   HostBinding,
+  Input,
   NgModule
 } from '@angular/core';
 

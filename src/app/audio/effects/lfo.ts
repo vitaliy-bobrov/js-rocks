@@ -1,20 +1,21 @@
-import {
+import type { Disposable } from '@audio/interfaces/disposable.interface';
+import type {
   AudioContext,
-  ConstantSourceNode,
-  OscillatorNode,
-  GainNode,
   IAudioNode,
   IAudioParam,
-  PeriodicWave,
   TOscillatorType
 } from 'standardized-audio-context';
-
-import { Disposable } from '@audio/interfaces/disposable.interface';
+import {
+  ConstantSourceNode,
+  GainNode,
+  OscillatorNode,
+  PeriodicWave
+} from 'standardized-audio-context';
 
 export type LFOType = TOscillatorType | 'trapezoid';
 
 export class LFO implements Disposable {
-  private static allowedTypes: Set<TOscillatorType> = new Set([
+  private static allowedTypes = new Set<TOscillatorType>([
     'sine',
     'square',
     'sawtooth',
@@ -97,7 +98,8 @@ export class LFO implements Disposable {
   }
 
   connect(node: IAudioNode<AudioContext> | IAudioParam) {
-    this.output.connect(node as any);
+    // The runtime connect() accepts either audio nodes or audio params.
+    this.output.connect(node as IAudioNode<AudioContext>);
 
     if (!this.started) {
       this.started = true;
@@ -127,8 +129,8 @@ export class LFO implements Disposable {
   private createTrapezoidWave(amount: number) {
     const fftSize = 4096;
     const periodicWaveSize = fftSize / 2;
-    const real = new Float32Array(periodicWaveSize) as any;
-    const imag = new Float32Array(periodicWaveSize) as any;
+    const real = new Float32Array(periodicWaveSize);
+    const imag = new Float32Array(periodicWaveSize);
 
     // Based on https://docs.google.com/presentation/d/17YX_k1_1o6Z7OdybDdk9mbyFYH4u2I99sJi7fZp6ijE/edit#slide=id.p10
     const tau = 0.5;

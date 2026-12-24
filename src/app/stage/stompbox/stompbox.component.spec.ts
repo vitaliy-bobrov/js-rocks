@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 
 import { StompboxComponent } from './stompbox.component';
@@ -8,7 +9,7 @@ xdescribe('StompboxComponent', () => {
   let fixture: ComponentFixture<StompboxComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       imports: [MatIconModule],
       declarations: [StompboxComponent]
     }).compileComponents();

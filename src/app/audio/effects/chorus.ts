@@ -1,11 +1,14 @@
-import { AudioContext, GainNode, DelayNode } from 'standardized-audio-context';
+import type { Active } from '@audio/interfaces/active.interface';
+import { clamp } from '@audio/utils';
 import { BehaviorSubject } from 'rxjs';
-
-import { Active } from '@audio/interfaces/active.interface';
-import { Effect, EffectInfo } from './effect';
-import { clamp, linearCrossFade } from '@audio/utils';
-import { StandardTone, ToneControl } from './tone';
-import { LFO, LFOType } from './lfo';
+import type { AudioContext } from 'standardized-audio-context';
+import { DelayNode, GainNode } from 'standardized-audio-context';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
+import type { LFOType } from './lfo';
+import { LFO } from './lfo';
+import type { ToneControl } from './tone';
+import { StandardTone } from './tone';
 
 export interface ChorusSettings extends Active {
   level: number;
@@ -17,7 +20,7 @@ export interface ChorusSettings extends Active {
   type?: LFOType;
 }
 
-export interface ChorusInfo extends EffectInfo {
+interface ChorusInfo extends EffectInfo {
   params: ChorusSettings;
 }
 
@@ -47,12 +50,7 @@ export class Chorus extends Effect<ChorusSettings> {
    * Varies between [0 .. 1], where 0 means full "dry", 1 - full "wet".
    */
   set level(value: number) {
-    const gain = clamp(0, 1, value);
-    this.levelSub$.next(gain);
-    const values = linearCrossFade(value);
-
-    this.dry.gain.setTargetAtTime(values[0], this.currentTime, 0.01);
-    this.wet.gain.setTargetAtTime(values[1], this.currentTime, 0.01);
+    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
   }
 
   /**
@@ -99,7 +97,7 @@ export class Chorus extends Effect<ChorusSettings> {
    */
   set delay(value: number) {
     const clamped = clamp(0, 1, value);
-    const delay = 0.0002 * (Math.pow(10, clamped) * 2);
+    const delay = 0.0002 * (10 ** clamped * 2);
     this.delaySub$.next(delay);
 
     // Recalculate depth value as it is dependents on delay.

@@ -1,28 +1,27 @@
-import { NgModule } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { PortalModule } from '@angular/cdk/portal';
+import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatBadgeModule } from '@angular/material/badge';
 import { MatSelectModule } from '@angular/material/select';
-import { PortalModule } from '@angular/cdk/portal';
-import { NgsgModule } from 'ng-sortgrid';
-
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AudioModule } from '@audio/audio.module';
 import { SharedModule } from '@shared/shared.module';
-import { StageRoutingModule } from './stage-routing.module';
+import { NgsgModule } from 'ng-sortgrid';
+import { LoadableModule } from 'ngx-loadable';
 import { AmpComponent } from './amp/amp.component';
 import { KnobModule } from './knob/knob.component';
 import { LedModule } from './led/led.component';
+import { NavConfigurationsComponent } from './nav-configurations/nav-configurations.component';
 import { PageActionsComponent } from './page-actions/page-actions.component';
 import { PresetNameDialogComponent } from './preset-name-dialog/preset-name-dialog.component';
-import { StageComponent } from './stage/stage.component';
 import { PickByPropPipe } from './stage/pick-by-prop.pipe';
-import { LoadableModule } from 'ngx-loadable';
-import { NavConfigurationsComponent } from './nav-configurations/nav-configurations.component';
+import { StageComponent } from './stage/stage.component';
+import { StageRoutingModule } from './stage-routing.module';
 import { WapUrlDialogComponent } from './wap-url-dialog/wap-url-dialog.component';
 
 @NgModule({
@@ -33,7 +32,7 @@ import { WapUrlDialogComponent } from './wap-url-dialog/wap-url-dialog.component
     StageComponent,
     PickByPropPipe,
     NavConfigurationsComponent,
-    WapUrlDialogComponent,
+    WapUrlDialogComponent
   ],
   imports: [
     A11yModule,
@@ -124,7 +123,10 @@ import { WapUrlDialogComponent } from './wap-url-dialog/wap-url-dialog.component
         },
         {
           name: 'wap',
-          load: () => import('./dynamic-pedal/dynamic-pedal.component').then(m => m.DynamicPedalModule)
+          load: () =>
+            import('./dynamic-pedal/dynamic-pedal.component').then(
+              m => m.DynamicPedalModule
+            )
         }
       ]
     }),

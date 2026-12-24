@@ -1,22 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  HostBinding,
-  NgModule,
-  OnDestroy,
-  OnInit,
-  Output
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
-import { Chorus, ChorusSettings } from '@audio/effects/chorus';
+import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import type { ChorusSettings } from '@audio/effects/chorus';
+import { Chorus } from '@audio/effects/chorus';
 import { KnobModule } from '../knob/knob.component';
 import { LargeSwitchModule } from '../large-switch/large-switch.component';
 import { LedModule } from '../led/led.component';
+import { PedalBaseComponent } from '../pedal-base.component';
 import { StompboxModule } from '../stompbox/stompbox.component';
 
 @Component({
@@ -25,18 +15,10 @@ import { StompboxModule } from '../stompbox/stompbox.component';
   styleUrls: ['./cool-chorus.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CoolChorusComponent
-  implements OnInit, OnDestroy, PedalComponent<ChorusSettings> {
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
-
-  effect: Chorus;
-
+export class CoolChorusComponent extends PedalBaseComponent<
+  ChorusSettings,
+  Chorus
+> {
   params: ChorusSettings = {
     level: 0.5,
     eq: 0.5,
@@ -47,23 +29,16 @@ export class CoolChorusComponent
     active: false
   };
 
-  info: PedalDescriptor;
+  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
+  constructor(manager: AudioContextManager) {
+    super(manager);
+  }
 
-  constructor(private manager: AudioContextManager) {}
-
-  ngOnInit() {
-    this.effect = new Chorus(this.manager.context, this.info.id, {
+  protected createEffect(): Chorus {
+    return new Chorus(this.manager.context, this.info.id, {
       ...this.params,
       type: 'sine'
     });
-    this.manager.addEffect(this.effect);
-  }
-
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.manager.removeEffect(this.effect);
-    this.effect.dispose();
   }
 }
 

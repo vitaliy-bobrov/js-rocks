@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, Inject } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 export interface WapData {
   url: string;
@@ -15,7 +15,8 @@ export interface WapData {
 export class WapUrlDialogComponent {
   constructor(
     public dialogRef: MatDialogRef<WapUrlDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: WapData) {}
+    @Inject(MAT_DIALOG_DATA) public data: WapData
+  ) {}
 
   onCancel() {
     this.dialogRef.close();

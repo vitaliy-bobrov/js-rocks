@@ -1,22 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  HostBinding,
-  NgModule,
-  OnDestroy,
-  OnInit,
-  Output
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
-import { Delay, DelaySettings } from '@audio/effects/delay';
+import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import type { DelaySettings } from '@audio/effects/delay';
+import { Delay } from '@audio/effects/delay';
 import { KnobModule } from '../knob/knob.component';
 import { LargeSwitchModule } from '../large-switch/large-switch.component';
 import { LedModule } from '../led/led.component';
+import { PedalBaseComponent } from '../pedal-base.component';
 import { StompboxModule } from '../stompbox/stompbox.component';
 import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.component';
 
@@ -26,18 +16,7 @@ import { ThreeKnobLayoutModule } from '../three-knob-layout/three-knob-layout.co
   styleUrls: ['./delay.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DelayComponent
-  implements OnInit, OnDestroy, PedalComponent<DelaySettings> {
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
-
-  effect: Delay;
-
+export class DelayComponent extends PedalBaseComponent<DelaySettings, Delay> {
   params: DelaySettings = {
     level: 0.5,
     time: 160,
@@ -45,23 +24,16 @@ export class DelayComponent
     active: false
   };
 
-  info: PedalDescriptor;
+  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
+  constructor(manager: AudioContextManager) {
+    super(manager);
+  }
 
-  constructor(private manager: AudioContextManager) {}
-
-  ngOnInit() {
-    this.effect = new Delay(this.manager.context, this.info.id, {
+  protected createEffect(): Delay {
+    return new Delay(this.manager.context, this.info.id, {
       ...this.params,
       feedbackCutoff: 2200
     });
-    this.manager.addEffect(this.effect);
-  }
-
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.manager.removeEffect(this.effect);
-    this.effect.dispose();
   }
 }
 

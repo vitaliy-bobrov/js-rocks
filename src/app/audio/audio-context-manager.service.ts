@@ -1,28 +1,45 @@
-import { Injectable, OnDestroy } from '@angular/core';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
+import type { OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { clamp } from '@audio/utils';
+import { LocalStorageService } from '@shared/storage/local-storage.service';
 import { BehaviorSubject } from 'rxjs';
 import {
   AudioContext,
   GainNode,
-  MediaStreamAudioSourceNode,
-  MediaStreamAudioDestinationNode
+  MediaStreamAudioDestinationNode,
+  MediaStreamAudioSourceNode
 } from 'standardized-audio-context';
+import type { CabinetInfo } from './effects/cabinet';
+import type { Effect } from './effects/effect';
+import type { Active } from './interfaces/active.interface';
+import type { AudioIO } from './interfaces/audio-io.interface';
+import type { Preset } from './preset-manager.service';
 
-import { Effect } from './effects/effect';
-import { clamp } from '@audio/utils';
-import { Preset } from './preset-manager.service';
-import { CabinetInfo } from './effects/cabinet';
-import { LocalStorageService } from '@shared/storage/local-storage.service';
-import { AudioIO } from './interfaces/audio-io.interface';
+interface WapPluginInstance {
+  loadGui(): Promise<Node>;
+  load(): Promise<Effect<Active>>;
+}
+
+type WapPluginConstructor = new (
+  context: AudioContext,
+  url: string
+) => WapPluginInstance;
+
+interface MediaElementWithSinkId extends HTMLMediaElement {
+  readonly sinkId: string;
+  setSinkId(deviceId: string): Promise<void>;
+}
 
 @Injectable()
 export class AudioContextManager implements OnDestroy {
   static readonly CURRENT_INPUT_KEY = 'jsr_current_input';
   static readonly CURRENT_OUTPUT_KEY = 'jsr_current_output';
-  private static readonly WAP_SDK_URL = 'https://wasabi.i3s.unice.fr/WebAudioPluginBank/sdk/WebAudioSDK.js';
+  private static readonly WAP_SDK_URL =
+    'https://wasabi.i3s.unice.fr/WebAudioPluginBank/sdk/WebAudioSDK.js';
 
   context: AudioContext;
-  private effects: Effect<any>[] = [];
+  private effects: Effect<Active>[] = [];
   private lineInSource: MediaStreamAudioSourceNode<AudioContext>;
   private audioElement = new Audio();
   private destination: MediaStreamAudioDestinationNode<AudioContext>;
@@ -34,6 +51,10 @@ export class AudioContextManager implements OnDestroy {
   private outputs: AudioIO[] = [];
   private createNewStream = true;
   private isWapSdkLoaded = false;
+
+  private get sinkAudioElement(): MediaElementWithSinkId {
+    return this.audioElement as unknown as MediaElementWithSinkId;
+  }
 
   readonly master$ = this.masterSub$.asObservable();
   readonly input$ = this.inputSub$.asObservable();
@@ -60,25 +81,9 @@ export class AudioContextManager implements OnDestroy {
 
   constructor(private storage: LocalStorageService) {
     if ('enumerateDevices' in navigator.mediaDevices) {
-      this.getIODevices();
-      navigator.mediaDevices.addEventListener('devicechange', async event => {
-        await this.getIODevices();
-
-        // Check if current input/output exist.
-        // If previous input/output is not available reset it.
-        if (
-          this.inputSub$.value &&
-          !this.inputs.find(input => input.label === this.inputSub$.value)
-        ) {
-          await this.changeInputDevice(null);
-        }
-
-        if (
-          this.outputSub$.value &&
-          !this.outputs.find(output => output.label === this.outputSub$.value)
-        ) {
-          await this.changeOutputDevice(this.outputs[0]?.id);
-        }
+      void this.getIODevices();
+      navigator.mediaDevices.addEventListener('devicechange', () => {
+        void this.handleDeviceChange();
       });
     }
 
@@ -89,6 +94,26 @@ export class AudioContextManager implements OnDestroy {
     this.masterGain = new GainNode(this.context);
     this.masterGain.connect(this.destination);
     this.masterSub$.next(1);
+  }
+
+  private async handleDeviceChange(): Promise<void> {
+    await this.getIODevices();
+
+    // Check if current input/output exist.
+    // If previous input/output is not available reset it.
+    if (
+      this.inputSub$.value &&
+      !this.inputs.find(input => input.label === this.inputSub$.value)
+    ) {
+      await this.changeInputDevice(null);
+    }
+
+    if (
+      this.outputSub$.value &&
+      !this.outputs.find(output => output.label === this.outputSub$.value)
+    ) {
+      await this.changeOutputDevice(this.outputs[0]?.id);
+    }
   }
 
   /**
@@ -124,7 +149,7 @@ export class AudioContextManager implements OnDestroy {
 
         this.audioElement.srcObject = this.destination.stream;
         this.saveOutput();
-        this.audioElement.play();
+        void this.audioElement.play();
 
         this.connectAll();
       }
@@ -148,7 +173,7 @@ export class AudioContextManager implements OnDestroy {
     this.active = false;
   }
 
-  addEffect(effect: Effect<any>, post = false): void {
+  addEffect(effect: Effect<Active>, post = false): void {
     this.disconnectAll();
 
     if (post) {
@@ -160,41 +185,46 @@ export class AudioContextManager implements OnDestroy {
     this.connectAll();
   }
 
-  async addWapEffect(url: string, symbol: string): Promise<any> {
+  async addWapEffect(
+    url: string,
+    symbol: string
+  ): Promise<{ node: Effect<Active>; pluginUI: Node }> {
     if (!this.isWapSdkLoaded) {
-
       await this.addScript(AudioContextManager.WAP_SDK_URL);
       this.isWapSdkLoaded = true;
     }
 
     const pluginUrl = `${url}/main.js`;
     await this.addScript(pluginUrl);
-    const plugin = new window[symbol](this.context, url);
+    const pluginConstructors = window as unknown as Record<
+      string,
+      WapPluginConstructor
+    >;
+    const plugin = new pluginConstructors[symbol](this.context, url);
     const pluginUI = await plugin.loadGui();
     console.log(pluginUI);
     const node = await plugin.load();
     console.log(node);
-    this.addEffect(node as Effect<any>);
+    this.addEffect(node);
 
     return {
       node,
-      pluginUI,
-    }
+      pluginUI
+    };
   }
 
   private async addScript(url: string): Promise<void> {
     return new Promise((resolve, reject) => {
       const scriptTag = document.createElement('script');
-        scriptTag.async = true;
-        scriptTag.onload = () => resolve();
-        scriptTag.onerror = reject;
-        scriptTag.src = url;
-        document.head.insertBefore(scriptTag, document.head.firstChild);
-    })
-
+      scriptTag.async = true;
+      scriptTag.onload = () => resolve();
+      scriptTag.onerror = reject;
+      scriptTag.src = url;
+      document.head.insertBefore(scriptTag, document.head.firstChild);
+    });
   }
 
-  removeEffect(effect: Effect<any>): void {
+  removeEffect(effect: Effect<Active>): void {
     this.disconnectAll();
     this.effects = this.effects.filter(eff => eff !== effect);
     this.connectAll();
@@ -281,7 +311,7 @@ export class AudioContextManager implements OnDestroy {
     if (this.outputSub$.value !== id) {
       this.disconnectAll();
       try {
-        await (this.audioElement as any).setSinkId(id);
+        await this.sinkAudioElement.setSinkId(id);
         this.saveOutput();
       } catch (err) {
         // TODO: Show errors to the user.
@@ -346,7 +376,7 @@ export class AudioContextManager implements OnDestroy {
 
     try {
       this.outputSub$.next(outputDeviceId);
-      (this.audioElement as any).setSinkId(outputDeviceId);
+      await this.sinkAudioElement.setSinkId(outputDeviceId);
     } catch (err) {
       // TODO: Show errors to the user.
       console.error(err);
@@ -367,7 +397,7 @@ export class AudioContextManager implements OnDestroy {
   }
 
   private saveOutput() {
-    const id = (this.audioElement as any).sinkId;
+    const id = this.sinkAudioElement.sinkId;
     const label = this.outputs.find(output => output.id === id)?.label ?? '';
     this.outputSub$.next(id);
     this.storage.setItem(AudioContextManager.CURRENT_OUTPUT_KEY, label);

@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { OverdriveComponent } from './overdrive.component';
 
@@ -7,10 +8,9 @@ xdescribe('OverdriveComponent', () => {
   let fixture: ComponentFixture<OverdriveComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ OverdriveComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [OverdriveComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

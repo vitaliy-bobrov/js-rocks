@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, NgModule } from '@angular/core';
+import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
 
 @Component({
   selector: 'jsr-three-knob-layout',

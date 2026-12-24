@@ -1,21 +1,15 @@
-import {
-  ComponentFixture,
-  TestBed,
-  inject,
-  waitForAsync
-} from '@angular/core/testing';
 import { PortalModule } from '@angular/cdk/portal';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { PageActionsComponent } from './page-actions.component';
-import { ComponentFactoryResolver } from '@angular/core';
 
 xdescribe('PageActionsComponent', () => {
   let component: PageActionsComponent;
   let fixture: ComponentFixture<PageActionsComponent>;
-  let componentFactoryResolver: ComponentFactoryResolver;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       declarations: [PageActionsComponent]
     })
       .configureTestingModule({ imports: [PortalModule] })
@@ -24,9 +18,6 @@ xdescribe('PageActionsComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PageActionsComponent);
-    inject([ComponentFactoryResolver], (cfr: ComponentFactoryResolver) => {
-      componentFactoryResolver = cfr;
-    })();
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

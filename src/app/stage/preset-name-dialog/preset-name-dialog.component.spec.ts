@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { PresetNameDialogComponent } from './preset-name-dialog.component';
 
@@ -7,10 +8,9 @@ xdescribe('PresetNameDialogComponent', () => {
   let fixture: ComponentFixture<PresetNameDialogComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ PresetNameDialogComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [PresetNameDialogComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

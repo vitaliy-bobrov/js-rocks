@@ -1,4 +1,5 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import type { PipeTransform } from '@angular/core';
+import { Pipe } from '@angular/core';
 
 @Pipe({
   name: 'valueLabel',
@@ -8,6 +9,6 @@ export class ValueLabelPipe implements PipeTransform {
   transform(value: number, units = '', showSign = false) {
     const sign = showSign && value > 0 ? '+' : '';
 
-    return `${sign}${value}${units ? ' ' + units : ''}`;
+    return `${sign}${value}${units ? ` ${units}` : ''}`;
   }
 }

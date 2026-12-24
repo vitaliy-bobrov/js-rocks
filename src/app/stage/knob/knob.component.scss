@@ -52,7 +52,8 @@
   &.theme-marshall {
     .knob:after {
       background: #999;
-      background-image: radial-gradient(
+      background-image:
+        radial-gradient(
           8% 50% at 50% 0%,
           hsla(0, 0%, 100%, 0.5) 0%,
           hsla(0, 0%, 100%, 0) 100%

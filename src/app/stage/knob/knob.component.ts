@@ -1,5 +1,13 @@
-import {
+import type { Point } from '@angular/cdk/drag-drop/drag-ref';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import type {
   AfterViewInit,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  SimpleChanges
+} from '@angular/core';
+import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -8,27 +16,20 @@ import {
   HostListener,
   Inject,
   Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
+  NgModule,
   Output,
-  SimpleChanges,
-  ViewChild,
-  NgModule
+  ViewChild
 } from '@angular/core';
-import { DOCUMENT, CommonModule } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Point } from '@angular/cdk/drag-drop/drag-ref';
-import {
-  filter,
-  switchMapTo,
-  takeUntil,
-  tap,
-  debounceTime
-} from 'rxjs/operators';
-import { fromEvent, Subject } from 'rxjs';
-
 import { clamp, mapToMinMax, percentFromMinMax } from '@audio/utils';
+import { fromEvent, Subject } from 'rxjs';
+import {
+  debounceTime,
+  filter,
+  switchMap,
+  takeUntil,
+  tap
+} from 'rxjs/operators';
 import { ValueLabelPipe } from './value-label.pipe';
 
 @Component({
@@ -38,7 +39,8 @@ import { ValueLabelPipe } from './value-label.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class KnobComponent
-  implements OnInit, AfterViewInit, OnChanges, OnDestroy {
+  implements OnInit, AfterViewInit, OnChanges, OnDestroy
+{
   @HostBinding('attr.tabindex')
   tabIndex = '0';
 
@@ -106,22 +108,19 @@ export class KnobComponent
   valueChanged = new EventEmitter<number>();
 
   @ViewChild('control', { static: true })
-  control: ElementRef;
+  control: ElementRef<HTMLInputElement>;
 
   @ViewChild('knob', { static: true })
-  knob: ElementRef;
+  knob: ElementRef<HTMLDivElement>;
 
   private destroy$ = new Subject<void>();
   private lashUpdate = 0;
   private center: Point;
 
   constructor(
-    private element: ElementRef,
+    private element: ElementRef<HTMLElement>,
     @Inject(DOCUMENT) private document: Document
-  ) {
-    this.updateKnobPosition = this.updateKnobPosition.bind(this);
-    this.rotateHandler = this.rotateHandler.bind(this);
-  }
+  ) {}
 
   ngOnInit() {
     this.updateKnobPointer(clamp(this.min, this.max, this.value));
@@ -139,9 +138,12 @@ export class KnobComponent
       .pipe(
         // Only handling clicks with the left mouse button.
         filter(event => event.button === 0),
-        tap(this.updateKnobPosition),
-        switchMapTo(
-          mousemove$.pipe(tap(this.rotateHandler), takeUntil(mouseup$))
+        tap(event => this.updateKnobPosition(event)),
+        switchMap(() =>
+          mousemove$.pipe(
+            tap(event => this.rotateHandler(event)),
+            takeUntil(mouseup$)
+          )
         ),
         takeUntil(this.destroy$)
       )
@@ -149,20 +151,20 @@ export class KnobComponent
 
     // Check for touch capabilities.
     if (this.document.defaultView.window.navigator.maxTouchPoints) {
-      const touchstart$ = fromEvent<MouseEvent>(
+      const touchstart$ = fromEvent<TouchEvent>(
         this.knob.nativeElement,
         'touchstart'
       );
-      const touchmove$ = fromEvent<MouseEvent>(this.document, 'touchmove');
-      const touchend$ = fromEvent<MouseEvent>(this.document, 'touchend');
+      const touchmove$ = fromEvent<TouchEvent>(this.document, 'touchmove');
+      const touchend$ = fromEvent<TouchEvent>(this.document, 'touchend');
 
       touchstart$
         .pipe(
-          tap(this.updateKnobPosition),
-          switchMapTo(
+          tap(event => this.updateKnobPosition(event)),
+          switchMap(() =>
             touchmove$.pipe(
               debounceTime(50),
-              tap(this.rotateHandler),
+              tap(event => this.rotateHandler(event)),
               takeUntil(touchend$)
             )
           ),

@@ -1,0 +1,15 @@
+{
+  "threshold": 5,
+  "minLines": 5,
+  "minTokens": 50,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.angular/**",
+    "**/coverage/**",
+    "**/_bmad/**",
+    "**/_bmad-output/**",
+    "**/src/assets/**"
+  ],
+  "reporters": ["console"]
+}

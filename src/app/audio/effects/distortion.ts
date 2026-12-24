@@ -1,16 +1,18 @@
+import type { Active } from '@audio/interfaces/active.interface';
+import { calculateBandpass, clamp } from '@audio/utils';
 import { BehaviorSubject } from 'rxjs';
+import type { AudioContext } from 'standardized-audio-context';
 import {
-  AudioContext,
-  GainNode,
   BiquadFilterNode,
+  GainNode,
   WaveShaperNode
 } from 'standardized-audio-context';
-
-import { Effect, EffectInfo } from './effect';
-import { clamp, calculateBandpass } from '@audio/utils';
-import { CurveType, makeDistortionCurve } from './distortion-curves';
-import { ToneControl, StandardTone, MixedTone } from './tone';
-import { Active } from '@audio/interfaces/active.interface';
+import type { CurveType } from './distortion-curves';
+import { makeDistortionCurve } from './distortion-curves';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
+import type { ToneControl } from './tone';
+import { MixedTone, StandardTone } from './tone';
 
 export interface DistortionTuningOptions {
   curveType: CurveType;
@@ -26,7 +28,7 @@ export interface DistortionSettings extends Active {
   tone: number;
 }
 
-export interface DistortionInfo extends EffectInfo {
+interface DistortionInfo extends EffectInfo {
   params: DistortionSettings;
 }
 

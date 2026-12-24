@@ -1,13 +1,13 @@
+import type { PortalOutlet } from '@angular/cdk/portal';
+import { CdkPortal, DomPortalOutlet } from '@angular/cdk/portal';
+import type { AfterViewInit, OnDestroy } from '@angular/core';
 import {
+  ApplicationRef,
   Component,
-  AfterViewInit,
   ComponentFactoryResolver,
   Injector,
-  ApplicationRef,
-  ViewChild,
-  OnDestroy
+  ViewChild
 } from '@angular/core';
-import { DomPortalOutlet, PortalOutlet, CdkPortal } from '@angular/cdk/portal';
 
 @Component({
   selector: 'jsr-page-actions',

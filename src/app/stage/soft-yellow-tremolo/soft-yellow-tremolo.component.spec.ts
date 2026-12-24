@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SoftYellowTremoloComponent } from './soft-yellow-tremolo.component';
 
@@ -7,7 +8,7 @@ xdescribe('SoftYellowTremoloComponent', () => {
   let fixture: ComponentFixture<SoftYellowTremoloComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       declarations: [SoftYellowTremoloComponent]
     }).compileComponents();
   }));

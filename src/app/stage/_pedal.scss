@@ -1,0 +1,56 @@
+@mixin pedal-shell($label-color: null) {
+  display: block;
+
+  .pedal-layout {
+    display: grid;
+    grid-template-areas: 'controls' 'switch';
+    grid-template-rows: 1fr 65%;
+    height: 100%;
+  }
+
+  .led-label {
+    grid-area: label;
+    text-transform: uppercase;
+    font-size: 9px;
+    margin: 3px 0 0;
+
+    @if $label-color != null {
+      color: $label-color;
+    }
+  }
+
+  .switch {
+    grid-area: switch;
+  }
+}
+
+@mixin pedal-controls-surface(
+  $plate-background,
+  $padding: 4px 6px 0,
+  $justify-items: null
+) {
+  display: grid;
+  text-align: center;
+  padding: $padding;
+  position: relative;
+
+  @if $justify-items != null {
+    justify-items: $justify-items;
+  }
+
+  &:before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    bottom: 4px;
+    left: 6px;
+    border-radius: 0.25em;
+    background: $plate-background;
+    z-index: 0;
+  }
+
+  > * {
+    z-index: 1;
+  }
+}

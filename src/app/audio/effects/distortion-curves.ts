@@ -1,4 +1,4 @@
-export const curves = {
+const curves = {
   blues(amount: number, curve: Float32Array, n: number) {
     const k = amount * 10;
 
@@ -10,7 +10,7 @@ export const curves = {
   sunshine(amount: number, curve: Float32Array, n: number) {
     const k = amount * 10;
 
-    for (let i = 0, x, y: number; i <= n; ++i) {
+    for (let i = 0, x: number, y: number; i <= n; ++i) {
       x = (i * 2) / n - 1;
       y = Math.tanh(0.5 * x * k * Math.PI);
       curve[i] = Math.tanh(0.5 * y * k * Math.PI) * Math.cos(0.5 * y);
@@ -20,7 +20,7 @@ export const curves = {
   driver(amount: number, curve: Float32Array, n: number) {
     const k = amount * 2000;
 
-    for (let i = 0, x; i < n; ++i) {
+    for (let i = 0, x: number; i < n; ++i) {
       x = (i * 2) / n - 1;
 
       curve[i] = ((1 + k / 101) * x) / (1 + (k / 101) * Math.abs(x));
@@ -29,9 +29,9 @@ export const curves = {
   sustained(amount: number, curve: Float32Array, n: number) {
     const k = 1 - amount;
 
-    for (let i = 0, x, y; i < n; ++i) {
+    for (let i = 0, x: number, y: number; i < n; ++i) {
       x = (i * 2) / n - 1;
-      y = x < 0 ? -Math.pow(Math.abs(x), k + 0.04) : Math.pow(x, k);
+      y = x < 0 ? -(Math.abs(x) ** (k + 0.04)) : x ** k;
       curve[i] = Math.tanh(y * 2);
     }
   },
@@ -39,27 +39,22 @@ export const curves = {
   arch(amount: number, curve: Float32Array, n: number) {
     const k = Math.max(amount, 0.01) * 100;
 
-    for (let i = 0, x; i < n; ++i) {
+    for (let i = 0, x: number; i < n; ++i) {
       x = (i * 2) / n - 1;
       curve[i] = (2 / Math.PI) * Math.atan(k * x);
     }
   },
   // A cubic nonlinearity, soft-clip, input range: [-1, 1]
   cubic(amount: number, curve: Float32Array, n: number) {
-    for (let i = 0, x; i < n; ++i) {
+    for (let i = 0, x: number; i < n; ++i) {
       x = (i * 2) / n - 1;
-      curve[i] = 1.5 * x - 0.5 * Math.pow(x, 3);
+      curve[i] = 1.5 * x - 0.5 * x ** 3;
     }
   }
 };
 
 export type CurveType =
-  | 'blues'
-  | 'sunshine'
-  | 'driver'
-  | 'sustained'
-  | 'arch'
-  | 'cubic';
+  'blues' | 'sunshine' | 'driver' | 'sustained' | 'arch' | 'cubic';
 
 export function makeDistortionCurve(
   amount: number,

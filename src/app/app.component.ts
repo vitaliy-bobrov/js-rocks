@@ -1,20 +1,14 @@
-import {
-  Component,
-  Inject,
-  OnInit,
-  ViewChild,
-  PLATFORM_ID
-} from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { Router, NavigationEnd } from '@angular/router';
+import { isPlatformServer } from '@angular/common';
+import type { OnInit } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
 import { MatDrawer } from '@angular/material/sidenav';
+import { DomSanitizer } from '@angular/platform-browser';
+import { NavigationEnd, Router } from '@angular/router';
 import { GoogleTagManagerService } from 'angular-google-tag-manager';
 import { tap } from 'rxjs/operators';
-
 import { environment } from '../environments/environment';
 import { SwUpdateService } from './sw-update/sw-update.service';
-import { isPlatformServer } from '@angular/common';
 
 @Component({
   selector: 'jsr-root',
@@ -33,7 +27,7 @@ export class AppComponent implements OnInit {
     private gtmService: GoogleTagManagerService,
     private swUpdateService: SwUpdateService,
     private router: Router,
-    @Inject(PLATFORM_ID) private platformId: string
+    @Inject(PLATFORM_ID) platformId: string
   ) {
     if (isPlatformServer(platformId)) {
       this.showIcons = false;
@@ -67,7 +61,7 @@ export class AppComponent implements OnInit {
       this.router.events.pipe(
         tap(event => {
           if (event instanceof NavigationEnd) {
-            this.gtmService.pushTag({
+            void this.gtmService.pushTag({
               event: 'page',
               pageName: event.url
             });
@@ -75,7 +69,7 @@ export class AppComponent implements OnInit {
         })
       );
 
-      this.gtmService.addGtmToDom();
+      void this.gtmService.addGtmToDom();
 
       this.swUpdateService.subscribeForUpdates();
     }

@@ -2,8 +2,8 @@ packageImportMethod: copy
 verifyDepsBeforeRun: false
 
 allowBuilds:
-  '@angular/cli': true
-  '@parcel/watcher': false
+  "@angular/cli": true
+  "@parcel/watcher": false
   esbuild: true
   core-js: false
   core-js-pure: false
@@ -15,3 +15,5 @@ allowBuilds:
   re2: false
 patchedDependencies:
   ngx-loadable@3.0.0-next.12: patches/ngx-loadable@3.0.0-next.12.patch
+minimumReleaseAgeExclude:
+  - knip@6.58.0

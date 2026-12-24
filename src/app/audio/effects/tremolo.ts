@@ -1,9 +1,11 @@
-import { AudioContext, GainNode } from 'standardized-audio-context';
-import { BehaviorSubject } from 'rxjs';
-
-import { Effect, EffectInfo } from './effect';
 import { clamp, mapToMinMax } from '@audio/utils';
-import { LFO, LFOType } from './lfo';
+import { BehaviorSubject } from 'rxjs';
+import type { AudioContext } from 'standardized-audio-context';
+import { GainNode } from 'standardized-audio-context';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
+import type { LFOType } from './lfo';
+import { LFO } from './lfo';
 
 export interface TremoloSettings {
   rate: number;
@@ -14,7 +16,7 @@ export interface TremoloSettings {
   type?: LFOType;
 }
 
-export interface TremoloInfo extends EffectInfo {
+interface TremoloInfo extends EffectInfo {
   params: TremoloSettings;
 }
 

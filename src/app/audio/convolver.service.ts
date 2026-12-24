@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
-import { AudioContext, AudioBuffer } from 'standardized-audio-context';
+import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 
 @Injectable()
 export class ConvolverService {
@@ -16,7 +16,7 @@ export class ConvolverService {
     return this.http.get(url, { responseType: 'arraybuffer' }).pipe(
       mergeMap(async res => {
         return new Promise<AudioBuffer>((resolve, reject) => {
-          context.decodeAudioData(res, resolve, reject);
+          void context.decodeAudioData(res, resolve, reject);
         });
       })
     );

@@ -1,14 +1,14 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
-import { SevenSegmentLcdComponent } from './seven-segment-lcd.component';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { BitMaskPipe } from './bit-mask.pipe';
+import { SevenSegmentLcdComponent } from './seven-segment-lcd.component';
 
 describe('SevenSegmentLcdComponent', () => {
   let component: SevenSegmentLcdComponent;
   let fixture: ComponentFixture<SevenSegmentLcdComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       declarations: [SevenSegmentLcdComponent, BitMaskPipe]
     }).compileComponents();
   }));

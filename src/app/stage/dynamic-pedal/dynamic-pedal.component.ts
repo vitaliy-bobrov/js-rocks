@@ -1,19 +1,19 @@
-import {ChangeDetectionStrategy,
-Component,
-ElementRef,
-EventEmitter,
-HostBinding,
-NgModule,
-OnDestroy,
-OnInit,
-Output,
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostBinding,
+  NgModule,
+  Output
+} from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { Effect } from '@audio/effects/effect';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import type { Effect } from '@audio/effects/effect';
+import type { Active } from '@audio/interfaces/active.interface';
+import { Subject } from 'rxjs';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 
 @Component({
   selector: 'jsr-dynamic-pedal',
@@ -21,7 +21,9 @@ import { PedalComponent, PedalDescriptor } from '../pedal.interface';
   styleUrls: ['./dynamic-pedal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DynamicPedalComponent implements OnInit, OnDestroy, PedalComponent<unknown> {
+export class DynamicPedalComponent
+  implements OnInit, OnDestroy, PedalComponent<unknown>
+{
   @HostBinding('class.pedal')
   pedalClassName = true;
 
@@ -30,7 +32,7 @@ export class DynamicPedalComponent implements OnInit, OnDestroy, PedalComponent<
 
   destroy$ = new Subject<void>();
 
-  effect: Effect<any>;
+  effect: Effect<Active>;
 
   params: unknown = {
     active: false
@@ -38,15 +40,20 @@ export class DynamicPedalComponent implements OnInit, OnDestroy, PedalComponent<
 
   info: PedalDescriptor;
 
-  constructor(private manager: AudioContextManager, private element: ElementRef) {}
+  constructor(
+    private manager: AudioContextManager,
+    private element: ElementRef<HTMLElement>
+  ) {}
 
   ngOnInit() {
     // load WAP, load UI, add to manager, fullfil descriptor, assign params.
 
-    this.manager.addWapEffect(this.info.url, this.info.symbol).then(data => {
-      this.effect = data.node;
-      this.element.nativeElement.appendChild(data.pluginUI);
-    });
+    void this.manager
+      .addWapEffect(this.info.url, this.info.symbol)
+      .then(data => {
+        this.effect = data.node;
+        this.element.nativeElement.appendChild(data.pluginUI);
+      });
   }
 
   ngOnDestroy() {
@@ -59,8 +66,6 @@ export class DynamicPedalComponent implements OnInit, OnDestroy, PedalComponent<
 @NgModule({
   declarations: [DynamicPedalComponent],
   bootstrap: [DynamicPedalComponent],
-  imports: [
-    CommonModule,
-  ]
+  imports: [CommonModule]
 })
 export class DynamicPedalModule {}

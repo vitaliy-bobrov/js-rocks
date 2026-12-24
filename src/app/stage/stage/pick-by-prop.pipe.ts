@@ -1,11 +1,12 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import type { PipeTransform } from '@angular/core';
+import { Pipe } from '@angular/core';
 
 @Pipe({
   name: 'pickByProp',
   pure: true
 })
 export class PickByPropPipe implements PipeTransform {
-  transform<T>(items: Array<T>, prop: string, value: unknown): T[] {
+  transform<T>(items: T[], prop: string, value: unknown): T[] {
     if (!items) {
       return items;
     }

@@ -1,20 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  HostBinding,
-  NgModule,
-  OnDestroy,
-  OnInit,
-  Output
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
-import { Phaser, PhaserSettings } from '@audio/effects/phaser';
+import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import type { PhaserSettings } from '@audio/effects/phaser';
+import { Phaser } from '@audio/effects/phaser';
 import { KnobModule } from '../knob/knob.component';
+import { PedalBaseComponent } from '../pedal-base.component';
 import { SmallSwitchModule } from '../small-switch/small-switch.component';
 import { StompboxModule } from '../stompbox/stompbox.component';
 
@@ -24,18 +14,10 @@ import { StompboxModule } from '../stompbox/stompbox.component';
   styleUrls: ['./phase-pi-by-two.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PhasePiByTwoComponent
-  implements OnInit, OnDestroy, PedalComponent<PhaserSettings> {
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
-
-  effect: Phaser;
-
+export class PhasePiByTwoComponent extends PedalBaseComponent<
+  PhaserSettings,
+  Phaser
+> {
   params: PhaserSettings = {
     level: 0.5,
     depth: 1,
@@ -43,27 +25,20 @@ export class PhasePiByTwoComponent
     active: false
   };
 
-  info: PedalDescriptor;
+  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
+  constructor(manager: AudioContextManager) {
+    super(manager);
+  }
 
-  constructor(private manager: AudioContextManager) {}
-
-  ngOnInit() {
+  protected createEffect(): Phaser {
     // Config based on Phase 90 analysis https://www.electrosmash.com/mxr-phase90.
-    this.effect = new Phaser(this.manager.context, this.info.id, {
+    return new Phaser(this.manager.context, this.info.id, {
       ...this.params,
       stages: 4,
       minFrequency: 340.8,
       maxFrequency: 1160.2,
       type: 'triangle'
     });
-    this.manager.addEffect(this.effect);
-  }
-
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.manager.removeEffect(this.effect);
-    this.effect.dispose();
   }
 }
 

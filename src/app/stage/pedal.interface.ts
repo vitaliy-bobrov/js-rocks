@@ -1,5 +1,5 @@
-import { EventEmitter } from '@angular/core';
-import { Subject } from 'rxjs';
+import type { EventEmitter } from '@angular/core';
+import type { Subject } from 'rxjs';
 
 export interface PedalComponent<T> {
   destroy$: Subject<void>;
@@ -8,7 +8,7 @@ export interface PedalComponent<T> {
   remove: EventEmitter<void>;
 }
 
-export type EffectType =
+type EffectType =
   | 'Tuner'
   | 'Compressor'
   | 'Overdrive'
@@ -27,5 +27,5 @@ export interface PedalDescriptor {
   type?: EffectType;
   model?: string;
   url?: string;
-  symbol?:string;
+  symbol?: string;
 }

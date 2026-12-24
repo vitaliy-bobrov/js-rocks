@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { LargeSwitchComponent } from './large-switch.component';
 
@@ -7,10 +8,9 @@ xdescribe('LargeSwitchComponent', () => {
   let fixture: ComponentFixture<LargeSwitchComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ LargeSwitchComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [LargeSwitchComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

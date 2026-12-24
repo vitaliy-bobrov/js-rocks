@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DsOneComponent } from './ds-one.component';
 
@@ -7,10 +8,9 @@ xdescribe('DsOneComponent', () => {
   let fixture: ComponentFixture<DsOneComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ DsOneComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [DsOneComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

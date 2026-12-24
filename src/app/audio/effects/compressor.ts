@@ -1,13 +1,10 @@
-import {
-  AudioContext,
-  GainNode,
-  DynamicsCompressorNode
-} from 'standardized-audio-context';
-import { BehaviorSubject } from 'rxjs';
-
-import { Effect, EffectInfo } from './effect';
+import type { Active } from '@audio/interfaces/active.interface';
 import { clamp, mapToMinMax } from '@audio/utils';
-import { Active } from '@audio/interfaces/active.interface';
+import { BehaviorSubject } from 'rxjs';
+import type { AudioContext } from 'standardized-audio-context';
+import { DynamicsCompressorNode, GainNode } from 'standardized-audio-context';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
 
 export interface CompressorSettings extends Active {
   level: number;
@@ -16,7 +13,7 @@ export interface CompressorSettings extends Active {
   threshold: number;
 }
 
-export interface CompressorInfo extends EffectInfo {
+interface CompressorInfo extends EffectInfo {
   params: CompressorSettings;
 }
 

@@ -1,14 +1,15 @@
-import {
-  AudioContext,
-  GainNode,
-  ConvolverNode,
-  BiquadFilterNode
-} from 'standardized-audio-context';
-import { BehaviorSubject, Observable } from 'rxjs';
-
-import { Effect, EffectInfo } from './effect';
+import type { Active } from '@audio/interfaces/active.interface';
 import { clamp } from '@audio/utils';
-import { Active } from '@audio/interfaces/active.interface';
+import type { Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
+import type { AudioContext } from 'standardized-audio-context';
+import {
+  BiquadFilterNode,
+  ConvolverNode,
+  GainNode
+} from 'standardized-audio-context';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
 
 export interface CabinetSettings extends Active {
   bass: number;

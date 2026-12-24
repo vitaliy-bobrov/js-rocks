@@ -1,15 +1,15 @@
-import {
+import type { Active } from '@audio/interfaces/active.interface';
+import { clamp } from '@audio/utils';
+import { BehaviorSubject } from 'rxjs';
+import type {
   AudioContext,
-  BiquadFilterNode,
-  GainNode,
   IBiquadFilterOptions
 } from 'standardized-audio-context';
-import { BehaviorSubject } from 'rxjs';
-
-import { Active } from '@audio/interfaces/active.interface';
-import { Effect, EffectInfo } from './effect';
-import { clamp, linearCrossFade } from '@audio/utils';
-import { LFO, LFOType } from './lfo';
+import { BiquadFilterNode, GainNode } from 'standardized-audio-context';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
+import type { LFOType } from './lfo';
+import { LFO } from './lfo';
 
 export interface PhaserSettings extends Active {
   level: number;
@@ -21,7 +21,7 @@ export interface PhaserSettings extends Active {
   type?: LFOType;
 }
 
-export interface PhaserInfo extends EffectInfo {
+interface PhaserInfo extends EffectInfo {
   params: PhaserSettings;
 }
 
@@ -45,12 +45,7 @@ export class Phaser extends Effect<PhaserSettings> {
    * Varies between [0 .. 1], where 0 means full "dry", 1 - full "wet".
    */
   set level(value: number) {
-    const gain = clamp(0, 1, value);
-    this.levelSub$.next(gain);
-    const values = linearCrossFade(value);
-
-    this.dry.gain.setTargetAtTime(values[0], this.currentTime, 0.01);
-    this.wet.gain.setTargetAtTime(values[1], this.currentTime, 0.01);
+    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
   }
 
   /**
@@ -98,7 +93,7 @@ export class Phaser extends Effect<PhaserSettings> {
     for (let i = 0; i < defaults.stages; i++) {
       const filter = new BiquadFilterNode(context, filterParams);
 
-      this.lfo.connect(filter.frequency as any);
+      this.lfo.connect(filter.frequency);
       this.filters.push(filter);
     }
 

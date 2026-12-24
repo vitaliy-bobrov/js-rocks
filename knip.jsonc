@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // The Angular plugin does not discover legacy Protractor or PostCSS config files.
+  "entry": [
+    "e2e/protractor.conf.js",
+    "e2e/src/**/*.e2e-spec.ts",
+    "postcss.config.js"
+  ],
+  "project": ["src/**/*.ts", "e2e/**/*.ts"],
+  "ignoreDependencies": [
+    // Pinned for @angular/fire runtime resolution (see AGENTS.md compatibility pins).
+    "firebase",
+    // Pinned to the Angular 13 devkit version (see AGENTS.md compatibility pins).
+    "@angular-devkit/architect",
+    // Loaded by name from postcss.config.js; Knip cannot infer PostCSS plugin strings.
+    "cssnano"
+  ]
+}

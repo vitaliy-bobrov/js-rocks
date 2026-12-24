@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { LemonSqueezeComponent } from './lemon-squeeze.component';
 
@@ -7,10 +8,9 @@ xdescribe('LemonSqueezeComponent', () => {
   let fixture: ComponentFixture<LemonSqueezeComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ LemonSqueezeComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [LemonSqueezeComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

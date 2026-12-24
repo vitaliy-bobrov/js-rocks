@@ -1,29 +1,24 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
+import type { ComponentRef, OnDestroy, OnInit } from '@angular/core';
 import {
-  Component,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  HostListener,
-  OnInit,
-  OnDestroy,
-  ComponentRef
+  Component,
+  HostListener
 } from '@angular/core';
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatDialog } from '@angular/material/dialog';
-import { takeUntil } from 'rxjs/operators';
-import { NgsgOrderChange } from 'ng-sortgrid';
-
+import type { MatSelectChange } from '@angular/material/select';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import {
-  PresetManagerService,
-  Preset,
-  PresetInfo
-} from '@audio/preset-manager.service';
-import { EffectInfo } from '@audio/effects/effect';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import type { EffectInfo } from '@audio/effects/effect';
+import type { AudioIO } from '@audio/interfaces/audio-io.interface';
+import type { Preset, PresetInfo } from '@audio/preset-manager.service';
+import { PresetManagerService } from '@audio/preset-manager.service';
+import type { NgsgOrderChange } from 'ng-sortgrid';
+import { takeUntil } from 'rxjs/operators';
+import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PresetNameDialogComponent } from '../preset-name-dialog/preset-name-dialog.component';
-import { MatSelectChange } from '@angular/material/select';
-import { AudioIO } from '@audio/interfaces/audio-io.interface';
-import { WapData, WapUrlDialogComponent } from '../wap-url-dialog/wap-url-dialog.component';
+import type { WapData } from '../wap-url-dialog/wap-url-dialog.component';
+import { WapUrlDialogComponent } from '../wap-url-dialog/wap-url-dialog.component';
 
 @Component({
   selector: 'jsr-stage',
@@ -172,17 +167,14 @@ export class StageComponent implements OnInit, OnDestroy {
       model: 'JRV-6'
     }
   ];
-  private presetKeyMap: string[] = [''];
+  private presetKeyMap: Record<string, string> = { 0: '' };
 
   constructor(
     public dialog: MatDialog,
     private cdRef: ChangeDetectorRef,
     private manager: AudioContextManager,
     private presetsManager: PresetManagerService
-  ) {
-    this.savePreset = this.savePreset.bind(this);
-    this.addWapPedal = this.addWapPedal.bind(this);
-  }
+  ) {}
 
   ngOnInit(): void {
     this.presets = this.presetsManager.getPresetsInfo();
@@ -198,14 +190,14 @@ export class StageComponent implements OnInit, OnDestroy {
    * Updates input audio device.
    */
   handleInputDeviceChange(event: MatSelectChange): void {
-    this.manager.changeInputDevice(event.value);
+    void this.manager.changeInputDevice(event.value as string | null);
   }
 
   /**
    * Updates output audio device.
    */
   handleOutputDeviceChange(event: MatSelectChange): void {
-    this.manager.changeOutputDevice(event.value);
+    void this.manager.changeOutputDevice(event.value as string);
   }
 
   @HostListener('window:keyup', ['$event'])
@@ -229,9 +221,9 @@ export class StageComponent implements OnInit, OnDestroy {
     this.isLinePlugged = !this.isLinePlugged;
 
     if (this.isLinePlugged) {
-      this.manager.plugLineIn();
+      void this.manager.plugLineIn();
     } else {
-      this.manager.unplugLineIn();
+      void this.manager.unplugLineIn();
     }
   }
 
@@ -254,7 +246,9 @@ export class StageComponent implements OnInit, OnDestroy {
       data: { name: '' }
     });
 
-    dialogRef.afterClosed().subscribe(this.savePreset);
+    dialogRef
+      .afterClosed()
+      .subscribe((name: string | undefined) => this.savePreset(name));
   }
 
   requestSavePreset(): void {
@@ -269,7 +263,7 @@ export class StageComponent implements OnInit, OnDestroy {
    * Saves preset to the storage.
    */
   savePreset(name?: string): void {
-    if (!name && !this.selectedPresetId) {
+    if (!(name || this.selectedPresetId)) {
       return;
     }
 
@@ -320,11 +314,13 @@ export class StageComponent implements OnInit, OnDestroy {
       data: { url: '' }
     });
 
-    dialogRef.afterClosed().subscribe(this.addWapPedal);
+    dialogRef
+      .afterClosed()
+      .subscribe((data: WapData) => this.addWapPedal(data));
   }
 
   private addWapPedal(data: WapData): void {
-    if (!data?.url || !data?.symbol) {
+    if (!(data?.url && data?.symbol)) {
       return;
     }
 
@@ -332,7 +328,7 @@ export class StageComponent implements OnInit, OnDestroy {
       model: 'wap',
       params: null as null,
       url: data.url,
-      symbol: data.symbol,
+      symbol: data.symbol
     };
 
     this.config.pedals.push(pedalInfo);
@@ -356,7 +352,7 @@ export class StageComponent implements OnInit, OnDestroy {
       // TODO: handle unique id.
       id: pedal.model,
       url: pedal.url,
-      symbol: pedal.symbol,
+      symbol: pedal.symbol
     };
 
     if (pedal.params) {
@@ -379,13 +375,9 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   private updatePresetsKeyMap(): void {
-    this.presetKeyMap = this.presets.reduce(
-      (map, preset) => {
-        map.push(preset.id);
-
-        return map;
-      },
-      ['']
-    );
+    this.presetKeyMap = { 0: '' };
+    this.presets.forEach((preset, index) => {
+      this.presetKeyMap[String(index + 1)] = preset.id;
+    });
   }
 }

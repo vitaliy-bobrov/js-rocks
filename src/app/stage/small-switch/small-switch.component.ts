@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,6 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 import { LedModule } from '../led/led.component';
 
@@ -34,7 +34,7 @@ export class SmallSwitchComponent {
   switch = new EventEmitter<void>();
 
   @ViewChild('control', { static: true })
-  control: ElementRef;
+  control: ElementRef<HTMLButtonElement>;
 
   @HostListener('focus')
   onFocus() {

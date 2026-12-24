@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { nanoid } from 'nanoid';
-import { EffectInfo } from './effects/effect';
-import { CabinetInfo } from './effects/cabinet';
 import { deepCopy } from '@audio/utils';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
+import { nanoid } from 'nanoid';
+import type { CabinetInfo } from './effects/cabinet';
+import type { EffectInfo } from './effects/effect';
 
 export interface Preset {
   id?: string;
@@ -49,7 +49,7 @@ export class PresetManagerService {
   getPresetsInfo(): PresetInfo[] {
     const presets = this.storage.getItem(PresetManagerService.PRESETS_KEY);
 
-    return presets ? JSON.parse(presets) : [];
+    return presets ? (JSON.parse(presets) as PresetInfo[]) : [];
   }
 
   setPresetsInfo(presets: PresetInfo[]) {
@@ -68,7 +68,7 @@ export class PresetManagerService {
     const preset = this.storage.getItem(currentPresetId);
 
     return preset
-      ? JSON.parse(preset)
+      ? (JSON.parse(preset) as Preset)
       : deepCopy(PresetManagerService.defaultPreset);
   }
 

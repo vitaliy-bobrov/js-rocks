@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { AppShellComponent } from './app-shell.component';
 
@@ -7,7 +8,7 @@ xdescribe('AppShellComponent', () => {
   let fixture: ComponentFixture<AppShellComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       declarations: [AppShellComponent]
     }).compileComponents();
   }));

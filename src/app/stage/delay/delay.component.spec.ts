@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DelayComponent } from './delay.component';
 
@@ -7,7 +8,7 @@ xdescribe('DelayComponent', () => {
   let fixture: ComponentFixture<DelayComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+    void TestBed.configureTestingModule({
       declarations: [DelayComponent]
     }).compileComponents();
   }));

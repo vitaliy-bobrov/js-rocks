@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CoolChorusComponent } from './cool-chorus.component';
 
@@ -7,10 +8,9 @@ xdescribe('CoolChorusComponent', () => {
   let fixture: ComponentFixture<CoolChorusComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ CoolChorusComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [CoolChorusComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

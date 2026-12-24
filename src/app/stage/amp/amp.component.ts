@@ -1,15 +1,13 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
+import type {
+  OnChanges,
   OnDestroy,
-  Input,
-  SimpleChanges,
-  OnChanges
+  OnInit,
+  SimpleChanges
 } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { Cabinet, CabinetInfo } from '@audio/effects/cabinet';
 import { ConvolverService } from '@audio/convolver.service';
+import { Cabinet, CabinetInfo } from '@audio/effects/cabinet';
 
 interface CabinetModel {
   brand: string;

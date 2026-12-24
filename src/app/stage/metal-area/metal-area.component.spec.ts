@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MetalAreaComponent } from './metal-area.component';
 
@@ -7,10 +8,9 @@ xdescribe('MetalAreaComponent', () => {
   let fixture: ComponentFixture<MetalAreaComponent>;
 
   beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ MetalAreaComponent ]
-    })
-    .compileComponents();
+    void TestBed.configureTestingModule({
+      declarations: [MetalAreaComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

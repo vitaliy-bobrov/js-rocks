@@ -1,15 +1,13 @@
-import { BehaviorSubject, Observable } from 'rxjs';
-import {
-  AudioContext,
-  GainNode,
-  ConvolverNode,
-  DelayNode
-} from 'standardized-audio-context';
-
-import { Effect, EffectInfo } from './effect';
-import { clamp, toSeconds, linearCrossFade } from '@audio/utils';
-import { ToneControl, StandardTone } from './tone';
-import { Active } from '@audio/interfaces/active.interface';
+import type { Active } from '@audio/interfaces/active.interface';
+import { clamp, toSeconds } from '@audio/utils';
+import type { Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
+import type { AudioContext } from 'standardized-audio-context';
+import { ConvolverNode, DelayNode, GainNode } from 'standardized-audio-context';
+import type { EffectInfo } from './effect';
+import { Effect } from './effect';
+import type { ToneControl } from './tone';
+import { StandardTone } from './tone';
 
 export interface ReverbSettings extends Active {
   level: number;
@@ -18,7 +16,7 @@ export interface ReverbSettings extends Active {
   type: string;
 }
 
-export interface ReverbInfo extends EffectInfo {
+interface ReverbInfo extends EffectInfo {
   params: ReverbSettings;
 }
 
@@ -56,12 +54,7 @@ export class Reverb extends Effect<ReverbSettings> {
   }
 
   set level(value: number) {
-    const gain = clamp(0, 1, value);
-    this.levelSub$.next(gain);
-    const values = linearCrossFade(value);
-
-    this.dry.gain.setTargetAtTime(values[0], this.currentTime, 0.01);
-    this.wet.gain.setTargetAtTime(values[1], this.currentTime, 0.01);
+    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
   }
 
   constructor(

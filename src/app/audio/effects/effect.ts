@@ -1,13 +1,13 @@
-import {
+import type { Active } from '@audio/interfaces/active.interface';
+import type { Disposable } from '@audio/interfaces/disposable.interface';
+import { clamp, linearCrossFade } from '@audio/utils';
+import { BehaviorSubject } from 'rxjs';
+import type {
   AudioContext,
   GainNode,
-  IAudioNode,
-  IAudioContext
+  IAudioContext,
+  IAudioNode
 } from 'standardized-audio-context';
-import { BehaviorSubject } from 'rxjs';
-
-import { Active } from '@audio/interfaces/active.interface';
-import { Disposable } from '@audio/interfaces/disposable.interface';
 
 /**
  * Minimal effect information interface to extend.
@@ -75,7 +75,10 @@ export abstract class Effect<D extends Active> implements Disposable {
     return this.context.sampleRate;
   }
 
-  constructor(context: AudioContext, protected id: string) {
+  constructor(
+    context: AudioContext,
+    protected id: string
+  ) {
     this.context = context;
     this.input = context.createGain();
     this.output = context.createGain();
@@ -107,7 +110,7 @@ export abstract class Effect<D extends Active> implements Disposable {
   /**
    * Connects effect to another effect.
    */
-  connect(effect: Effect<any>) {
+  connect(effect: Effect<Active>) {
     this.output.connect(effect.input);
   }
 
@@ -151,8 +154,11 @@ export abstract class Effect<D extends Active> implements Disposable {
    * Applies default parameters to effect properties.
    */
   protected applyDefaults() {
-    Object.keys(this.defaults).forEach(option => {
-      this[option] = this.defaults[option];
+    const target = this as unknown as Record<string, unknown>;
+    const defaults = this.defaults as unknown as Record<string, unknown>;
+
+    Object.keys(defaults).forEach(option => {
+      target[option] = defaults[option];
     });
   }
 
@@ -166,14 +172,33 @@ export abstract class Effect<D extends Active> implements Disposable {
   }
 
   /**
+   * Updates dry/wet gain balance and returns the clamped mix value.
+   */
+  protected mixLevel(
+    value: number,
+    dry: GainNode<AudioContext>,
+    wet: GainNode<AudioContext>
+  ): number {
+    const gain = clamp(0, 1, value);
+    const values = linearCrossFade(value);
+
+    dry.gain.setTargetAtTime(values[0], this.currentTime, 0.01);
+    wet.gain.setTargetAtTime(values[1], this.currentTime, 0.01);
+
+    return gain;
+  }
+
+  /**
    * Disconnects and stops (if possible) audio nodes from the list.
    */
   protected disconnectNodes(nodes: IAudioNode<IAudioContext>[]) {
     for (const node of nodes) {
       node.disconnect();
 
-      if ((node as any).stop) {
-        (node as any).stop();
+      const stoppable = node as unknown as { stop?: () => void };
+
+      if (typeof stoppable.stop === 'function') {
+        stoppable.stop();
       }
     }
   }

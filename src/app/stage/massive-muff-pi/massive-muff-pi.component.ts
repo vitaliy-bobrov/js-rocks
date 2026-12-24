@@ -1,20 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  HostBinding,
-  NgModule,
-  OnDestroy,
-  OnInit,
-  Output
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
-import { Muff, MuffSettings } from '@audio/effects/muff';
+import { ChangeDetectionStrategy, Component, NgModule } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
-import { PedalComponent, PedalDescriptor } from '../pedal.interface';
+import type { MuffSettings } from '@audio/effects/muff';
+import { Muff } from '@audio/effects/muff';
 import { KnobModule } from '../knob/knob.component';
+import { PedalBaseComponent } from '../pedal-base.component';
 import { SmallSwitchModule } from '../small-switch/small-switch.component';
 import { StompboxModule } from '../stompbox/stompbox.component';
 
@@ -24,18 +14,10 @@ import { StompboxModule } from '../stompbox/stompbox.component';
   styleUrls: ['./massive-muff-pi.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MassiveMuffPiComponent
-  implements OnInit, OnDestroy, PedalComponent<MuffSettings> {
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
-
-  effect: Muff;
-
+export class MassiveMuffPiComponent extends PedalBaseComponent<
+  MuffSettings,
+  Muff
+> {
   params: MuffSettings = {
     level: 0.5,
     sustain: 0.5,
@@ -43,27 +25,20 @@ export class MassiveMuffPiComponent
     active: false
   };
 
-  info: PedalDescriptor;
+  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- Angular DI requires an explicit constructor per component class.
+  constructor(manager: AudioContextManager) {
+    super(manager);
+  }
 
-  constructor(private manager: AudioContextManager) {}
-
-  ngOnInit() {
+  protected createEffect(): Muff {
     // Config based on Big Muff Pi analysis https://www.electrosmash.com/big-muff-pi-analysis.
-    this.effect = new Muff(this.manager.context, this.info.id, this.params, {
+    return new Muff(this.manager.context, this.info.id, this.params, {
       curveType: 'arch',
       boost: 16.7,
       preFilterRange: [3.84, 1215.3],
       toneRange: [482.39, 1206.27],
       postFilterRanges: [55, 1780, 94, 1170]
     });
-    this.manager.addEffect(this.effect);
-  }
-
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.manager.removeEffect(this.effect);
-    this.effect.dispose();
   }
 }
 

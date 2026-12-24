@@ -24,7 +24,12 @@
   <button type="reset" mat-raised-button color="warn" (click)="onCancel()">
     Cancel
   </button>
-  <button mat-raised-button color="accent" [mat-dialog-close]="data">
+  <button
+    type="button"
+    mat-raised-button
+    color="accent"
+    [mat-dialog-close]="data"
+  >
     Load
   </button>
 </div>

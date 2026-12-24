@@ -1,7 +1,8 @@
-import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { SwUpdate } from '@angular/service-worker';
+import type { OnDestroy } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SwUpdate } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -37,7 +38,7 @@ export class SwUpdateService implements OnDestroy {
   }
 
   private activateUpdate() {
-    this.swUpdate
+    void this.swUpdate
       .activateUpdate()
       .then(() => this.document.defaultView.window.location.reload());
   }

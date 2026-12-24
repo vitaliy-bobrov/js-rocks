@@ -1,7 +1,8 @@
+import { CommonModule } from '@angular/common';
+import type { ElementRef } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   EventEmitter,
   HostBinding,
   HostListener,
@@ -11,7 +12,6 @@ import {
   QueryList,
   ViewChildren
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 export interface SwitchOption {
   label: string;
@@ -41,7 +41,7 @@ export class SlideSwitchComponent {
   valueChanged = new EventEmitter<string>();
 
   @ViewChildren('control')
-  controls: QueryList<ElementRef>;
+  controls: QueryList<ElementRef<HTMLLabelElement>>;
 
   @HostListener('focus')
   onFocus() {
