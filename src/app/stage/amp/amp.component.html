@@ -1,4 +1,4 @@
-<div class="inputs">
+<div class="inputs theme-{{ selectedModel.theme }}">
   <button
     type="button"
     aria-label="Select cabinet model"
@@ -43,7 +43,7 @@
     <svg:use [attr.xlink:href]="selectedModel.logo"></svg:use>
   </svg:svg>
 </div>
-<div class="plate">
+<div class="plate theme-{{ selectedModel.theme }}">
   <section class="volume-controls">
     <jsr-knob
       dots
