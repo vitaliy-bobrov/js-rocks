@@ -1,4 +1,4 @@
-import type { Point } from '@angular/cdk/drag-drop/drag-ref';
+import type { Point } from '@angular/cdk/drag-drop';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import type {
   AfterViewInit,
