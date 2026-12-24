@@ -25,3 +25,42 @@ Object.defineProperty(document.body.style, 'transform', {
     };
   }
 });
+
+Object.defineProperty(navigator, 'mediaDevices', {
+  configurable: true,
+  value: {
+    enumerateDevices: (): Promise<unknown[]> => Promise.resolve([]),
+    getUserMedia: (): Promise<{ getAudioTracks: () => unknown[] }> =>
+      Promise.resolve({ getAudioTracks: () => [] }),
+    addEventListener: (): void => undefined
+  }
+});
+
+Object.defineProperty(HTMLMediaElement.prototype, 'play', {
+  configurable: true,
+  value: (): Promise<void> => Promise.resolve()
+});
+
+Object.defineProperty(HTMLMediaElement.prototype, 'pause', {
+  configurable: true,
+  value: (): void => undefined
+});
+
+Object.defineProperty(HTMLMediaElement.prototype, 'setSinkId', {
+  configurable: true,
+  value: (): Promise<void> => Promise.resolve()
+});
+
+Object.defineProperty(HTMLMediaElement.prototype, 'sinkId', {
+  configurable: true,
+  writable: true,
+  value: ''
+});
+
+if (!('srcObject' in HTMLMediaElement.prototype)) {
+  Object.defineProperty(HTMLMediaElement.prototype, 'srcObject', {
+    configurable: true,
+    writable: true,
+    value: null
+  });
+}

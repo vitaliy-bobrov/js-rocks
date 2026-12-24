@@ -29,11 +29,17 @@ describe('LedComponent', () => {
     expect(element.classList).not.toContain('active');
   });
 
-  it('should reflect active property', () => {
+  it('should reflect active input as true', () => {
     component.active = true;
+
     fixture.detectChanges();
 
     expect(element.classList).toContain('active');
+  });
+
+  it('should reflect active input as false', () => {
+    component.active = true;
+    fixture.detectChanges();
 
     component.active = false;
     fixture.detectChanges();

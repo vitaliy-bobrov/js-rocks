@@ -1,12 +1,105 @@
-import { TestBed } from '@angular/core/testing';
+import type { HttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
+import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 
 import { ConvolverService } from './convolver.service';
 
-xdescribe('ConvolverService', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
+describe('ConvolverService', () => {
+  let httpGet: jest.Mock;
+  let service: ConvolverService;
 
-  it('should be created', () => {
-    const service: ConvolverService = TestBed.inject(ConvolverService);
-    expect(service).toBeTruthy();
+  beforeEach(() => {
+    httpGet = jest.fn();
+    service = new ConvolverService({ get: httpGet } as unknown as HttpClient);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should request an impulse response as an array buffer', async () => {
+    const buffer = new ArrayBuffer(8);
+    const decoded = { duration: 2 } as unknown as AudioBuffer;
+    const context = {
+      decodeAudioData: jest.fn(
+        (
+          _buffer: ArrayBuffer,
+          success?: (decodedBuffer: AudioBuffer) => void
+        ) => {
+          success?.(decoded);
+          return Promise.resolve(decoded);
+        }
+      )
+    } as unknown as AudioContext;
+    httpGet.mockReturnValue(of(buffer));
+
+    const result = await service.loadIR(context, 'cabinet.wav').toPromise();
+
+    expect(httpGet).toHaveBeenCalledWith('assets/impulses/cabinet.wav', {
+      responseType: 'arraybuffer'
+    });
+    expect(result).toBe(decoded);
+  });
+
+  it('should pass the response buffer to decodeAudioData', async () => {
+    const buffer = new ArrayBuffer(16);
+    const decoded = { duration: 1 } as unknown as AudioBuffer;
+    const decodeAudioData = jest.fn(
+      (
+        _buffer: ArrayBuffer,
+        success?: (decodedBuffer: AudioBuffer) => void
+      ) => {
+        success?.(decoded);
+        return Promise.resolve(decoded);
+      }
+    );
+    const context = { decodeAudioData } as unknown as AudioContext;
+    httpGet.mockReturnValue(of(buffer));
+
+    const result = await service.loadIR(context, 'room.wav').toPromise();
+
+    expect(decodeAudioData).toHaveBeenCalledWith(
+      buffer,
+      expect.any(Function),
+      expect.any(Function)
+    );
+    expect(result).toBe(decoded);
+  });
+
+  it('should reject when decoding the impulse response fails', async () => {
+    const error = new Error('Unable to decode impulse response');
+    const buffer = new ArrayBuffer(8);
+    const context = {
+      decodeAudioData: jest.fn(
+        (
+          _buffer: ArrayBuffer,
+          _success?: (decodedBuffer: AudioBuffer) => void,
+          failure?: (reason: Error) => void
+        ) => {
+          failure?.(error);
+          return Promise.resolve();
+        }
+      )
+    } as unknown as AudioContext;
+    httpGet.mockReturnValue(of(buffer));
+
+    const promise = service.loadIR(context, 'broken.wav').toPromise();
+
+    await expect(promise).rejects.toThrow('Unable to decode impulse response');
+  });
+
+  it('should reject when the HTTP request fails', async () => {
+    const context = {
+      decodeAudioData: jest.fn()
+    } as unknown as AudioContext;
+    httpGet.mockReturnValue({
+      pipe: () => ({
+        toPromise: () => Promise.reject(new Error('Request failed'))
+      })
+    });
+
+    const promise = service.loadIR(context, 'missing.wav').toPromise();
+
+    await expect(promise).rejects.toThrow('Request failed');
   });
 });

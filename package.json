@@ -12,13 +12,14 @@
     "build:prod": "ng build --configuration production",
     "build:ci": "ng run js-rocks:app-shell:production",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "lint": "eslint \"src/**/*.ts\" \"src/**/*.html\" \"e2e/**/*.ts\" --max-warnings=0",
     "lint:fix": "eslint \"src/**/*.ts\" \"src/**/*.html\" \"e2e/**/*.ts\" --fix --max-warnings=0",
     "format": "biome check --write .",
     "format:check": "biome check .",
     "knip": "knip --no-progress",
     "duplication": "jscpd src",
-    "quality": "pnpm lint && pnpm format:check && pnpm knip && pnpm duplication",
+    "quality": "pnpm lint && pnpm format:check && pnpm knip && pnpm duplication && pnpm test:coverage",
     "e2e": "ng e2e",
     "deploy": "ng deploy",
     "pwa-asset": "pwa-asset-generator -c -m ./src/manifest.webmanifest -i ./src/index.html -q 90 -b '#303030' logo.png ./src/assets/icon",
@@ -86,9 +87,25 @@
     "setupFilesAfterEnv": [
       "<rootDir>/src/setup-jest.ts"
     ],
+    "collectCoverageFrom": [
+      "src/app/**/*.ts",
+      "!src/app/**/*.spec.ts",
+      "!src/app/**/*.module.ts",
+      "!src/app/**/*.mock.ts",
+      "!src/app/audio/effects/tuner/tuner.worker-factory.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    },
     "moduleNameMapper": {
       "^.*tuner\\.worker-factory$": "<rootDir>/src/app/audio/effects/tuner/tuner.worker-factory.mock.ts",
       "^angular-google-tag-manager$": "<rootDir>/src/testing/angular-google-tag-manager.mock.ts",
+      "^standardized-audio-context$": "<rootDir>/src/testing/standardized-audio-context.mock.ts",
       "^nanoid$": "<rootDir>/node_modules/nanoid/index.cjs",
       "@audio/(.*)": "<rootDir>/src/app/audio/$1",
       "@shared/(.*)": "<rootDir>/src/app/shared/$1"

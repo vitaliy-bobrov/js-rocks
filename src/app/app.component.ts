@@ -58,16 +58,18 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (environment.production) {
-      this.router.events.pipe(
-        tap(event => {
-          if (event instanceof NavigationEnd) {
-            void this.gtmService.pushTag({
-              event: 'page',
-              pageName: event.url
-            });
-          }
-        })
-      );
+      this.router.events
+        .pipe(
+          tap(event => {
+            if (event instanceof NavigationEnd) {
+              void this.gtmService.pushTag({
+                event: 'page',
+                pageName: event.url
+              });
+            }
+          })
+        )
+        .subscribe();
 
       void this.gtmService.addGtmToDom();
 

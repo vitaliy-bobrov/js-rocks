@@ -9,7 +9,9 @@
     "**/coverage/**",
     "**/_bmad/**",
     "**/_bmad-output/**",
-    "**/src/assets/**"
+    "**/src/assets/**",
+    "**/*.spec.ts",
+    "**/src/testing/**"
   ],
   "reporters": ["console"]
 }

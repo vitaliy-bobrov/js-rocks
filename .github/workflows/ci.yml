@@ -25,5 +25,5 @@ jobs:
       - run: pnpm format:check
       - run: pnpm knip
       - run: pnpm duplication
-      - run: pnpm test
+      - run: pnpm test:coverage
       - run: pnpm build
