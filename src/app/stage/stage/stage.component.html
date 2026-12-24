@@ -133,16 +133,16 @@
 <jsr-amp [config]="config.cabinet"></jsr-amp>
 
 <div>
-  <ngx-loadable
+  <jsr-loadable-pedal
     *ngFor="let pedal of config?.pedals"
     ngSortgridItem
     [ngSortGridItems]="config?.pedals"
     [autoScroll]="true"
-    [module]="pedal.model"
+    [model]="pedal.model"
     [show]="true"
     (init)="initPedal($event, pedal)"
     (sorted)="dropPedal($event, pedal)"
-  ></ngx-loadable>
+  ></jsr-loadable-pedal>
 </div>
 
 <p *ngIf="!config?.pedals?.length" class="empty-board-message mat-subtitle-1">

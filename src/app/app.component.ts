@@ -27,7 +27,7 @@ export class AppComponent implements OnInit {
     private gtmService: GoogleTagManagerService,
     private swUpdateService: SwUpdateService,
     private router: Router,
-    @Inject(PLATFORM_ID) platformId: string
+    @Inject(PLATFORM_ID) private readonly platformId: string
   ) {
     if (isPlatformServer(platformId)) {
       this.showIcons = false;
@@ -57,7 +57,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (environment.production) {
+    if (environment.production && !isPlatformServer(this.platformId)) {
       this.router.events
         .pipe(
           tap(event => {

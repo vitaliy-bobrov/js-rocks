@@ -304,7 +304,7 @@ export class StageComponent implements OnInit, OnDestroy {
   addPedal(id: string): void {
     const pedalInfo: EffectInfo = {
       model: id,
-      params: null as null
+      params: null
     };
 
     this.config.pedals.push(pedalInfo);
@@ -339,7 +339,7 @@ export class StageComponent implements OnInit, OnDestroy {
 
     const pedalInfo: EffectInfo = {
       model: 'wap',
-      params: null as null,
+      params: null,
       url: data.url,
       symbol: data.symbol
     };

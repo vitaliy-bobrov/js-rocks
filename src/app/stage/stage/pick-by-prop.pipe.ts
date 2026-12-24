@@ -10,6 +10,8 @@ export class PickByPropPipe implements PipeTransform {
     if (!items) {
       return items;
     }
-    return items.filter(item => item[prop] === value);
+    return items.filter(
+      item => (item as Record<string, unknown>)[prop] === value
+    );
   }
 }

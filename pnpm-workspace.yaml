@@ -13,7 +13,5 @@ allowBuilds:
   nx: false
   protobufjs: false
   re2: false
-patchedDependencies:
-  ngx-loadable@3.0.0-next.12: patches/ngx-loadable@3.0.0-next.12.patch
 minimumReleaseAgeExclude:
   - knip@6.58.0

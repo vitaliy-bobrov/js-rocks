@@ -116,6 +116,17 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance.showIcons).toBe(false);
   });
 
+  it('skips analytics and updates on the server in production', () => {
+    environment.production = true;
+    TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
+    const fixture = TestBed.createComponent(AppComponent);
+
+    fixture.detectChanges();
+
+    expect(gtmService.addGtmToDom).not.toHaveBeenCalled();
+    expect(swUpdateService.subscribeForUpdates).not.toHaveBeenCalled();
+  });
+
   it('does not initialize analytics or updates outside production', () => {
     const fixture = TestBed.createComponent(AppComponent);
 

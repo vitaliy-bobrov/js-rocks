@@ -31,6 +31,10 @@ interface MediaElementWithSinkId extends HTMLMediaElement {
   setSinkId(deviceId: string): Promise<void>;
 }
 
+interface AudioConstraints extends MediaTrackConstraints {
+  latency?: number;
+}
+
 @Injectable()
 export class AudioContextManager implements OnDestroy {
   static readonly CURRENT_INPUT_KEY = 'jsr_current_input';
@@ -79,10 +83,14 @@ export class AudioContextManager implements OnDestroy {
     return this.outputs;
   }
 
+  private get mediaDevices(): MediaDevices {
+    return (navigator as unknown as Navigator).mediaDevices;
+  }
+
   constructor(private storage: LocalStorageService) {
-    if ('enumerateDevices' in navigator.mediaDevices) {
+    if ('enumerateDevices' in this.mediaDevices) {
       void this.getIODevices();
-      navigator.mediaDevices.addEventListener('devicechange', () => {
+      this.mediaDevices.addEventListener('devicechange', () => {
         void this.handleDeviceChange();
       });
     }
@@ -127,14 +135,15 @@ export class AudioContextManager implements OnDestroy {
         const deviceInfo = this.inputSub$.value
           ? { deviceId: this.inputSub$.value }
           : {};
-        const mediaStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: false,
-            autoGainControl: false,
-            noiseSuppression: false,
-            latency: 0,
-            ...deviceInfo
-          }
+        const audioConstraints: AudioConstraints = {
+          echoCancellation: false,
+          autoGainControl: false,
+          noiseSuppression: false,
+          latency: 0,
+          ...deviceInfo
+        };
+        const mediaStream = await this.mediaDevices.getUserMedia({
+          audio: audioConstraints
         });
 
         // Updating the input device again as there is
@@ -322,7 +331,7 @@ export class AudioContextManager implements OnDestroy {
   }
 
   private async getIODevices(): Promise<void> {
-    const devices = await navigator.mediaDevices.enumerateDevices();
+    const devices = await this.mediaDevices.enumerateDevices();
     this.inputs = [];
     this.outputs = [];
     let inputIndex = 0;
