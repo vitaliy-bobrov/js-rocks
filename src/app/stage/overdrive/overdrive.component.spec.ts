@@ -9,13 +9,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
-import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { OverdriveComponent } from './overdrive.component';
 
 describe('OverdriveComponent', () => {
   let component: OverdriveComponent;
   let fixture: ComponentFixture<OverdriveComponent>;
-  let element: HTMLElement;
+  let harness: PedalHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Distortion>(manager);
 
@@ -28,7 +28,7 @@ describe('OverdriveComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const iconRegistry = TestBed.inject(MatIconRegistry);
     const icon =
       TestBed.inject(DomSanitizer).bypassSecurityTrustHtml('<svg></svg>');
@@ -36,22 +36,26 @@ describe('OverdriveComponent', () => {
     iconRegistry.addSvgIconLiteral('arrow_forward', icon);
     fixture = TestBed.createComponent(OverdriveComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     component.info = {
       id: 'jod-3',
       name: 'Overdrive',
       model: 'OD-3'
     };
     fixture.detectChanges();
+
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalHarness
+    );
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('should create with the pedal host class', () => {
+  it('should create with the pedal host class', async () => {
     expect(component).toBeTruthy();
-    expect(element.classList).toContain('pedal');
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should expose the default parameters', () => {
@@ -91,18 +95,14 @@ describe('OverdriveComponent', () => {
     });
   });
 
-  it('should render the pedal info', () => {
-    expect(element.textContent).toContain('Overdrive');
-    expect(element.textContent).toContain('OD-3');
+  it('should render the pedal info', async () => {
+    expect(await harness.getText()).toContain('Overdrive');
+    expect(await harness.getText()).toContain('OD-3');
   });
 
   it('should emit remove when the remove button is clicked', async () => {
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        StompboxHarness
-      );
 
     await harness.clickRemove();
 

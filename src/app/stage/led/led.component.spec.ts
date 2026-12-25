@@ -1,10 +1,12 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { LedHarness } from '../../../testing/harnesses/led.harness';
 import { LedComponent } from './led.component';
 
 describe('LedComponent', () => {
-  let element: HTMLElement;
+  let harness: LedHarness;
   let component: LedComponent;
   let fixture: ComponentFixture<LedComponent>;
 
@@ -14,35 +16,38 @@ describe('LedComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.createComponent(LedComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      LedHarness
+    );
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should be inactive by default', () => {
-    expect(element.classList).not.toContain('active');
+  it('should be inactive by default', async () => {
+    expect(await harness.isActive()).toBe(false);
   });
 
-  it('should reflect active input as true', () => {
+  it('should reflect active input as true', async () => {
     fixture.componentRef.setInput('active', true);
     fixture.detectChanges();
 
-    expect(element.classList).toContain('active');
+    expect(await harness.isActive()).toBe(true);
   });
 
-  it('should reflect active input as false', () => {
+  it('should reflect active input as false', async () => {
     fixture.componentRef.setInput('active', true);
     fixture.detectChanges();
 
     fixture.componentRef.setInput('active', false);
     fixture.detectChanges();
 
-    expect(element.classList).not.toContain('active');
+    expect(await harness.isActive()).toBe(false);
   });
 });

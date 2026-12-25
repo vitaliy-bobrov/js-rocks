@@ -11,13 +11,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
-import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { ReverbComponent } from './reverb.component';
 
 describe('ReverbComponent', () => {
   let component: ReverbComponent;
   let fixture: ComponentFixture<ReverbComponent>;
-  let element: HTMLElement;
+  let harness: PedalHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Reverb>(manager);
   let loadIR: jest.Mock<Promise<AudioBuffer>, [AudioContext, string]>;
@@ -45,7 +45,6 @@ describe('ReverbComponent', () => {
     iconRegistry.addSvgIconLiteral('arrow_forward', icon);
     fixture = TestBed.createComponent(ReverbComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     component.info = {
       id: 'jrv-6',
       name: 'Reverb',
@@ -53,15 +52,20 @@ describe('ReverbComponent', () => {
     };
   });
 
+  async function createHarness(): Promise<PedalHarness> {
+    return TestbedHarnessEnvironment.harnessForFixture(fixture, PedalHarness);
+  }
+
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('should create with the pedal host class', () => {
+  it('should create with the pedal host class', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
 
     expect(component).toBeTruthy();
-    expect(element.classList).toContain('pedal');
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should expose the default parameters', () => {
@@ -129,21 +133,19 @@ describe('ReverbComponent', () => {
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
   });
 
-  it('should render the pedal info', () => {
+  it('should render the pedal info', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
 
-    expect(element.textContent).toContain('Reverb');
-    expect(element.textContent).toContain('RV-6');
+    expect(await harness.getText()).toContain('Reverb');
+    expect(await harness.getText()).toContain('RV-6');
   });
 
   it('should emit remove when the remove button is clicked', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        StompboxHarness
-      );
 
     await harness.clickRemove();
 

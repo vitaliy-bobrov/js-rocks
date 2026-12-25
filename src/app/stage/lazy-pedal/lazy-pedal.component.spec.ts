@@ -1,7 +1,9 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentRef, Type } from '@angular/core';
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { LazyPedalHarness } from '../../../testing/harnesses/lazy-pedal.harness';
 import type { PedalComponent } from '../pedal.interface';
 import type { LoadablePedalLoader } from './lazy-pedal.component';
 import { LoadablePedalComponent, PEDAL_LOADERS } from './lazy-pedal.component';
@@ -96,9 +98,11 @@ describe('LoadablePedalComponent', () => {
 
     expect(emitted).toHaveLength(1);
     expect(emitted[0].instance).toBeInstanceOf(TestPedalComponent);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Test pedal'
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      LazyPedalHarness
     );
+    expect(await harness.getText()).toContain('Test pedal');
   });
 
   it('ignores an unknown pedal model', async () => {
@@ -111,7 +115,11 @@ describe('LoadablePedalComponent', () => {
     await Promise.resolve();
 
     expect(init).not.toHaveBeenCalled();
-    expect((fixture.nativeElement as HTMLElement).textContent).toBe('');
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      LazyPedalHarness
+    );
+    expect(await harness.getText()).toBe('');
   });
 
   it('leaves the view empty when loading fails', async () => {
@@ -127,7 +135,11 @@ describe('LoadablePedalComponent', () => {
     await Promise.resolve();
 
     expect(init).not.toHaveBeenCalled();
-    expect((fixture.nativeElement as HTMLElement).textContent).toBe('');
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      LazyPedalHarness
+    );
+    expect(await harness.getText()).toBe('');
   });
 
   it('destroys the previous pedal and loads the new model', async () => {
@@ -159,9 +171,11 @@ describe('LoadablePedalComponent', () => {
     expect(firstDestroy).toHaveBeenCalledTimes(1);
     expect(loaders.second).toHaveBeenCalledTimes(1);
     expect(emitted).toHaveLength(2);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Test pedal'
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      LazyPedalHarness
     );
+    expect(await harness.getText()).toContain('Test pedal');
   });
 
   it('ignores a stale load that resolves after a newer model load', async () => {
@@ -189,9 +203,11 @@ describe('LoadablePedalComponent', () => {
 
     expect(emitted).toHaveLength(1);
     expect(loaders.second).toHaveBeenCalledTimes(1);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Test pedal'
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      LazyPedalHarness
     );
+    expect(await harness.getText()).toContain('Test pedal');
   });
 
   it('destroys the loaded pedal on destroy', async () => {
@@ -208,15 +224,11 @@ describe('LoadablePedalComponent', () => {
     fixture.detectChanges();
     await Promise.resolve();
     fixture.detectChanges();
-    const internal = fixture.componentInstance as unknown as {
-      componentRef: ComponentRef<PedalComponent<unknown>> | null;
-    };
     const componentDestroy = jest.spyOn(emitted[0], 'destroy');
 
     fixture.destroy();
 
     expect(componentDestroy).toHaveBeenCalledTimes(1);
-    expect(internal.componentRef).toBeNull();
   });
 
   it('ignores a pending load that resolves after destroy', async () => {

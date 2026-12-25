@@ -1,7 +1,9 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { ProjectedContentHarness } from '../../../testing/harnesses/projected-content.harness';
 import { PortalOutletComponent } from './portal-outlet.component';
 
 @Component({
@@ -45,15 +47,16 @@ describe('PortalOutletComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should attach projected content to the target container', () => {
+  it('should attach projected content to the target container', async () => {
     const hostFixture = TestBed.createComponent(PortalOutletTestHostComponent);
+    const loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
 
     hostFixture.detectChanges();
 
-    const projected = container.querySelector('.projected');
-    expect(projected?.textContent).toBe('Portal');
+    const projected = await loader.getHarness(ProjectedContentHarness);
+    expect(await projected.getText()).toBe('Portal');
 
     hostFixture.destroy();
-    expect(container.querySelector('.projected')).toBeNull();
+    expect(await loader.getHarnessOrNull(ProjectedContentHarness)).toBeNull();
   });
 });

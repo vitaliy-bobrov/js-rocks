@@ -1,3 +1,4 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
@@ -10,12 +11,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
+import { AmpHarness } from '../../../testing/harnesses/amp.harness';
 import { AmpComponent } from './amp.component';
 
 describe('AmpComponent', () => {
   let component: AmpComponent;
   let fixture: ComponentFixture<AmpComponent>;
-  let element: HTMLElement;
+  let harness: AmpHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Cabinet>(manager);
   let loadIR: jest.Mock<Promise<AudioBuffer>, [AudioContext, string]>;
@@ -44,11 +46,10 @@ describe('AmpComponent', () => {
     iconRegistry.addSvgIconLiteral('radio_button_unchecked', icon);
     fixture = TestBed.createComponent(AmpComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     fixture.componentRef.setInput('config', {
       model: 'Captain 1960',
       params: {
-        active: true,
+        active: false,
         bass: 0,
         mid: 0,
         treble: 0,
@@ -58,15 +59,13 @@ describe('AmpComponent', () => {
     });
   });
 
+  async function createHarness(): Promise<AmpHarness> {
+    return TestbedHarnessEnvironment.harnessForFixture(fixture, AmpHarness);
+  }
+
   afterEach(() => {
     jest.restoreAllMocks();
   });
-
-  function renderedClasses(): string {
-    fixture.detectChanges();
-
-    return element.querySelector<HTMLElement>('.inputs')?.className ?? '';
-  }
 
   it('should create', () => {
     fixture.detectChanges();
@@ -74,8 +73,9 @@ describe('AmpComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should create a cabinet effect for the default cabinet', () => {
+  it('should create a cabinet effect for the default cabinet', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
     const effect = getEffect();
 
     expect(effect).toBeInstanceOf(Cabinet);
@@ -84,12 +84,12 @@ describe('AmpComponent', () => {
       'cabinet/captain_1960.wav'
     );
     expect(manager.addEffect).toHaveBeenCalledWith(effect, true);
-    expect(element.textContent).toContain('JCM800');
-    expect(renderedClasses()).toContain('inputs');
-    expect(renderedClasses()).toContain('theme-marshall');
+    expect(await harness.getText()).toContain('JCM800');
+    expect(await harness.hasInputsClass('inputs')).toBe(true);
+    expect(await harness.hasInputsClass('theme-marshall')).toBe(true);
   });
 
-  it('should apply the config when it is provided on init', () => {
+  it('should apply the config when it is provided on init', async () => {
     fixture.componentRef.setInput('config', {
       model: 'Bassman',
       params: {
@@ -103,10 +103,11 @@ describe('AmpComponent', () => {
     });
 
     fixture.detectChanges();
+    harness = await createHarness();
     const effect = getEffect();
 
-    expect(element.textContent).toContain('Bassman');
-    expect(renderedClasses()).toContain('theme-bassman');
+    expect(await harness.getText()).toContain('Bassman');
+    expect(await harness.hasInputsClass('theme-bassman')).toBe(true);
     expect(effect.takeSnapshot().params).toMatchObject({
       active: true,
       bass: 2,
@@ -120,18 +121,19 @@ describe('AmpComponent', () => {
     );
   });
 
-  it('should fall back to the default cabinet and volume for unknown config values', () => {
+  it('should fall back to the default cabinet and volume for unknown config values', async () => {
     fixture.componentRef.setInput('config', {
       model: 'Unknown',
       params: { bass: 0, mid: 0, treble: 0, gain: 0, volume: 0.4 }
     });
 
     fixture.detectChanges();
+    harness = await createHarness();
     const effect = getEffect();
 
-    expect(element.textContent).toContain('JCM800');
-    expect(renderedClasses()).toContain('inputs');
-    expect(renderedClasses()).toContain('theme-marshall');
+    expect(await harness.getText()).toContain('JCM800');
+    expect(await harness.hasInputsClass('inputs')).toBe(true);
+    expect(await harness.hasInputsClass('theme-marshall')).toBe(true);
     expect(effect.takeSnapshot().params).toMatchObject({
       active: false,
       bass: 0,
@@ -150,8 +152,9 @@ describe('AmpComponent', () => {
     expect(manager.master).toBe(0.25);
   });
 
-  it('should switch the cabinet and update the convolver', () => {
+  it('should switch the cabinet and update the convolver', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
     const effect = getEffect();
     const updateSpy = jest.spyOn(effect, 'updateConvolver');
     const ir = Promise.resolve({} as AudioBuffer);
@@ -176,11 +179,12 @@ describe('AmpComponent', () => {
 
     fixture.detectChanges();
 
-    expect(element.textContent).toContain('AC30');
+    expect(await harness.getText()).toContain('AC30');
   });
 
   it('should apply config updates after the first change', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
     const selectSpy = jest.spyOn(component, 'selectCabinet');
     const config = {
       model: 'AC30',
@@ -209,7 +213,7 @@ describe('AmpComponent', () => {
 
     fixture.detectChanges();
 
-    expect(element.textContent).toContain('AC30');
+    expect(await harness.getText()).toContain('AC30');
   });
 
   it('should apply the configured gain when setting up the config', async () => {
@@ -257,8 +261,9 @@ describe('AmpComponent', () => {
     expect(disposeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should render the selected cabinet', () => {
+  it('should render the selected cabinet', async () => {
     fixture.detectChanges();
+    harness = await createHarness();
 
     component.selectCabinet({
       brand: 'Franklin',
@@ -270,7 +275,7 @@ describe('AmpComponent', () => {
 
     fixture.detectChanges();
 
-    expect(element.textContent).toContain('Franklin');
-    expect(element.textContent).toContain('Stein');
+    expect(await harness.getText()).toContain('Franklin');
+    expect(await harness.getText()).toContain('Stein');
   });
 });

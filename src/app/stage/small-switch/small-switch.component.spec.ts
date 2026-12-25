@@ -57,11 +57,9 @@ describe('SmallSwitchComponent', () => {
     expect(emitted).toHaveBeenCalledTimes(1);
   });
 
-  it('should focus control on host focus', () => {
-    const focusSpy = jest.spyOn(component.control().nativeElement, 'focus');
+  it('should focus control on host focus', async () => {
+    await harness.focusHost();
 
-    component.onFocus();
-
-    expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(await harness.isButtonFocused()).toBe(true);
   });
 });

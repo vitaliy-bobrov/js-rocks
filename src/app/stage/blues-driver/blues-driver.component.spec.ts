@@ -9,13 +9,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
-import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { BluesDriverComponent } from './blues-driver.component';
 
 describe('BluesDriverComponent', () => {
   let component: BluesDriverComponent;
   let fixture: ComponentFixture<BluesDriverComponent>;
-  let element: HTMLElement;
+  let harness: PedalHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Distortion>(manager);
 
@@ -28,7 +28,7 @@ describe('BluesDriverComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const iconRegistry = TestBed.inject(MatIconRegistry);
     const sanitizer = TestBed.inject(DomSanitizer);
     const icon = sanitizer.bypassSecurityTrustHtml('<svg></svg>');
@@ -36,22 +36,26 @@ describe('BluesDriverComponent', () => {
     iconRegistry.addSvgIconLiteral('arrow_forward', icon);
     fixture = TestBed.createComponent(BluesDriverComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     component.info = {
       id: 'jbd-2',
       name: 'Blues Driver',
       model: 'BD-2'
     };
     fixture.detectChanges();
+
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalHarness
+    );
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('should create with the pedal host class', () => {
+  it('should create with the pedal host class', async () => {
     expect(component).toBeTruthy();
-    expect(element.classList).toContain('pedal');
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should expose the default parameters', () => {
@@ -85,18 +89,14 @@ describe('BluesDriverComponent', () => {
     expect(tunings.curveType).toBe('blues');
   });
 
-  it('should render the pedal info', () => {
-    expect(element.textContent).toContain('Blues Driver');
-    expect(element.textContent).toContain('BD-2');
+  it('should render the pedal info', async () => {
+    expect(await harness.getText()).toContain('Blues Driver');
+    expect(await harness.getText()).toContain('BD-2');
   });
 
   it('should emit remove when the remove button is clicked', async () => {
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        StompboxHarness
-      );
 
     await harness.clickRemove();
 

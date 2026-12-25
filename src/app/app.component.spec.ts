@@ -1,13 +1,20 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { LocationStrategy } from '@angular/common';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import type { Event as RouterEvent } from '@angular/router';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  NavigationStart,
+  Router
+} from '@angular/router';
 import { GoogleTagManagerService } from 'angular-google-tag-manager';
-import { Subject } from 'rxjs';
-
+import { of, Subject } from 'rxjs';
 import { environment } from '../environments/environment';
+import { AppComponentHarness } from '../testing/harnesses/app.harness';
 import { AppComponent } from './app.component';
 import { SwUpdateService } from './sw-update/sw-update.service';
 
@@ -28,7 +35,10 @@ describe('AppComponent', () => {
     'settings_input_svideo'
   ];
 
-  let iconRegistry: { addSvgIcon: jest.Mock<unknown, [string, unknown]> };
+  let iconRegistry: {
+    addSvgIcon: jest.Mock<unknown, [string, unknown]>;
+    getNamedSvgIcon: jest.Mock<unknown, [string, string?]>;
+  };
   let sanitizer: {
     bypassSecurityTrustResourceUrl: jest.Mock<string, [string]>;
   };
@@ -38,11 +48,24 @@ describe('AppComponent', () => {
   };
   let swUpdateService: { subscribeForUpdates: jest.Mock<undefined, []> };
   let routerEvents: Subject<RouterEvent>;
-  let router: { events: Subject<RouterEvent> };
+  let router: {
+    events: Subject<RouterEvent>;
+    createUrlTree: jest.Mock<unknown, unknown[]>;
+    serializeUrl: jest.Mock<string, [unknown]>;
+    navigateByUrl: jest.Mock<Promise<boolean>, [unknown, unknown?]>;
+    isActive: jest.Mock<boolean, [unknown, unknown?]>;
+    navigated: boolean;
+    url: string;
+  };
 
   beforeEach(async () => {
     environment.production = false;
-    iconRegistry = { addSvgIcon: jest.fn<unknown, [string, unknown]>() };
+    iconRegistry = {
+      addSvgIcon: jest.fn<unknown, [string, unknown]>(),
+      getNamedSvgIcon: jest.fn<unknown, [string, string?]>(() =>
+        of(document.createElementNS('http://www.w3.org/2000/svg', 'svg'))
+      )
+    };
     sanitizer = {
       bypassSecurityTrustResourceUrl: jest.fn<string, [string]>(
         url => `safe:${url}`
@@ -56,7 +79,17 @@ describe('AppComponent', () => {
       subscribeForUpdates: jest.fn<undefined, []>()
     };
     routerEvents = new Subject<RouterEvent>();
-    router = { events: routerEvents };
+    router = {
+      events: routerEvents,
+      createUrlTree: jest.fn<unknown, unknown[]>(() => ({})),
+      serializeUrl: jest.fn<string, [unknown]>(() => '/'),
+      navigateByUrl: jest.fn<Promise<boolean>, [unknown, unknown?]>(() =>
+        Promise.resolve(true)
+      ),
+      isActive: jest.fn<boolean, [unknown, unknown?]>(() => false),
+      navigated: false,
+      url: '/'
+    };
 
     await TestBed.configureTestingModule({
       imports: [AppComponent],
@@ -66,18 +99,34 @@ describe('AppComponent', () => {
         { provide: GoogleTagManagerService, useValue: gtmService },
         { provide: SwUpdateService, useValue: swUpdateService },
         { provide: Router, useValue: router },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {},
+            outlet: 'primary',
+            url: of([]),
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            data: of({}),
+            pathFromRoot: [],
+            parent: null,
+            firstChild: null,
+            children: [],
+            title: of(undefined)
+          }
+        },
+        {
+          provide: LocationStrategy,
+          useValue: {
+            prepareExternalUrl: (url: string) => url,
+            path: () => '',
+            getBaseHref: () => ''
+          }
+        },
         { provide: PLATFORM_ID, useValue: 'browser' }
       ]
-    })
-      .overrideComponent(AppComponent, {
-        set: {
-          template: '@if (showIcons()) { <i class="icons"></i> }',
-          templateUrl: null,
-          styles: [],
-          styleUrls: []
-        }
-      })
-      .compileComponents();
+    }).compileComponents();
   });
 
   afterEach(() => {
@@ -86,17 +135,20 @@ describe('AppComponent', () => {
     jest.restoreAllMocks();
   });
 
-  it('creates the component and registers all svg icons', () => {
+  it('creates the component and registers all svg icons', async () => {
     const fixture = TestBed.createComponent(AppComponent);
 
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      AppComponentHarness
+    );
 
     expect(component).toBeTruthy();
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.icons')
-    ).not.toBeNull();
+    expect(await harness.hasMenuIcon()).toBe(true);
+    expect(await harness.hasStageIcon()).toBe(true);
     expect(iconRegistry.addSvgIcon).toHaveBeenCalledTimes(expectedIcons.length);
     expect(sanitizer.bypassSecurityTrustResourceUrl).toHaveBeenCalledTimes(
       expectedIcons.length
@@ -111,15 +163,18 @@ describe('AppComponent', () => {
     });
   });
 
-  it('hides icons on the server platform', () => {
+  it('hides icons on the server platform', async () => {
     TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
     const fixture = TestBed.createComponent(AppComponent);
 
     fixture.detectChanges();
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      AppComponentHarness
+    );
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.icons')
-    ).toBeNull();
+    expect(await harness.hasMenuIcon()).toBe(false);
+    expect(await harness.hasStageIcon()).toBe(false);
   });
 
   it('skips analytics and updates on the server in production', () => {

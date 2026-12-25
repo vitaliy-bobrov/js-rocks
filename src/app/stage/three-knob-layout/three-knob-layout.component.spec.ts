@@ -1,7 +1,9 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { ProjectedContentHarness } from '../../../testing/harnesses/projected-content.harness';
 import { ThreeKnobLayoutComponent } from './three-knob-layout.component';
 
 @Component({
@@ -32,15 +34,15 @@ describe('ThreeKnobLayoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should project content', () => {
+  it('should project content', async () => {
     const hostFixture = TestBed.createComponent(ThreeKnobTestHostComponent);
 
     hostFixture.detectChanges();
+    const projected = await TestbedHarnessEnvironment.loader(
+      hostFixture
+    ).getHarness(ProjectedContentHarness);
 
-    const projected = (hostFixture.nativeElement as HTMLElement).querySelector(
-      '.projected'
-    );
-    expect(projected?.textContent).toBe('Knob');
+    expect(await projected.getText()).toBe('Knob');
 
     hostFixture.destroy();
   });

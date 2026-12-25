@@ -9,13 +9,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
-import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { PhasePiByTwoComponent } from './phase-pi-by-two.component';
 
 describe('PhasePiByTwoComponent', () => {
   let component: PhasePiByTwoComponent;
   let fixture: ComponentFixture<PhasePiByTwoComponent>;
-  let element: HTMLElement;
+  let harness: PedalHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Phaser>(manager);
 
@@ -28,7 +28,7 @@ describe('PhasePiByTwoComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const iconRegistry = TestBed.inject(MatIconRegistry);
     const icon =
       TestBed.inject(DomSanitizer).bypassSecurityTrustHtml('<svg></svg>');
@@ -36,7 +36,6 @@ describe('PhasePiByTwoComponent', () => {
     iconRegistry.addSvgIconLiteral('arrow_forward', icon);
     fixture = TestBed.createComponent(PhasePiByTwoComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     component.info = {
       id: 'js-phase-pi-by-2',
       brand: 'MXR',
@@ -44,15 +43,20 @@ describe('PhasePiByTwoComponent', () => {
       model: 'Phase 90'
     };
     fixture.detectChanges();
+
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalHarness
+    );
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('should create with the pedal host class', () => {
+  it('should create with the pedal host class', async () => {
     expect(component).toBeTruthy();
-    expect(element.classList).toContain('pedal');
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should expose the default parameters', () => {
@@ -82,18 +86,14 @@ describe('PhasePiByTwoComponent', () => {
     expect(filters).toHaveLength(4);
   });
 
-  it('should render the pedal info', () => {
-    expect(element.textContent).toContain('MXR');
-    expect(element.textContent).toContain('Phase 90');
+  it('should render the pedal info', async () => {
+    expect(await harness.getText()).toContain('MXR');
+    expect(await harness.getText()).toContain('Phase 90');
   });
 
   it('should emit remove when the remove button is clicked', async () => {
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        StompboxHarness
-      );
 
     await harness.clickRemove();
 

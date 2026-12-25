@@ -1,9 +1,11 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { DynamicPedalComponent } from './dynamic-pedal.component';
 
 describe('DynamicPedalComponent', () => {
@@ -51,15 +53,17 @@ describe('DynamicPedalComponent', () => {
 
     fixture.detectChanges();
     await Promise.resolve();
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalHarness
+    );
 
     expect(manager.addWapEffect).toHaveBeenCalledWith(
       'https://example.com/wap',
       'WapPlugin'
     );
-    expect((fixture.nativeElement as HTMLElement).contains(pluginUI)).toBe(
-      true
-    );
-    expect((fixture.nativeElement as HTMLElement).classList).toContain('pedal');
+    expect(await harness.getChildElementCount()).toBe(1);
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should remove the effect on destroy', async () => {

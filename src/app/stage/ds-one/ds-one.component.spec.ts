@@ -9,13 +9,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
-import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { DsOneComponent } from './ds-one.component';
 
 describe('DsOneComponent', () => {
   let component: DsOneComponent;
   let fixture: ComponentFixture<DsOneComponent>;
-  let element: HTMLElement;
+  let harness: PedalHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Distortion>(manager);
 
@@ -28,7 +28,7 @@ describe('DsOneComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const iconRegistry = TestBed.inject(MatIconRegistry);
     const icon =
       TestBed.inject(DomSanitizer).bypassSecurityTrustHtml('<svg></svg>');
@@ -36,22 +36,26 @@ describe('DsOneComponent', () => {
     iconRegistry.addSvgIconLiteral('arrow_forward', icon);
     fixture = TestBed.createComponent(DsOneComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     component.info = {
       id: 'jds-1',
       name: 'DS-1',
       model: 'DS-1'
     };
     fixture.detectChanges();
+
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalHarness
+    );
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('should create with the pedal host class', () => {
+  it('should create with the pedal host class', async () => {
     expect(component).toBeTruthy();
-    expect(element.classList).toContain('pedal');
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should expose the default parameters', () => {
@@ -97,17 +101,13 @@ describe('DsOneComponent', () => {
     });
   });
 
-  it('should render the pedal info', () => {
-    expect(element.textContent).toContain('DS-1');
+  it('should render the pedal info', async () => {
+    expect(await harness.getText()).toContain('DS-1');
   });
 
   it('should emit remove when the remove button is clicked', async () => {
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        StompboxHarness
-      );
 
     await harness.clickRemove();
 

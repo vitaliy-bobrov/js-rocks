@@ -3,13 +3,13 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
-import { LargeSwitchHarness } from '../../../testing/harnesses/switch.harness';
+import { PedalSwitchHarness } from '../../../testing/harnesses/pedal-switch.harness';
 import { PedalSwitchComponent } from './pedal-switch.component';
 
 describe('PedalSwitchComponent', () => {
   let component: PedalSwitchComponent;
   let fixture: ComponentFixture<PedalSwitchComponent>;
-  let harness: LargeSwitchHarness;
+  let harness: PedalSwitchHarness;
   let toggleBypass: jest.Mock;
 
   beforeEach(async () => {
@@ -38,17 +38,15 @@ describe('PedalSwitchComponent', () => {
       model: 'JOD-3'
     });
     fixture.detectChanges();
-    harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        LargeSwitchHarness
-      );
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalSwitchHarness
+    );
   });
 
-  it('should create with switch host class', () => {
+  it('should create with switch host class', async () => {
     expect(component).toBeTruthy();
-    expect((fixture.nativeElement as HTMLElement).classList).toContain(
-      'switch'
-    );
+    expect(await harness.hasSwitchClass()).toBe(true);
   });
 
   it('should render effect info and active state', async () => {

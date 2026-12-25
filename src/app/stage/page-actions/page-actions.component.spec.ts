@@ -1,6 +1,8 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { PortalOutletHarness } from '../../../testing/harnesses/portal-outlet.harness';
 import { PageActionsComponent } from './page-actions.component';
 
 describe('PageActionsComponent', () => {
@@ -32,11 +34,9 @@ describe('PageActionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render a portal outlet', () => {
-    const outlet = (fixture.nativeElement as HTMLElement).querySelector(
-      'jsr-portal-outlet'
-    );
+  it('should render a portal outlet', async () => {
+    const loader = TestbedHarnessEnvironment.loader(fixture);
 
-    expect(outlet).not.toBeNull();
+    expect(await loader.hasHarness(PortalOutletHarness)).toBe(true);
   });
 });

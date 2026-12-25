@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { DialogActionsHarness } from '../../../testing/harnesses/dialog-actions.harness';
+import { DialogTitleHarness } from '../../../testing/harnesses/dialog-title.harness';
 import { WapUrlDialogComponent } from './wap-url-dialog.component';
 
 describe('WapUrlDialogComponent', () => {
@@ -42,10 +43,13 @@ describe('WapUrlDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render dialog title', () => {
-    const title = (fixture.nativeElement as HTMLElement).querySelector('h1');
+  it('should render dialog title', async () => {
+    const title =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        DialogTitleHarness
+      );
 
-    expect(title?.textContent?.trim()).toBe('Web Audio Plugin Info');
+    expect(await title.getText()).toBe('Web Audio Plugin Info');
   });
 
   it('should render the current plugin values', async () => {

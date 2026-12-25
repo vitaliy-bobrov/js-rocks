@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { DialogActionsHarness } from '../../../testing/harnesses/dialog-actions.harness';
+import { DialogTitleHarness } from '../../../testing/harnesses/dialog-title.harness';
 import { PresetNameDialogComponent } from './preset-name-dialog.component';
 
 describe('PresetNameDialogComponent', () => {
@@ -45,10 +46,13 @@ describe('PresetNameDialogComponent', () => {
     expect(await input.getValue()).toBe('Rock');
   });
 
-  it('should render dialog title', () => {
-    const title = (fixture.nativeElement as HTMLElement).querySelector('h1');
+  it('should render dialog title', async () => {
+    const title =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        DialogTitleHarness
+      );
 
-    expect(title?.textContent?.trim()).toBe('New preset');
+    expect(await title.getText()).toBe('New preset');
   });
 
   it('should close dialog on cancel', () => {

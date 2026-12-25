@@ -26,6 +26,14 @@ export class LargeSwitchHarness extends ComponentHarness {
   async hasCenterAttribute(): Promise<boolean> {
     return (await (await this.host()).getAttribute('center')) !== null;
   }
+
+  async focusHost(): Promise<void> {
+    await (await this.host()).focus();
+  }
+
+  async isButtonFocused(): Promise<boolean> {
+    return (await this.button()).isFocused();
+  }
 }
 
 export class SmallSwitchHarness extends ComponentHarness {
@@ -53,5 +61,13 @@ export class SmallSwitchHarness extends ComponentHarness {
     }
 
     return ((await led.getAttribute('class')) ?? '').includes('active');
+  }
+
+  async focusHost(): Promise<void> {
+    await (await this.host()).focus();
+  }
+
+  async isButtonFocused(): Promise<boolean> {
+    return (await this.button()).isFocused();
   }
 }

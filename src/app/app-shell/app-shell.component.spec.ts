@@ -1,5 +1,7 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 
+import { AppShellHarness } from '../../testing/harnesses/app-shell.harness';
 import { AppShellComponent } from './app-shell.component';
 
 describe('AppShellComponent', () => {
@@ -17,13 +19,15 @@ describe('AppShellComponent', () => {
     expect(fixture.componentInstance).toBeInstanceOf(AppShellComponent);
   });
 
-  it('keeps the shell template empty', () => {
+  it('keeps the shell template empty', async () => {
     const fixture = TestBed.createComponent(AppShellComponent);
 
     fixture.detectChanges();
+    const harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      AppShellHarness
+    );
 
-    const element = fixture.nativeElement as HTMLElement;
-
-    expect(element.textContent).toBe('');
+    expect(await harness.getText()).toBe('');
   });
 });

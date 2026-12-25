@@ -9,13 +9,13 @@ import {
   createAudioContextManagerMock,
   getAddedEffect
 } from '../../../testing/audio-context-manager.mock';
-import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
+import { PedalHarness } from '../../../testing/harnesses/pedal.harness';
 import { MetalAreaComponent } from './metal-area.component';
 
 describe('MetalAreaComponent', () => {
   let component: MetalAreaComponent;
   let fixture: ComponentFixture<MetalAreaComponent>;
-  let element: HTMLElement;
+  let harness: PedalHarness;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
   const getEffect = () => getAddedEffect<Distortion>(manager);
 
@@ -28,7 +28,7 @@ describe('MetalAreaComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const iconRegistry = TestBed.inject(MatIconRegistry);
     const icon =
       TestBed.inject(DomSanitizer).bypassSecurityTrustHtml('<svg></svg>');
@@ -36,22 +36,26 @@ describe('MetalAreaComponent', () => {
     iconRegistry.addSvgIconLiteral('arrow_forward', icon);
     fixture = TestBed.createComponent(MetalAreaComponent);
     component = fixture.componentInstance;
-    element = fixture.nativeElement as HTMLElement;
     component.info = {
       id: 'jmt-2',
       name: 'Metal Area',
       model: 'MT-2'
     };
     fixture.detectChanges();
+
+    harness = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      PedalHarness
+    );
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('should create with the pedal host class', () => {
+  it('should create with the pedal host class', async () => {
     expect(component).toBeTruthy();
-    expect(element.classList).toContain('pedal');
+    expect(await harness.hasPedalClass()).toBe(true);
   });
 
   it('should expose the default parameters', () => {
@@ -93,18 +97,14 @@ describe('MetalAreaComponent', () => {
     });
   });
 
-  it('should render the pedal info', () => {
-    expect(element.textContent).toContain('Metal Area');
-    expect(element.textContent).toContain('MT-2');
+  it('should render the pedal info', async () => {
+    expect(await harness.getText()).toContain('Metal Area');
+    expect(await harness.getText()).toContain('MT-2');
   });
 
   it('should emit remove when the remove button is clicked', async () => {
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const harness =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        StompboxHarness
-      );
 
     await harness.clickRemove();
 
