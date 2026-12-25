@@ -54,7 +54,7 @@
     "@angular/compiler-cli": "^22.3.4",
     "@biomejs/biome": "2.6.12",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.66.1",
     "@types/jest": "30.0.0",
     "@types/node": "^26.6.12",
     "angular-eslint": "22.9.0",
