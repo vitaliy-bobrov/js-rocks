@@ -1,15 +1,15 @@
+import { NgClass } from '@angular/common';
 import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   HostBinding,
-  Output
+  inject,
+  output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tuner } from '@audio/effects/tuner/tuner';
 import type { Active } from '@audio/interfaces/active.interface';
-import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
 import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
@@ -24,6 +24,7 @@ import { PitchClassNamePipe } from './pitch-class-name.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PEDAL_UI_IMPORTS,
+    NgClass,
     SevenSegmentLcdComponent,
     CentsPositionPipe,
     PitchClassNamePipe
@@ -32,13 +33,12 @@ import { PitchClassNamePipe } from './pitch-class-name.pipe';
 export class TunerComponent
   implements OnInit, OnDestroy, PedalComponent<Active>
 {
+  private manager = inject(AudioContextManager);
+
   @HostBinding('class.pedal')
   pedalClassName = true;
 
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
+  readonly remove = output();
 
   info: PedalDescriptor;
 
@@ -50,7 +50,9 @@ export class TunerComponent
 
   private readonly effectController: PedalEffectController;
 
-  constructor(private manager: AudioContextManager) {
+  constructor() {
+    const manager = this.manager;
+
     this.effectController = new PedalEffectController(manager);
   }
 
@@ -61,6 +63,6 @@ export class TunerComponent
   }
 
   ngOnDestroy(): void {
-    this.effectController.detach(this.effect, this.destroy$);
+    this.effectController.detach(this.effect);
   }
 }

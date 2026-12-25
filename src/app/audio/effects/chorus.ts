@@ -1,6 +1,6 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import { DelayNode, GainNode } from 'standardized-audio-context';
 import type { EffectInfo } from './effect';
@@ -25,12 +25,12 @@ interface ChorusInfo extends EffectInfo {
 }
 
 export class Chorus extends Effect<ChorusSettings> {
-  private levelSub$ = new BehaviorSubject(0);
-  private eqSub$ = new BehaviorSubject(0);
-  private rateSub$ = new BehaviorSubject(0);
-  private depthSub$ = new BehaviorSubject(0);
-  private feedbackSub$ = new BehaviorSubject(0);
-  private delaySub$ = new BehaviorSubject(0);
+  private readonly levelState = signal(0);
+  private readonly eqState = signal(0);
+  private readonly rateState = signal(0);
+  private readonly depthState = signal(0);
+  private readonly feedbackState = signal(0);
+  private readonly delayState = signal(0);
   private splitter: GainNode<AudioContext>;
   private eqNode: ToneControl;
   private lfo: LFO;
@@ -40,34 +40,49 @@ export class Chorus extends Effect<ChorusSettings> {
   private dry: GainNode<AudioContext>;
   private merger: GainNode<AudioContext>;
 
-  level$ = this.levelSub$.asObservable();
-  eq$ = this.eqSub$.asObservable();
-  rate$ = this.rateSub$.asObservable();
-  depth$ = this.depthSub$.asObservable();
+  get level(): number {
+    return this.levelState();
+  }
 
   set level(value: number) {
-    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
+    this.levelState.set(this.mixLevel(value, this.dry, this.wet));
+  }
+
+  get eq(): number {
+    return this.eqState();
   }
 
   set eq(value: number) {
-    this.setToneControl(value, this.eqNode, this.eqSub$);
+    this.setToneControl(value, this.eqNode, this.eqState);
+  }
+
+  get rate(): number {
+    return this.rateState();
   }
 
   /**
    * Sets a rate in Hz for generating delay in "wet" chain.
    */
   set rate(value: number) {
-    this.setLfoRate(value, 20, this.rateSub$, this.lfo);
+    this.setLfoRate(value, 20, this.rateState, this.lfo);
   }
 
   /**
    * Sets the range for delay modulation.
    */
+  get depth(): number {
+    return this.depthState();
+  }
+
   set depth(value: number) {
     const depth = clamp(0, 100, value);
-    this.depthSub$.next(depth);
-    const gain = (depth / 100) * this.delaySub$.value;
+    this.depthState.set(depth);
+    const gain = (depth / 100) * this.delayState();
     this.lfo.depth = gain;
+  }
+
+  get feedback(): number {
+    return this.feedbackState();
   }
 
   /**
@@ -77,20 +92,24 @@ export class Chorus extends Effect<ChorusSettings> {
    */
   set feedback(value: number) {
     const feedback = clamp(0, 0.99, value);
-    this.feedbackSub$.next(feedback);
+    this.feedbackState.set(feedback);
     this.feedbackNode.gain.setTargetAtTime(feedback, this.currentTime, 0.01);
   }
 
   /**
    * "Wet" chain base delay time to modulate in ms.
    */
+  get delay(): number {
+    return this.delayState();
+  }
+
   set delay(value: number) {
     const clamped = clamp(0, 1, value);
     const delay = 0.0002 * (10 ** clamped * 2);
-    this.delaySub$.next(delay);
+    this.delayState.set(delay);
 
     // Recalculate depth value as it is dependents on delay.
-    this.depth = this.depthSub$.value;
+    this.depth = this.depthState();
 
     this.delayNode.delayTime.setTargetAtTime(delay, this.currentTime, 0.01);
   }
@@ -140,12 +159,6 @@ export class Chorus extends Effect<ChorusSettings> {
     this.lfo.dispose();
     this.feedbackNode.disconnect();
     this.dry.disconnect();
-    this.levelSub$.complete();
-    this.eqSub$.complete();
-    this.rateSub$.complete();
-    this.depthSub$.complete();
-    this.feedbackSub$.complete();
-    this.delaySub$.complete();
   }
 
   takeSnapshot() {
@@ -153,12 +166,12 @@ export class Chorus extends Effect<ChorusSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      level: this.levelSub$.value,
-      eq: this.eqSub$.value,
-      rate: this.rateSub$.value,
-      depth: this.depthSub$.value,
-      feedback: this.feedbackSub$.value,
-      delay: this.delaySub$.value
+      level: this.levelState(),
+      eq: this.eqState(),
+      rate: this.rateState(),
+      depth: this.depthState(),
+      feedback: this.feedbackState(),
+      delay: this.delayState()
     };
 
     return snapshot;

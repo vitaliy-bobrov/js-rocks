@@ -1,3 +1,4 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
@@ -5,10 +6,9 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import { Reverb } from '@audio/effects/reverb';
-import type { Observable } from 'rxjs';
-import { of } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { ReverbComponent } from './reverb.component';
 
 describe('ReverbComponent', () => {
@@ -16,13 +16,13 @@ describe('ReverbComponent', () => {
   let fixture: ComponentFixture<ReverbComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
-  let loadIR: jest.Mock<Observable<AudioBuffer>, [AudioContext, string]>;
+  let loadIR: jest.Mock<Promise<AudioBuffer>, [AudioContext, string]>;
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
     loadIR = jest
-      .fn<Observable<AudioBuffer>, [AudioContext, string]>()
-      .mockReturnValue(of({} as AudioBuffer));
+      .fn<Promise<AudioBuffer>, [AudioContext, string]>()
+      .mockResolvedValue({} as AudioBuffer);
 
     await TestBed.configureTestingModule({
       imports: [ReverbComponent],
@@ -77,8 +77,8 @@ describe('ReverbComponent', () => {
     fixture.detectChanges();
 
     expect(component.effect).toBeInstanceOf(Reverb);
-    expect(component.selectedType).toBe(component.types[2]);
-    expect(component.selectedType.label).toBe('Hall');
+    expect(component.selectedType()).toBe(component.types[2]);
+    expect(component.selectedType().label).toBe('Hall');
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
     expect(component.effect.takeSnapshot()).toEqual({
       model: 'jrv-6',
@@ -95,18 +95,18 @@ describe('ReverbComponent', () => {
   it('should switch to another reverb type', () => {
     fixture.detectChanges();
     const updateSpy = jest.spyOn(component.effect, 'updateConvolver');
-    const ir$ = of({} as AudioBuffer);
-    loadIR.mockReturnValue(ir$);
+    const ir = Promise.resolve({} as AudioBuffer);
+    loadIR.mockReturnValue(ir);
 
     component.switchType('reverb/plate.wav');
 
-    expect(component.selectedType).toBe(component.types[1]);
-    expect(component.selectedType.label).toBe('Plate');
+    expect(component.selectedType()).toBe(component.types[1]);
+    expect(component.selectedType().label).toBe('Plate');
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'reverb/plate.wav'
     );
-    expect(updateSpy).toHaveBeenCalledWith(ir$, 5, 'Plate');
+    expect(updateSpy).toHaveBeenCalledWith(ir, 5, 'Plate');
   });
 
   it('should fall back to the hall reverb for an unknown type value', () => {
@@ -114,8 +114,8 @@ describe('ReverbComponent', () => {
 
     component.switchType('reverb/unknown.wav');
 
-    expect(component.selectedType).toBe(component.types[2]);
-    expect(component.selectedType.label).toBe('Hall');
+    expect(component.selectedType()).toBe(component.types[2]);
+    expect(component.selectedType().label).toBe('Hall');
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'reverb/unknown.wav'
@@ -126,7 +126,7 @@ describe('ReverbComponent', () => {
     component.params.type = 'Unknown';
     fixture.detectChanges();
 
-    expect(component.selectedType).toBe(component.types[2]);
+    expect(component.selectedType()).toBe(component.types[2]);
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
   });
 
@@ -137,15 +137,16 @@ describe('ReverbComponent', () => {
     expect(element.textContent).toContain('RV-6');
   });
 
-  it('should emit remove when the remove button is clicked', () => {
+  it('should emit remove when the remove button is clicked', async () => {
     fixture.detectChanges();
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const removeButton = element.querySelector<HTMLButtonElement>(
-      'button[aria-label="Remove effect"]'
-    );
+    const harness =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        StompboxHarness
+      );
 
-    removeButton?.click();
+    await harness.clickRemove();
 
     expect(removeHandler).toHaveBeenCalledTimes(1);
   });
@@ -154,13 +155,10 @@ describe('ReverbComponent', () => {
     fixture.detectChanges();
     const effect = component.effect;
     const disposeSpy = jest.spyOn(effect, 'dispose');
-    const completed = jest.fn();
-    component.destroy$.subscribe({ complete: completed });
 
     fixture.destroy();
 
     expect(manager.removeEffect).toHaveBeenCalledWith(effect);
     expect(disposeSpy).toHaveBeenCalledTimes(1);
-    expect(completed).toHaveBeenCalledTimes(1);
   });
 });

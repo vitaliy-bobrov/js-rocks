@@ -2,7 +2,7 @@
   <div class="pedal-layout">
     <jsr-three-knob-layout>
       <p class="led-label">check</p>
-      <jsr-led [active]="effect.active$ | async"></jsr-led>
+      <jsr-led [active]="effect.active"></jsr-led>
       <jsr-knob
         dots
         silver
@@ -11,7 +11,7 @@
         [min]="20"
         [max]="300"
         [step]="5"
-        [value]="effect.time$ | async"
+        [value]="effect.time"
         (valueChanged)="effect.time = $event"
       ></jsr-knob>
       <jsr-knob
@@ -21,7 +21,7 @@
         units="%"
         [max]="90"
         [step]="0.5"
-        [value]="effect.feedback$ | async"
+        [value]="effect.feedback"
         (valueChanged)="effect.feedback = $event"
       ></jsr-knob>
       <jsr-knob
@@ -29,7 +29,7 @@
         silver
         label="ECHO"
         labelPosition="top"
-        [value]="effect.level$ | async"
+        [value]="effect.level"
         (valueChanged)="effect.level = $event"
       ></jsr-knob>
     </jsr-three-knob-layout>

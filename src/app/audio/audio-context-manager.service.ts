@@ -1,9 +1,7 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import type { OnDestroy } from '@angular/core';
-import { Injectable } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { clamp } from '@audio/utils';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
-import { BehaviorSubject } from 'rxjs';
 import {
   AudioContext,
   GainNode,
@@ -38,7 +36,9 @@ interface AudioConstraints extends MediaTrackConstraints {
 @Injectable({
   providedIn: 'root'
 })
-export class AudioContextManager implements OnDestroy {
+export class AudioContextManager {
+  private storage = inject(LocalStorageService);
+
   static readonly CURRENT_INPUT_KEY = 'jsr_current_input';
   static readonly CURRENT_OUTPUT_KEY = 'jsr_current_output';
   private static readonly WAP_SDK_URL =
@@ -50,11 +50,11 @@ export class AudioContextManager implements OnDestroy {
   private audioElement = new Audio();
   private destination: MediaStreamAudioDestinationNode<AudioContext>;
   private masterGain: GainNode<AudioContext>;
-  private masterSub$ = new BehaviorSubject(0);
-  private inputSub$ = new BehaviorSubject<string>(null);
-  private outputSub$ = new BehaviorSubject<string>(null);
-  private inputs: AudioIO[] = [];
-  private outputs: AudioIO[] = [];
+  private readonly masterState = signal(0);
+  private readonly inputState = signal<string | null>(null);
+  private readonly outputState = signal<string | null>(null);
+  private readonly inputsState = signal<AudioIO[]>([]);
+  private readonly outputsState = signal<AudioIO[]>([]);
   private createNewStream = true;
   private isWapSdkLoaded = false;
 
@@ -62,9 +62,11 @@ export class AudioContextManager implements OnDestroy {
     return this.audioElement;
   }
 
-  readonly master$ = this.masterSub$.asObservable();
-  readonly input$ = this.inputSub$.asObservable();
-  readonly output$ = this.outputSub$.asObservable();
+  readonly masterVolume = this.masterState.asReadonly();
+  readonly activeInput = this.inputState.asReadonly();
+  readonly activeOutput = this.outputState.asReadonly();
+  readonly inputDevices = this.inputsState.asReadonly();
+  readonly outputDevices = this.outputsState.asReadonly();
 
   /**
    * Whether the audio stream source is currently active.
@@ -73,23 +75,19 @@ export class AudioContextManager implements OnDestroy {
 
   set master(value: number) {
     const gain = clamp(0, 1, value);
-    this.masterSub$.next(gain);
+    this.masterState.set(gain);
     this.masterGain.gain.setTargetAtTime(gain, this.context.currentTime, 0.01);
   }
 
-  get inputDevices(): AudioIO[] {
-    return this.inputs;
-  }
-
-  get outputDevices(): AudioIO[] {
-    return this.outputs;
+  get master(): number {
+    return this.masterState();
   }
 
   private get mediaDevices(): MediaDevices {
     return navigator.mediaDevices;
   }
 
-  constructor(private storage: LocalStorageService) {
+  constructor() {
     if ('enumerateDevices' in this.mediaDevices) {
       void this.getIODevices();
       this.mediaDevices.addEventListener('devicechange', () => {
@@ -103,7 +101,7 @@ export class AudioContextManager implements OnDestroy {
     this.destination = new MediaStreamAudioDestinationNode(this.context);
     this.masterGain = new GainNode(this.context);
     this.masterGain.connect(this.destination);
-    this.masterSub$.next(1);
+    this.masterState.set(1);
   }
 
   private async handleDeviceChange(): Promise<void> {
@@ -112,17 +110,17 @@ export class AudioContextManager implements OnDestroy {
     // Check if current input/output exist.
     // If previous input/output is not available reset it.
     if (
-      this.inputSub$.value &&
-      !this.inputs.find(input => input.label === this.inputSub$.value)
+      this.inputState() &&
+      !this.inputsState().find(input => input.label === this.inputState())
     ) {
       await this.changeInputDevice(null);
     }
 
     if (
-      this.outputSub$.value &&
-      !this.outputs.find(output => output.label === this.outputSub$.value)
+      this.outputState() &&
+      !this.outputsState().find(output => output.label === this.outputState())
     ) {
-      await this.changeOutputDevice(this.outputs[0]?.id);
+      await this.changeOutputDevice(this.outputsState()[0]?.id);
     }
   }
 
@@ -134,8 +132,8 @@ export class AudioContextManager implements OnDestroy {
     try {
       if (this.createNewStream) {
         this.disconnectAll();
-        const deviceInfo = this.inputSub$.value
-          ? { deviceId: this.inputSub$.value }
+        const deviceInfo = this.inputState()
+          ? { deviceId: this.inputState() }
           : {};
         const audioConstraints: AudioConstraints = {
           echoCancellation: false,
@@ -281,7 +279,7 @@ export class AudioContextManager implements OnDestroy {
     const cabinet = this.effects[
       this.effects.length - 1
     ].takeSnapshot() as CabinetInfo;
-    cabinet.params.volume = this.masterSub$.value;
+    cabinet.params.volume = this.masterState();
 
     const snapshot: Preset = {
       cabinet,
@@ -296,15 +294,9 @@ export class AudioContextManager implements OnDestroy {
     return snapshot;
   }
 
-  ngOnDestroy(): void {
-    this.masterSub$.complete();
-    this.inputSub$.complete();
-    this.outputSub$.complete();
-  }
-
   async changeInputDevice(id: string | null): Promise<void> {
-    if (this.inputSub$.value !== id) {
-      this.inputSub$.next(id);
+    if (this.inputState() !== id) {
+      this.inputState.set(id);
       this.createNewStream = this.active;
 
       // If audio is enabled
@@ -319,7 +311,7 @@ export class AudioContextManager implements OnDestroy {
   }
 
   async changeOutputDevice(id: string): Promise<void> {
-    if (this.outputSub$.value !== id) {
+    if (this.outputState() !== id) {
       this.disconnectAll();
       try {
         await this.sinkAudioElement.setSinkId(id);
@@ -334,36 +326,36 @@ export class AudioContextManager implements OnDestroy {
 
   private async getIODevices(): Promise<void> {
     const devices = await this.mediaDevices.enumerateDevices();
-    this.inputs = [];
-    this.outputs = [];
+    const inputs: AudioIO[] = [];
+    const outputs: AudioIO[] = [];
     let inputIndex = 0;
     let outputIndex = 0;
 
     for (const device of devices) {
       if (device.kind === 'audioinput') {
-        this.inputs.push({
+        inputs.push({
           id: device.deviceId,
           label: device.label || `Microphone ${++inputIndex}`
         });
       }
 
       if (device.kind === 'audiooutput') {
-        this.outputs.push({
+        outputs.push({
           id: device.deviceId,
           label: device.label || `Speakers ${++outputIndex}`
         });
       }
     }
 
+    this.inputsState.set(inputs);
+    this.outputsState.set(outputs);
+
     const previousInput = this.storage.getItem(
       AudioContextManager.CURRENT_INPUT_KEY
     );
 
-    if (
-      previousInput &&
-      this.inputs.some(input => input.label === previousInput)
-    ) {
-      this.inputSub$.next(this.inputDeviceIdByLabel(previousInput));
+    if (previousInput && inputs.some(input => input.label === previousInput)) {
+      this.inputState.set(this.inputDeviceIdByLabel(previousInput));
     }
 
     const previousOutput = this.storage.getItem(
@@ -374,11 +366,11 @@ export class AudioContextManager implements OnDestroy {
 
     if (
       previousOutput &&
-      this.outputs.some(output => output.label === previousOutput)
+      outputs.some(output => output.label === previousOutput)
     ) {
       outputDeviceId = this.outputDeviceIdByLabel(previousOutput);
-    } else if (this.outputs.length) {
-      outputDeviceId = this.outputs[0].id;
+    } else if (outputs.length) {
+      outputDeviceId = outputs[0].id;
     }
 
     if (!outputDeviceId) {
@@ -386,7 +378,7 @@ export class AudioContextManager implements OnDestroy {
     }
 
     try {
-      this.outputSub$.next(outputDeviceId);
+      this.outputState.set(outputDeviceId);
       await this.sinkAudioElement.setSinkId(outputDeviceId);
     } catch (err) {
       // TODO: Show errors to the user.
@@ -395,22 +387,23 @@ export class AudioContextManager implements OnDestroy {
   }
 
   private inputDeviceIdByLabel(label: string) {
-    return this.inputs.find(input => input.label === label)?.id;
+    return this.inputsState().find(input => input.label === label)?.id;
   }
 
   private outputDeviceIdByLabel(label: string) {
-    return this.outputs.find(input => input.label === label)?.id;
+    return this.outputsState().find(input => input.label === label)?.id;
   }
 
   private saveInput(label: string) {
-    this.inputSub$.next(this.inputDeviceIdByLabel(label));
+    this.inputState.set(this.inputDeviceIdByLabel(label));
     this.storage.setItem(AudioContextManager.CURRENT_INPUT_KEY, label);
   }
 
   private saveOutput() {
     const id = this.sinkAudioElement.sinkId;
-    const label = this.outputs.find(output => output.id === id)?.label ?? '';
-    this.outputSub$.next(id);
+    const label =
+      this.outputsState().find(output => output.id === id)?.label ?? '';
+    this.outputState.set(id);
     this.storage.setItem(AudioContextManager.CURRENT_OUTPUT_KEY, label);
   }
 }

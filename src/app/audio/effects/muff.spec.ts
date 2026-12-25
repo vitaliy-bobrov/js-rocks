@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { MuffSettings, MuffTuningOptions } from './muff';
 import { Muff } from './muff';
@@ -53,12 +52,6 @@ function createMuff(
     muff,
     internals: muff as unknown as MuffInternals
   };
-}
-
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
 }
 
 describe('Muff', () => {
@@ -216,12 +209,6 @@ describe('Muff', () => {
     const secondWave = internals.waveSharper2Stage;
     const boostNode = internals.boostNode;
     const toneNode = internals.toneNode;
-    const completions = [
-      muff.sustain$,
-      muff.tone$,
-      muff.level$,
-      muff.active$
-    ].map(trackCompletion);
 
     muff.dispose();
 
@@ -230,8 +217,5 @@ describe('Muff', () => {
     expect(boostNode.connections).toEqual([]);
     expect(toneNode.toneHighGain).toBeNull();
     expect(toneNode.toneLowGain).toBeNull();
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

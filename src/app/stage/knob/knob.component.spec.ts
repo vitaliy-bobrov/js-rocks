@@ -1,6 +1,5 @@
-import { SimpleChange } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import * as axe from 'axe-core';
 
 import { KnobComponent } from './knob.component';
@@ -46,11 +45,11 @@ describe('KnobComponent', () => {
   let fixture: ComponentFixture<KnobComponent>;
   let element: HTMLElement;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [KnobComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(KnobComponent);
@@ -73,48 +72,38 @@ describe('KnobComponent', () => {
     await expectNoAxeViolations(element);
   });
 
-  it('should set pointer angle during init', () => {
-    component.min = -10;
-    component.max = 10;
-    component.value = 0;
-
-    component.ngOnInit();
+  it('should set pointer angle from signal inputs', () => {
+    fixture.componentRef.setInput('min', -10);
+    fixture.componentRef.setInput('max', 10);
+    fixture.componentRef.setInput('value', 0);
+    fixture.detectChanges();
 
     expect(element.style.getPropertyValue('--knob-angle')).toBe('0deg');
   });
 
   it('should update pointer when value changes', () => {
-    component.min = 0;
-    component.max = 10;
-    component.value = 20;
-
-    component.ngOnChanges({ value: new SimpleChange(0, 20, false) });
+    fixture.componentRef.setInput('min', 0);
+    fixture.componentRef.setInput('max', 10);
+    fixture.componentRef.setInput('value', 20);
+    fixture.detectChanges();
 
     expect(element.style.getPropertyValue('--knob-angle')).toBe('135deg');
   });
 
-  it('should skip pointer update on first value change', () => {
-    component.min = 0;
-    component.max = 10;
-    component.value = 10;
-
-    component.ngOnChanges({ value: new SimpleChange(undefined, 10, true) });
-
-    expect(element.style.getPropertyValue('--knob-angle')).toBe('-135deg');
-  });
-
   it('should ignore changes to other inputs', () => {
-    component.min = 0;
-    component.max = 10;
-    component.value = 10;
+    fixture.componentRef.setInput('min', 0);
+    fixture.componentRef.setInput('max', 10);
+    fixture.componentRef.setInput('value', 10);
+    fixture.detectChanges();
 
-    component.ngOnChanges({ label: new SimpleChange('Knob', 'Drive', false) });
+    fixture.componentRef.setInput('label', 'Drive');
+    fixture.detectChanges();
 
-    expect(element.style.getPropertyValue('--knob-angle')).toBe('-135deg');
+    expect(element.style.getPropertyValue('--knob-angle')).toBe('135deg');
   });
 
   it('should focus control on host focus', () => {
-    const focusSpy = jest.spyOn(component.control.nativeElement, 'focus');
+    const focusSpy = jest.spyOn(component.control().nativeElement, 'focus');
 
     component.onFocus();
 
@@ -123,7 +112,7 @@ describe('KnobComponent', () => {
 
   it('should emit decremented value on wheel up', () => {
     jest.spyOn(performance, 'now').mockReturnValue(1000);
-    component.control.nativeElement.value = '0.5';
+    component.control().nativeElement.value = '0.5';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     const stopPropagation = jest.fn();
@@ -143,7 +132,7 @@ describe('KnobComponent', () => {
 
   it('should emit incremented value on wheel down', () => {
     jest.spyOn(performance, 'now').mockReturnValue(1000);
-    component.control.nativeElement.value = '0.5';
+    component.control().nativeElement.value = '0.5';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     const event = {
@@ -162,7 +151,7 @@ describe('KnobComponent', () => {
       .spyOn(performance, 'now')
       .mockReturnValueOnce(1000)
       .mockReturnValueOnce(1050);
-    component.control.nativeElement.value = '0.5';
+    component.control().nativeElement.value = '0.5';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     const firstEvent = {
@@ -185,7 +174,7 @@ describe('KnobComponent', () => {
 
   it('should clamp wheel value to maximum', () => {
     jest.spyOn(performance, 'now').mockReturnValue(1000);
-    component.control.nativeElement.value = '1';
+    component.control().nativeElement.value = '1';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     const event = {
@@ -201,8 +190,8 @@ describe('KnobComponent', () => {
 
   it('should round wheel value to configured step', () => {
     jest.spyOn(performance, 'now').mockReturnValue(1000);
-    component.step = 0.1;
-    component.control.nativeElement.value = '0.55';
+    fixture.componentRef.setInput('step', 0.1);
+    component.control().nativeElement.value = '0.55';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     const event = {
@@ -217,36 +206,36 @@ describe('KnobComponent', () => {
   });
 
   it('should emit rounded value on control change', () => {
-    component.control.nativeElement.value = '0.567';
+    component.control().nativeElement.value = '0.567';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
     component.onValueChange({
-      target: component.control.nativeElement
+      target: component.control().nativeElement
     } as unknown as Event);
 
     expect(emitted).toHaveBeenCalledWith(0.57);
   });
 
   it('should clamp value above maximum on control change', () => {
-    component.control.nativeElement.value = '5';
+    component.control().nativeElement.value = '5';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
     component.onValueChange({
-      target: component.control.nativeElement
+      target: component.control().nativeElement
     } as unknown as Event);
 
     expect(emitted).toHaveBeenCalledWith(1);
   });
 
   it('should clamp value below minimum on control change', () => {
-    component.control.nativeElement.value = '-5';
+    component.control().nativeElement.value = '-5';
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
     component.onValueChange({
-      target: component.control.nativeElement
+      target: component.control().nativeElement
     } as unknown as Event);
 
     expect(emitted).toHaveBeenCalledWith(0);
@@ -254,7 +243,7 @@ describe('KnobComponent', () => {
 
   it('should compute knob center from bounding rect', () => {
     const rectSpy = jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
     const stopPropagation = jest.fn();
     const preventDefault = jest.fn();
@@ -273,7 +262,7 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
     component.updateKnobPosition({
@@ -291,7 +280,7 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
     component.updateKnobPosition({
@@ -309,7 +298,7 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
     component.updateKnobPosition({
@@ -327,7 +316,7 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
     component.updateKnobPosition({
@@ -345,7 +334,7 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
     const stopPropagation = jest.fn();
     const preventDefault = jest.fn();
@@ -371,12 +360,14 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
-    component.knob.nativeElement.dispatchEvent(
-      new MouseEvent('mousedown', { button: 0, bubbles: true })
-    );
+    component
+      .knob()
+      .nativeElement.dispatchEvent(
+        new MouseEvent('mousedown', { button: 0, bubbles: true })
+      );
     const mousemove = new MouseEvent('mousemove');
     Object.defineProperty(mousemove, 'pageX', {
       value: window.scrollX + 60
@@ -392,12 +383,14 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
-    component.knob.nativeElement.dispatchEvent(
-      new MouseEvent('mousedown', { button: 2, bubbles: true })
-    );
+    component
+      .knob()
+      .nativeElement.dispatchEvent(
+        new MouseEvent('mousedown', { button: 2, bubbles: true })
+      );
     const mousemove = new MouseEvent('mousemove');
     Object.defineProperty(mousemove, 'pageX', {
       value: window.scrollX + 60
@@ -412,13 +405,15 @@ describe('KnobComponent', () => {
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
     jest
-      .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+      .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
       .mockReturnValue(createKnobRect());
 
     fixture.destroy();
-    component.knob.nativeElement.dispatchEvent(
-      new MouseEvent('mousedown', { button: 0, bubbles: true })
-    );
+    component
+      .knob()
+      .nativeElement.dispatchEvent(
+        new MouseEvent('mousedown', { button: 0, bubbles: true })
+      );
     const mousemove = new MouseEvent('mousemove');
     Object.defineProperty(mousemove, 'pageX', {
       value: window.scrollX + 60
@@ -448,10 +443,10 @@ describe('KnobComponent', () => {
       const emitted = jest.fn();
       component.valueChanged.subscribe(emitted);
       jest
-        .spyOn(component.knob.nativeElement, 'getBoundingClientRect')
+        .spyOn(component.knob().nativeElement, 'getBoundingClientRect')
         .mockReturnValue(createKnobRect());
       jest.useFakeTimers();
-      component.knob.nativeElement.dispatchEvent(new Event('touchstart'));
+      component.knob().nativeElement.dispatchEvent(new Event('touchstart'));
       const touchmove = new Event('touchmove');
       Object.defineProperty(touchmove, 'touches', {
         value: [{ pageX: window.scrollX + 60, pageY: window.scrollY }]

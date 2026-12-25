@@ -5,28 +5,28 @@
         small-label
         class="vol"
         label="VOL"
-        [value]="effect.level$ | async"
+        [value]="effect.level"
         (valueChanged)="effect.level = $event"
       ></jsr-knob>
       <jsr-knob
         small-label
         class="tone"
         label="TONE"
-        [value]="effect.tone$ | async"
+        [value]="effect.tone"
         (valueChanged)="effect.tone = $event"
       ></jsr-knob>
       <jsr-knob
         small-label
         class="sustain"
         label="SUSTAIN"
-        [value]="effect.sustain$ | async"
+        [value]="effect.sustain"
         (valueChanged)="effect.sustain = $event"
       ></jsr-knob>
     </div>
     <h3 class="name">{{ info.name }}</h3>
     <jsr-small-switch
       class="switch"
-      [active]="effect.active$ | async"
+      [active]="effect.active"
       (switch)="effect.toggleBypass()"
     ></jsr-small-switch>
   </div>

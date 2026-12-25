@@ -1,6 +1,6 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp, toSeconds } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import {
   BiquadFilterNode,
@@ -22,9 +22,9 @@ interface DelayInfo extends EffectInfo {
 }
 
 export class Delay extends Effect<DelaySettings> {
-  private levelSub$ = new BehaviorSubject(0);
-  private timeSub$ = new BehaviorSubject(0);
-  private feedbackSub$ = new BehaviorSubject(0);
+  private readonly levelState = signal(0);
+  private readonly timeState = signal(0);
+  private readonly feedbackState = signal(0);
   private splitNode: GainNode<AudioContext>;
   private preDelayLP: BiquadFilterNode<AudioContext>;
   private delayNode: DelayNode<AudioContext>;
@@ -33,24 +33,28 @@ export class Delay extends Effect<DelaySettings> {
   private dry: GainNode<AudioContext>;
   private mergeNode: GainNode<AudioContext>;
 
-  level$ = this.levelSub$.asObservable();
-  time$ = this.timeSub$.asObservable();
-  feedback$ = this.feedbackSub$.asObservable();
-
   /**
    * Controls the volume balance between "dry" and "wet" chains.
    * Varies between [0 .. 1], where 0 means full "dry", 1 - full "wet".
    */
+  get level(): number {
+    return this.levelState();
+  }
+
   set level(value: number) {
-    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
+    this.levelState.set(this.mixLevel(value, this.dry, this.wet));
   }
 
   /**
    * "Wet" chain delay time in ms.
    */
+  get time(): number {
+    return this.timeState();
+  }
+
   set time(value: number) {
     const time = clamp(0, 1000, value);
-    this.timeSub$.next(time);
+    this.timeState.set(time);
     this.delayNode.delayTime.setTargetAtTime(
       toSeconds(time),
       this.currentTime,
@@ -63,9 +67,13 @@ export class Delay extends Effect<DelaySettings> {
    * Could be [0 .. 99], where 0 means no repeats.
    * Couldn't be 1 as it will create an infinite loop.
    */
+  get feedback(): number {
+    return this.feedbackState();
+  }
+
   set feedback(value: number) {
     const feedback = clamp(0, 99, value);
-    this.feedbackSub$.next(feedback);
+    this.feedbackState.set(feedback);
     this.feedbackNode.gain.setTargetAtTime(
       feedback / 100,
       this.currentTime,
@@ -116,9 +124,6 @@ export class Delay extends Effect<DelaySettings> {
 
     this.feedbackNode.disconnect();
     this.dry.disconnect();
-    this.levelSub$.complete();
-    this.timeSub$.complete();
-    this.feedbackSub$.complete();
   }
 
   takeSnapshot() {
@@ -126,9 +131,9 @@ export class Delay extends Effect<DelaySettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      level: this.levelSub$.value,
-      time: this.timeSub$.value,
-      feedback: this.feedbackSub$.value
+      level: this.levelState(),
+      time: this.timeState(),
+      feedback: this.feedbackState()
     };
 
     return snapshot;

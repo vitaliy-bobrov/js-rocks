@@ -2,7 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   HostBinding,
-  Input
+  input
 } from '@angular/core';
 
 @Component({
@@ -12,7 +12,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LedComponent {
-  @Input()
+  readonly active = input(false);
+
   @HostBinding('class.active')
-  active = false;
+  get isActive(): boolean {
+    return this.active();
+  }
 }

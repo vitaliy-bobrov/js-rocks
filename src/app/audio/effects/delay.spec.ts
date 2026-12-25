@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { DelaySettings } from './delay';
 import { Delay } from './delay';
@@ -43,12 +42,6 @@ function createDelay(overrides: Partial<DelaySettings> = {}) {
     delay,
     internals: delay as unknown as DelayInternals
   };
-}
-
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
 }
 
 describe('Delay', () => {
@@ -103,8 +96,6 @@ describe('Delay', () => {
 
   it('clamps time in milliseconds and converts it to seconds', () => {
     const { delay, internals } = createDelay();
-    const time = jest.fn();
-    delay.time$.subscribe(time);
 
     delay.time = 250;
     const middle = {
@@ -122,7 +113,6 @@ describe('Delay', () => {
       seconds: internals.delayNode.delayTime.value
     };
 
-    expect(time).toHaveBeenNthCalledWith(2, 250);
     expect(middle).toEqual({ time: 250, seconds: 0.25 });
     expect(high).toEqual({ time: 1000, seconds: 1 });
     expect(low).toEqual({ time: 0, seconds: 0 });
@@ -130,8 +120,6 @@ describe('Delay', () => {
 
   it('clamps feedback percentage and updates the feedback gain', () => {
     const { delay, internals } = createDelay();
-    const feedback = jest.fn();
-    delay.feedback$.subscribe(feedback);
 
     delay.feedback = 25;
     const middle = {
@@ -143,7 +131,6 @@ describe('Delay', () => {
     delay.feedback = -5;
     const low = delay.takeSnapshot().params.feedback;
 
-    expect(feedback).toHaveBeenNthCalledWith(2, 25);
     expect(middle).toEqual({ feedback: 25, gain: 0.25 });
     expect(high).toBe(99);
     expect(low).toBe(0);
@@ -162,25 +149,16 @@ describe('Delay', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('disposes nodes and observable streams', () => {
+  it('disposes nodes', () => {
     const { delay, internals } = createDelay();
     const splitNode = internals.splitNode;
     const feedbackNode = internals.feedbackNode;
     const dry = internals.dry;
-    const completions = [
-      delay.level$,
-      delay.time$,
-      delay.feedback$,
-      delay.active$
-    ].map(trackCompletion);
 
     delay.dispose();
 
     expect(splitNode.connections).toEqual([]);
     expect(feedbackNode.connections).toEqual([]);
     expect(dry.connections).toEqual([]);
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

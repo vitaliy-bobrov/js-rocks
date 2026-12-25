@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { PhaserSettings } from './phaser';
 import { Phaser } from './phaser';
@@ -51,12 +50,6 @@ function createPhaser(settings: PhaserSettings = baseDefaults) {
     phaser,
     internals: phaser as unknown as PhaserInternals
   };
-}
-
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
 }
 
 describe('Phaser', () => {
@@ -193,18 +186,12 @@ describe('Phaser', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('disposes lfo, nodes and observable streams', () => {
+  it('disposes lfo and nodes', () => {
     const { phaser, internals } = createPhaser();
     const firstFilter = internals.filters[0];
     const dry = internals.dry;
     const output = internals.lfo.output;
     const osc = internals.lfo.osc;
-    const completions = [
-      phaser.level$,
-      phaser.rate$,
-      phaser.depth$,
-      phaser.active$
-    ].map(trackCompletion);
 
     phaser.dispose();
 
@@ -212,8 +199,5 @@ describe('Phaser', () => {
     expect(output.connections).toEqual([]);
     expect(dry.connections).toEqual([]);
     expect(firstFilter.connections).toEqual([]);
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

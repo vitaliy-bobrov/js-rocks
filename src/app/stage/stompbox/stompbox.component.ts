@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Output
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { MatMiniFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
@@ -15,6 +10,5 @@ import { MatIcon } from '@angular/material/icon';
   imports: [MatMiniFabButton, MatIcon]
 })
 export class StompboxComponent {
-  @Output()
-  remove = new EventEmitter<void>();
+  readonly remove = output();
 }

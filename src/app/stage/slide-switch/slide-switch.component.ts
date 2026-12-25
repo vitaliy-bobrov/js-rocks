@@ -1,15 +1,12 @@
-import { NgFor, NgIf } from '@angular/common';
 import type { ElementRef } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   HostBinding,
   HostListener,
-  Input,
-  Output,
-  QueryList,
-  ViewChildren
+  input,
+  output,
+  viewChildren
 } from '@angular/core';
 
 export interface SwitchOption {
@@ -22,35 +19,31 @@ export interface SwitchOption {
   templateUrl: './slide-switch.component.html',
   styleUrls: ['./slide-switch.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf]
+  imports: []
 })
 export class SlideSwitchComponent {
   @HostBinding('attr.tabindex')
   tabIndex = '0';
 
-  @Input()
-  options: SwitchOption[];
+  readonly options = input<SwitchOption[]>(undefined);
 
-  @Input()
-  group: string;
+  readonly group = input<string>(undefined);
 
-  @Input()
-  value: string;
+  readonly value = input<string>(undefined);
 
-  @Output()
-  valueChanged = new EventEmitter<string>();
+  readonly valueChanged = output<string>();
 
-  @ViewChildren('control')
-  controls: QueryList<ElementRef<HTMLLabelElement>>;
+  readonly controls = viewChildren<ElementRef<HTMLLabelElement>>('control');
 
   @HostListener('focus')
   onFocus() {
-    if (!this.controls.length) {
+    const controls = this.controls();
+    if (!controls.length) {
       return;
     }
 
     const index = this.selectedIndex();
-    this.controls.toArray()[index].nativeElement.focus();
+    controls[index].nativeElement.focus();
   }
 
   @HostListener('keyup.arrowup')
@@ -58,7 +51,7 @@ export class SlideSwitchComponent {
     const currentIndex = this.selectedIndex();
 
     if (currentIndex > 0) {
-      const value = this.options[currentIndex - 1].value;
+      const value = this.options()[currentIndex - 1].value;
       this.valueChanged.emit(value);
     }
   }
@@ -67,15 +60,15 @@ export class SlideSwitchComponent {
   selectNext() {
     const currentIndex = this.selectedIndex();
 
-    if (currentIndex < this.options.length - 1) {
-      const value = this.options[currentIndex + 1].value;
+    if (currentIndex < this.options().length - 1) {
+      const value = this.options()[currentIndex + 1].value;
       this.valueChanged.emit(value);
     }
   }
 
   private selectedIndex() {
-    return this.value
-      ? this.options.findIndex(option => option.value === this.value)
+    return this.value()
+      ? this.options().findIndex(option => option.value === this.value())
       : 0;
   }
 }

@@ -1,9 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output
+  input,
+  output
 } from '@angular/core';
 import { StompboxComponent } from '../stompbox/stompbox.component';
 
@@ -11,7 +10,7 @@ import { StompboxComponent } from '../stompbox/stompbox.component';
   selector: 'jsr-pedal-shell',
   template: `
     <jsr-stompbox
-      [attr.boss]="boss ? '' : null"
+      [attr.boss]="boss() ? '' : null"
       (remove)="remove.emit()"
     >
       <ng-content></ng-content>
@@ -28,9 +27,7 @@ import { StompboxComponent } from '../stompbox/stompbox.component';
   imports: [StompboxComponent]
 })
 export class PedalShellComponent {
-  @Input()
-  boss = true;
+  readonly boss = input(true);
 
-  @Output()
-  remove = new EventEmitter<void>();
+  readonly remove = output();
 }

@@ -5,13 +5,13 @@
       class="line-toggle"
       type="button"
       [attr.aria-label]="
-        isLinePlugged ? 'Disconnect instrument' : 'Connect instrument'
+        isLinePlugged() ? 'Disconnect instrument' : 'Connect instrument'
       "
-      [attr.aria-pressed]="isLinePlugged"
+      [attr.aria-pressed]="isLinePlugged()"
       [matTooltip]="
-        isLinePlugged ? 'Disconnect instrument' : 'Connect instrument'
+        isLinePlugged() ? 'Disconnect instrument' : 'Connect instrument'
       "
-      [color]="isLinePlugged ? 'accent' : 'warn'"
+      [color]="isLinePlugged() ? 'accent' : 'warn'"
       (click)="toggleLineConnection()"
     >
       <mat-icon svgIcon="settings_input_svideo"></mat-icon>
@@ -22,36 +22,37 @@
     <button
       type="button"
       role="menuitemradio"
-      [attr.aria-checked]="selectedPresetId === ''"
+      [attr.aria-checked]="selectedPresetId() === ''"
       mat-menu-item
       (click)="blankPreset()"
     >
       <mat-icon
         [svgIcon]="
-          selectedPresetId === ''
+          selectedPresetId() === ''
             ? 'radio_button_checked'
             : 'radio_button_unchecked'
         "
       ></mat-icon>
       <span>Default</span>
     </button>
+    @for (preset of presets(); track preset.id) {
     <button
       type="button"
       mat-menu-item
       role="menuitemradio"
-      [attr.aria-checked]="selectedPresetId === preset.id"
-      *ngFor="let preset of presets"
+      [attr.aria-checked]="selectedPresetId() === preset.id"
       (click)="activatePreset(preset.id)"
     >
       <mat-icon
         [svgIcon]="
-          selectedPresetId === preset.id
+          selectedPresetId() === preset.id
             ? 'radio_button_checked'
             : 'radio_button_unchecked'
         "
       ></mat-icon>
       <span>{{ preset.name }}</span>
     </button>
+    }
   </mat-menu>
 
   <button
@@ -62,10 +63,10 @@
     [matMenuTriggerFor]="appMenu"
   >
     <mat-icon
-      [matBadge]="presets.length | number"
+      [matBadge]="presets().length | number"
       matBadgeColor="accent"
       matBadgePosition="above before"
-      [matBadgeHidden]="!presets.length"
+      [matBadgeHidden]="!presets().length"
       svgIcon="list"
     ></mat-icon>
   </button>
@@ -92,8 +93,8 @@
     <mat-icon svgIcon="save"></mat-icon>
   </button>
 
+  @if (selectedPresetId()) {
   <button
-    *ngIf="selectedPresetId"
     type="button"
     aria-label="Delete preset"
     class="toolbar-btn"
@@ -103,52 +104,56 @@
   >
     <mat-icon svgIcon="delete"></mat-icon>
   </button>
+  }
 </jsr-page-actions>
 
 <jsr-nav-configurations>
   <mat-form-field appearance="fill">
     <mat-label>Input device</mat-label>
     <mat-select
-      [value]="activeInputDevice$ | async"
+      [value]="activeInputDevice()"
       (selectionChange)="handleInputDeviceChange($event)"
     >
-      <mat-option *ngFor="let input of inputDevices" [value]="input.id"
-        >{{ input.label }}</mat-option
-      >
+      @for (input of inputDevices(); track input.id) {
+      <mat-option [value]="input.id">{{ input.label }}</mat-option>
+      }
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="fill">
     <mat-label>Output device</mat-label>
     <mat-select
-      [value]="activeOutputDevice$ | async"
+      [value]="activeOutputDevice()"
       (selectionChange)="handleOutputDeviceChange($event)"
     >
-      <mat-option *ngFor="let output of outputDevices" [value]="output.id"
-        >{{ output.label }}</mat-option
-      >
+      @for (output of outputDevices(); track output.id) {
+      <mat-option [value]="output.id">{{ output.label }}</mat-option>
+      }
     </mat-select>
   </mat-form-field>
 </jsr-nav-configurations>
 
-<jsr-amp [config]="config.cabinet"></jsr-amp>
+<jsr-amp [config]="config().cabinet"></jsr-amp>
 
 <div>
+  @for (pedal of config()?.pedals; track pedal) {
   <jsr-loadable-pedal
-    *ngFor="let pedal of config?.pedals"
     ngSortgridItem
-    [ngSortGridItems]="config?.pedals"
+    [ngSortGridItems]="config()?.pedals"
     [autoScroll]="true"
     [model]="pedal.model"
     [show]="true"
     (init)="initPedal($event, pedal)"
     (sorted)="dropPedal($event, pedal)"
   ></jsr-loadable-pedal>
+  }
 </div>
 
-<p *ngIf="!config?.pedals?.length" class="empty-board-message mat-subtitle-1">
+@if (!config()?.pedals?.length) {
+<p class="empty-board-message mat-subtitle-1">
   No effects in you pedalboard :(<br>
   Use "Add new effect" button below to pick one.
 </p>
+}
 
 <button
   mat-fab
@@ -163,8 +168,8 @@
 </button>
 
 <mat-menu #pedalBoardMenu="matMenu">
+  @for (type of effectTypes; track type) {
   <button
-    *ngFor="let type of effectTypes"
     type="button"
     mat-menu-item
     [matMenuTriggerFor]="pedalsMenu"
@@ -172,6 +177,7 @@
   >
     {{ type }}
   </button>
+  }
   <button type="button" mat-menu-item (click)="requestWAP()">
     WAP (Web Audio Plugin)
   </button>
@@ -179,13 +185,10 @@
 
 <mat-menu #pedalsMenu="matMenu">
   <ng-template matMenuContent let-type="type">
-    <button
-      type="button"
-      mat-menu-item
-      *ngFor="let pedal of availablePedals | pickByProp: 'type':type"
-      (click)="addPedal(pedal.id)"
-    >
+    @for (pedal of availablePedals | pickByProp: 'type':type; track pedal.id) {
+    <button type="button" mat-menu-item (click)="addPedal(pedal.id)">
       {{ pedal.brand }} {{ pedal.name }} {{ pedal.model }}
     </button>
+    }
   </ng-template>
 </mat-menu>

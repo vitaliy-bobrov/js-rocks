@@ -1,5 +1,6 @@
+import type { WritableSignal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
-import type { BehaviorSubject, Observable } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 
 import { AudioContextManager } from './audio-context-manager.service';
@@ -33,11 +34,11 @@ interface ServiceInternals {
   audioElement: SinkAudioElement;
   destination: { stream: unknown };
   masterGain: { connections: unknown[]; gain: { value: number } };
-  masterSub$: BehaviorSubject<number>;
-  inputSub$: BehaviorSubject<string>;
-  outputSub$: BehaviorSubject<string>;
-  inputs: AudioIO[];
-  outputs: AudioIO[];
+  masterState: WritableSignal<number>;
+  inputState: WritableSignal<string | null>;
+  outputState: WritableSignal<string | null>;
+  inputsState: WritableSignal<AudioIO[]>;
+  outputsState: WritableSignal<AudioIO[]>;
   createNewStream: boolean;
   isWapSdkLoaded: boolean;
   active: boolean;
@@ -64,19 +65,11 @@ const flushPromises = (): Promise<void> =>
     setTimeout(resolve, 0);
   });
 
-const latest = <T>(source: Observable<T>): T => {
-  let value: T = null;
-  const subscription = source.subscribe(item => {
-    value = item;
-  });
-
-  subscription.unsubscribe();
-
-  return value;
-};
-
 const internals = (service: AudioContextManager): ServiceInternals =>
   service as unknown as ServiceInternals;
+
+const createManager = (): AudioContextManager =>
+  TestBed.runInInjectionContext(() => new AudioContextManager());
 
 const setContextState = (context: AudioContext, state: string): void => {
   (context as unknown as { state: string }).state = state;
@@ -176,7 +169,10 @@ describe('AudioContextManager', () => {
       value: mediaDevices
     });
     storage = new LocalStorageService();
-    service = new AudioContextManager(storage);
+    TestBed.configureTestingModule({
+      providers: [{ provide: LocalStorageService, useValue: storage }]
+    });
+    service = createManager();
 
     await flushPromises();
   });
@@ -197,17 +193,17 @@ describe('AudioContextManager', () => {
 
   describe('constructor', () => {
     it('should initialize the audio context, destination and subjects', async () => {
-      const created = new AudioContextManager(storage);
+      const created = createManager();
 
       await flushPromises();
 
       const context = created.context as unknown as { options: unknown };
       expect(context.options).toEqual({ latencyHint: 'interactive' });
-      expect(latest(created.master$)).toBe(1);
-      expect(latest(created.input$)).toBeNull();
-      expect(latest(created.output$)).toBeNull();
-      expect(created.inputDevices).toEqual([]);
-      expect(created.outputDevices).toEqual([]);
+      expect(created.masterVolume()).toBe(1);
+      expect(created.activeInput()).toBeNull();
+      expect(created.activeOutput()).toBeNull();
+      expect(created.inputDevices()).toEqual([]);
+      expect(created.outputDevices()).toEqual([]);
       expect(internals(created).masterGain.connections).toContain(
         internals(created).destination
       );
@@ -217,7 +213,7 @@ describe('AudioContextManager', () => {
       mediaDevices.enumerateDevices.mockClear();
       mediaDevices.addEventListener.mockClear();
 
-      const created = new AudioContextManager(storage);
+      const created = createManager();
 
       await flushPromises();
 
@@ -236,12 +232,12 @@ describe('AudioContextManager', () => {
         value: bareMediaDevices
       });
 
-      const created = new AudioContextManager(storage);
+      const created = createManager();
 
       expect(created).toBeTruthy();
       expect(bareMediaDevices.addEventListener).not.toHaveBeenCalled();
-      expect(created.inputDevices).toEqual([]);
-      expect(created.outputDevices).toEqual([]);
+      expect(created.inputDevices()).toEqual([]);
+      expect(created.outputDevices()).toEqual([]);
     });
   });
 
@@ -249,16 +245,16 @@ describe('AudioContextManager', () => {
     it('should apply a master value within range to the gain node', () => {
       service.master = 0.5;
 
-      expect(latest(service.master$)).toBe(0.5);
+      expect(service.masterVolume()).toBe(0.5);
       expect(internals(service).masterGain.gain.value).toBe(0.5);
     });
 
     it('should clamp master values below zero and above one', () => {
       service.master = -2;
-      const lowMaster = latest(service.master$);
+      const lowMaster = service.masterVolume();
       const lowGain = internals(service).masterGain.gain.value;
       service.master = 3;
-      const highMaster = latest(service.master$);
+      const highMaster = service.masterVolume();
       const highGain = internals(service).masterGain.gain.value;
 
       expect(lowMaster).toBe(0);
@@ -279,14 +275,14 @@ describe('AudioContextManager', () => {
 
       await internals(service).getIODevices();
 
-      expect(service.inputDevices).toEqual([
+      expect(service.inputDevices()).toEqual([
         { id: 'in-1', label: 'Microphone' }
       ]);
-      expect(service.outputDevices).toEqual([
+      expect(service.outputDevices()).toEqual([
         { id: 'out-1', label: 'Speakers' }
       ]);
       expect(setSinkId).toHaveBeenCalledWith('out-1');
-      expect(latest(service.output$)).toBe('out-1');
+      expect(service.activeOutput()).toBe('out-1');
     });
 
     it('should provide fallback labels for unlabeled devices', async () => {
@@ -300,11 +296,11 @@ describe('AudioContextManager', () => {
 
       await internals(service).getIODevices();
 
-      expect(service.inputDevices).toEqual([
+      expect(service.inputDevices()).toEqual([
         { id: 'in-1', label: 'Labeled Mic' },
         { id: 'in-2', label: 'Microphone 1' }
       ]);
-      expect(service.outputDevices).toEqual([
+      expect(service.outputDevices()).toEqual([
         { id: 'out-1', label: 'Speakers 1' },
         { id: 'out-2', label: 'Labeled Speakers' }
       ]);
@@ -318,7 +314,7 @@ describe('AudioContextManager', () => {
 
       await internals(service).getIODevices();
 
-      expect(latest(service.input$)).toBe('in-2');
+      expect(service.activeInput()).toBe('in-2');
     });
 
     it('should ignore a previous input label that is no longer available', async () => {
@@ -329,8 +325,8 @@ describe('AudioContextManager', () => {
 
       await internals(service).getIODevices();
 
-      expect(latest(service.input$)).toBeNull();
-      expect(service.inputDevices).toEqual([
+      expect(service.activeInput()).toBeNull();
+      expect(service.inputDevices()).toEqual([
         { id: 'in-2', label: 'Built-in Microphone' }
       ]);
     });
@@ -346,7 +342,7 @@ describe('AudioContextManager', () => {
       await internals(service).getIODevices();
 
       expect(setSinkId).toHaveBeenCalledWith('out-2');
-      expect(latest(service.output$)).toBe('out-2');
+      expect(service.activeOutput()).toBe('out-2');
     });
 
     it('should fall back to the first output when the previous output is unavailable', async () => {
@@ -360,7 +356,7 @@ describe('AudioContextManager', () => {
       await internals(service).getIODevices();
 
       expect(setSinkId).toHaveBeenCalledWith('out-1');
-      expect(latest(service.output$)).toBe('out-1');
+      expect(service.activeOutput()).toBe('out-1');
     });
 
     it('should skip output selection when no output devices exist', async () => {
@@ -373,7 +369,7 @@ describe('AudioContextManager', () => {
       await internals(service).getIODevices();
 
       expect(setSinkId).not.toHaveBeenCalled();
-      expect(latest(service.output$)).toBeNull();
+      expect(service.activeOutput()).toBeNull();
     });
 
     it('should log an error when selecting the output device fails', async () => {
@@ -390,7 +386,7 @@ describe('AudioContextManager', () => {
       await internals(service).getIODevices();
 
       expect(consoleError).toHaveBeenCalledWith(error);
-      expect(latest(service.output$)).toBe('out-1');
+      expect(service.activeOutput()).toBe('out-1');
     });
   });
 
@@ -408,10 +404,12 @@ describe('AudioContextManager', () => {
     it('should reset missing input and output selections', async () => {
       const getIODevices = jest.fn().mockResolvedValue(undefined);
       internals(service).getIODevices = getIODevices;
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
-      internals(service).outputs = [{ id: 'out-1', label: 'Speakers 1' }];
-      internals(service).inputSub$.next('Old Mic');
-      internals(service).outputSub$.next('Old Speakers');
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
+      internals(service).outputsState.set([
+        { id: 'out-1', label: 'Speakers 1' }
+      ]);
+      internals(service).inputState.set('Old Mic');
+      internals(service).outputState.set('Old Speakers');
       const changeInputDevice = jest
         .spyOn(service, 'changeInputDevice')
         .mockResolvedValue(undefined);
@@ -429,10 +427,12 @@ describe('AudioContextManager', () => {
     it('should keep selections that still match available devices', async () => {
       const getIODevices = jest.fn().mockResolvedValue(undefined);
       internals(service).getIODevices = getIODevices;
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
-      internals(service).outputs = [{ id: 'out-1', label: 'Speakers 1' }];
-      internals(service).inputSub$.next('Mic 1');
-      internals(service).outputSub$.next('Speakers 1');
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
+      internals(service).outputsState.set([
+        { id: 'out-1', label: 'Speakers 1' }
+      ]);
+      internals(service).inputState.set('Mic 1');
+      internals(service).outputState.set('Speakers 1');
       const changeInputDevice = jest
         .spyOn(service, 'changeInputDevice')
         .mockResolvedValue(undefined);
@@ -450,8 +450,10 @@ describe('AudioContextManager', () => {
     it('should do nothing when no input or output is selected', async () => {
       const getIODevices = jest.fn().mockResolvedValue(undefined);
       internals(service).getIODevices = getIODevices;
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
-      internals(service).outputs = [{ id: 'out-1', label: 'Speakers 1' }];
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
+      internals(service).outputsState.set([
+        { id: 'out-1', label: 'Speakers 1' }
+      ]);
       const changeInputDevice = jest
         .spyOn(service, 'changeInputDevice')
         .mockResolvedValue(undefined);
@@ -469,8 +471,8 @@ describe('AudioContextManager', () => {
     it('should reset the output to the first available device when none remain', async () => {
       const getIODevices = jest.fn().mockResolvedValue(undefined);
       internals(service).getIODevices = getIODevices;
-      internals(service).outputs = [];
-      internals(service).outputSub$.next('Old Speakers');
+      internals(service).outputsState.set([]);
+      internals(service).outputState.set('Old Speakers');
       const changeOutputDevice = jest
         .spyOn(service, 'changeOutputDevice')
         .mockResolvedValue(undefined);
@@ -487,9 +489,11 @@ describe('AudioContextManager', () => {
         getAudioTracks: () => [{ label: 'Mic 1' }]
       };
       const play = jest.spyOn(internals(service).audioElement, 'play');
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
-      internals(service).outputs = [{ id: 'out-1', label: 'Speakers 1' }];
-      internals(service).inputSub$.next('in-1');
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
+      internals(service).outputsState.set([
+        { id: 'out-1', label: 'Speakers 1' }
+      ]);
+      internals(service).inputState.set('in-1');
       internals(service).audioElement.sinkId = 'out-1';
       mediaDevices.getUserMedia.mockResolvedValue(mediaStream);
 
@@ -512,8 +516,8 @@ describe('AudioContextManager', () => {
       );
       expect(localStorage.getItem('jsr_current_input')).toBe('Mic 1');
       expect(localStorage.getItem('jsr_current_output')).toBe('Speakers 1');
-      expect(latest(service.input$)).toBe('in-1');
-      expect(latest(service.output$)).toBe('out-1');
+      expect(service.activeInput()).toBe('in-1');
+      expect(service.activeOutput()).toBe('out-1');
       expect(service.context.state).toBe('running');
       expect(play).toHaveBeenCalledTimes(1);
       expect(internals(service).lineInSource.connections).toContain(
@@ -525,7 +529,7 @@ describe('AudioContextManager', () => {
       const mediaStream = {
         getAudioTracks: () => [{ label: 'Mic 1' }]
       };
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
       mediaDevices.getUserMedia.mockResolvedValue(mediaStream);
 
       await service.plugLineIn();
@@ -538,7 +542,7 @@ describe('AudioContextManager', () => {
           latency: 0
         }
       });
-      expect(latest(service.input$)).toBe('in-1');
+      expect(service.activeInput()).toBe('in-1');
     });
 
     it('should reuse the existing stream and source on subsequent calls', async () => {
@@ -546,7 +550,7 @@ describe('AudioContextManager', () => {
         getAudioTracks: () => [{ label: 'Mic 1' }]
       };
       const play = jest.spyOn(internals(service).audioElement, 'play');
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
       mediaDevices.getUserMedia.mockResolvedValue(mediaStream);
       await service.plugLineIn();
       const source = internals(service).lineInSource;
@@ -948,38 +952,9 @@ describe('AudioContextManager', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should complete all public observables', () => {
-      const completions = { master: false, input: false, output: false };
-      service.master$.subscribe({
-        complete: () => {
-          completions.master = true;
-        }
-      });
-      service.input$.subscribe({
-        complete: () => {
-          completions.input = true;
-        }
-      });
-      service.output$.subscribe({
-        complete: () => {
-          completions.output = true;
-        }
-      });
-
-      service.ngOnDestroy();
-
-      expect(completions).toEqual({
-        master: true,
-        input: true,
-        output: true
-      });
-    });
-  });
-
   describe('changeInputDevice', () => {
     it('should do nothing when the requested input is already selected', async () => {
-      internals(service).inputSub$.next('in-1');
+      internals(service).inputState.set('in-1');
       const plugLineIn = jest
         .spyOn(service, 'plugLineIn')
         .mockResolvedValue(undefined);
@@ -989,7 +964,7 @@ describe('AudioContextManager', () => {
 
       await service.changeInputDevice('in-1');
 
-      expect(latest(service.input$)).toBe('in-1');
+      expect(service.activeInput()).toBe('in-1');
       expect(plugLineIn).not.toHaveBeenCalled();
       expect(unplugLineIn).not.toHaveBeenCalled();
     });
@@ -1005,7 +980,7 @@ describe('AudioContextManager', () => {
 
       await service.changeInputDevice('in-2');
 
-      expect(latest(service.input$)).toBe('in-2');
+      expect(service.activeInput()).toBe('in-2');
       expect(internals(service).createNewStream).toBe(false);
       expect(plugLineIn).toHaveBeenCalledTimes(1);
       expect(unplugLineIn).toHaveBeenCalledTimes(1);
@@ -1025,7 +1000,7 @@ describe('AudioContextManager', () => {
 
       await service.changeInputDevice('in-2');
 
-      expect(latest(service.input$)).toBe('in-2');
+      expect(service.activeInput()).toBe('in-2');
       expect(internals(service).createNewStream).toBe(true);
       expect(unplugLineIn).toHaveBeenCalledTimes(1);
       expect(plugLineIn).toHaveBeenCalledTimes(1);
@@ -1037,7 +1012,7 @@ describe('AudioContextManager', () => {
 
   describe('changeOutputDevice', () => {
     it('should do nothing when the requested output is already selected', async () => {
-      internals(service).outputSub$.next('out-1');
+      internals(service).outputState.set('out-1');
       const setSinkId = defineSetSinkId(service);
       const disconnectAll = jest.spyOn(service, 'disconnectAll');
       const connectAll = jest.spyOn(service, 'connectAll');
@@ -1055,7 +1030,9 @@ describe('AudioContextManager', () => {
         audioElement.sinkId = deviceId;
         return Promise.resolve();
       });
-      internals(service).outputs = [{ id: 'out-2', label: 'Speakers 2' }];
+      internals(service).outputsState.set([
+        { id: 'out-2', label: 'Speakers 2' }
+      ]);
       const disconnectAll = jest.spyOn(service, 'disconnectAll');
       const connectAll = jest.spyOn(service, 'connectAll');
 
@@ -1070,7 +1047,7 @@ describe('AudioContextManager', () => {
       expect(setSinkId.mock.invocationCallOrder[0]).toBeLessThan(
         connectAll.mock.invocationCallOrder[0]
       );
-      expect(latest(service.output$)).toBe('out-2');
+      expect(service.activeOutput()).toBe('out-2');
       expect(localStorage.getItem('jsr_current_output')).toBe('Speakers 2');
     });
 
@@ -1090,53 +1067,57 @@ describe('AudioContextManager', () => {
       expect(consoleError).toHaveBeenCalledWith(error);
       expect(disconnectAll).toHaveBeenCalledTimes(1);
       expect(connectAll).toHaveBeenCalledTimes(1);
-      expect(latest(service.output$)).toBeNull();
+      expect(service.activeOutput()).toBeNull();
       expect(localStorage.getItem('jsr_current_output')).toBeNull();
     });
   });
 
   describe('input and output persistence', () => {
     it('should save an input label and select the matching device id', () => {
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
 
       internals(service).saveInput('Mic 1');
 
-      expect(latest(service.input$)).toBe('in-1');
+      expect(service.activeInput()).toBe('in-1');
       expect(localStorage.getItem('jsr_current_input')).toBe('Mic 1');
     });
 
     it('should save an input label even when no device matches', () => {
-      internals(service).inputs = [];
+      internals(service).inputsState.set([]);
 
       internals(service).saveInput('Unknown Mic');
 
-      expect(latest(service.input$)).toBeUndefined();
+      expect(service.activeInput()).toBeUndefined();
       expect(localStorage.getItem('jsr_current_input')).toBe('Unknown Mic');
     });
 
     it('should save an output id and its matching label', () => {
-      internals(service).outputs = [{ id: 'out-1', label: 'Speakers 1' }];
+      internals(service).outputsState.set([
+        { id: 'out-1', label: 'Speakers 1' }
+      ]);
       internals(service).audioElement.sinkId = 'out-1';
 
       internals(service).saveOutput();
 
-      expect(latest(service.output$)).toBe('out-1');
+      expect(service.activeOutput()).toBe('out-1');
       expect(localStorage.getItem('jsr_current_output')).toBe('Speakers 1');
     });
 
     it('should save an output id with an empty label when no device matches', () => {
-      internals(service).outputs = [];
+      internals(service).outputsState.set([]);
       internals(service).audioElement.sinkId = 'unknown-output';
 
       internals(service).saveOutput();
 
-      expect(latest(service.output$)).toBe('unknown-output');
+      expect(service.activeOutput()).toBe('unknown-output');
       expect(localStorage.getItem('jsr_current_output')).toBe('');
     });
 
     it('should resolve device ids by label and return undefined for unknown labels', () => {
-      internals(service).inputs = [{ id: 'in-1', label: 'Mic 1' }];
-      internals(service).outputs = [{ id: 'out-1', label: 'Speakers 1' }];
+      internals(service).inputsState.set([{ id: 'in-1', label: 'Mic 1' }]);
+      internals(service).outputsState.set([
+        { id: 'out-1', label: 'Speakers 1' }
+      ]);
 
       const inputId = internals(service).inputDeviceIdByLabel('Mic 1');
       const missingInputId = internals(service).inputDeviceIdByLabel('Missing');

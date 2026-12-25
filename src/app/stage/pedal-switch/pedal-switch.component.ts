@@ -1,5 +1,4 @@
-import { AsyncPipe } from '@angular/common';
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, HostBinding, input } from '@angular/core';
 import { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
 import { LargeSwitchComponent } from '../large-switch/large-switch.component';
@@ -9,11 +8,11 @@ import { PedalDescriptor } from '../pedal.interface';
   selector: 'jsr-pedal-switch',
   template: `
     <jsr-large-switch
-      [attr.center]="center ? '' : null"
-      [name]="info.name"
-      [active]="effect.active$ | async"
-      [model]="info.model"
-      (switch)="effect.toggleBypass()"
+      [attr.center]="center() ? '' : null"
+      [name]="info().name"
+      [active]="effect().active"
+      [model]="info().model"
+      (switch)="effect().toggleBypass()"
     ></jsr-large-switch>
   `,
   styles: [
@@ -28,18 +27,15 @@ import { PedalDescriptor } from '../pedal.interface';
       }
     `
   ],
-  imports: [LargeSwitchComponent, AsyncPipe]
+  imports: [LargeSwitchComponent]
 })
 export class PedalSwitchComponent {
   @HostBinding('class.switch')
   switchClass = true;
 
-  @Input()
-  info: PedalDescriptor;
+  readonly info = input<PedalDescriptor>(undefined);
 
-  @Input()
-  effect: Effect<Active>;
+  readonly effect = input<Effect<Active>>(undefined);
 
-  @Input()
-  center = false;
+  readonly center = input(false);
 }

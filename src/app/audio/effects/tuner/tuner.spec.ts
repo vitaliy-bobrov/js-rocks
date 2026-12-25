@@ -76,50 +76,37 @@ describe('Tuner', () => {
 
   it('ignores worker messages while bypassed', () => {
     const { tuner, internals } = createTuner();
-    const note = jest.fn();
-    tuner.note$.subscribe(note);
 
     internals.worker.onmessage({ data: { note: noteA } });
 
-    expect(note).toHaveBeenLastCalledWith(emptyNote);
+    expect(tuner.note).toEqual(emptyNote);
   });
 
   it('updates and clears the note from worker messages', () => {
     const { tuner, internals } = createTuner();
-    const notes: Note[] = [];
-    tuner.note$.subscribe(value => {
-      notes.push(value);
-    });
-    const latest = () => notes[notes.length - 1];
 
     tuner.active = true;
     internals.worker.onmessage({ data: { note: noteA } });
-    const activeNote = latest();
+    expect(tuner.note).toEqual(noteA);
     internals.worker.onmessage({ data: { note: null } });
-    const nullNote = latest();
+    expect(tuner.note).toEqual(emptyNote);
     internals.worker.onmessage({ data: { note: undefined } });
-    const undefinedNote = latest();
+    expect(tuner.note).toEqual(emptyNote);
     tuner.active = false;
-    const bypassedNote = latest();
+    internals.worker.onmessage({ data: { note: noteA } });
+    expect(tuner.note).toEqual(emptyNote);
     jest.advanceTimersByTime(300);
-
-    expect(activeNote).toEqual(noteA);
-    expect(nullNote).toEqual(emptyNote);
-    expect(undefinedNote).toEqual(emptyNote);
-    expect(bypassedNote).toEqual(emptyNote);
   });
 
   it('starts pitch detection when activated and posts analyser data', () => {
     const { context, tuner, internals } = createTuner();
     (context as unknown as { sampleRate: number }).sampleRate = 48000;
     const post = jest.spyOn(internals.worker, 'postMessage');
-    const active = jest.fn();
-    tuner.active$.subscribe(active);
 
     tuner.active = true;
     jest.advanceTimersByTime(300);
 
-    expect(active).toHaveBeenLastCalledWith(true);
+    expect(tuner.active).toBe(true);
     expect(post).toHaveBeenCalledTimes(1);
     const message = post.mock.calls[0][0];
     expect(message.sampleRate).toBe(48000);
@@ -146,13 +133,9 @@ describe('Tuner', () => {
     expect(post).toHaveBeenCalledTimes(callsAfterBypass);
   });
 
-  it('terminates worker and completes streams on disposal', () => {
+  it('terminates worker and stops pitch detection on disposal', () => {
     const { tuner, internals } = createTuner();
     const terminate = jest.spyOn(internals.worker, 'terminate');
-    const noteComplete = jest.fn();
-    const activeComplete = jest.fn();
-    tuner.note$.subscribe({ complete: noteComplete });
-    tuner.active$.subscribe({ complete: activeComplete });
     tuner.active = true;
     jest.advanceTimersByTime(300);
     tuner.active = false;
@@ -161,8 +144,6 @@ describe('Tuner', () => {
     tuner.dispose();
 
     expect(terminate).toHaveBeenCalled();
-    expect(noteComplete).toHaveBeenCalled();
-    expect(activeComplete).toHaveBeenCalled();
     expect(tuner.input).toBeNull();
     expect(tuner.output).toBeNull();
     expect(internals.preHPFilter.connections).toEqual([]);

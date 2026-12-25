@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { ChorusSettings } from './chorus';
 import { Chorus } from './chorus';
@@ -33,8 +32,6 @@ interface ChorusInternals {
   wet: { gain: { value: number }; connections: unknown[] };
   dry: { gain: { value: number }; connections: unknown[] };
   merger: { connections: unknown[] };
-  feedbackSub$: Observable<number>;
-  delaySub$: Observable<number>;
 }
 
 const baseDefaults: ChorusSettings = {
@@ -59,12 +56,6 @@ function createChorus(overrides: Partial<ChorusSettings> = {}) {
     chorus,
     internals: chorus as unknown as ChorusInternals
   };
-}
-
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
 }
 
 describe('Chorus', () => {
@@ -245,21 +236,12 @@ describe('Chorus', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('disposes audio nodes and observable streams', () => {
+  it('disposes audio nodes', () => {
     const { chorus, internals } = createChorus();
     const filter = internals.eqNode.filter;
     const feedbackNode = internals.feedbackNode;
     const dry = internals.dry;
     const osc = internals.lfo.osc;
-    const completions = [
-      chorus.level$,
-      chorus.eq$,
-      chorus.rate$,
-      chorus.depth$,
-      internals.feedbackSub$,
-      internals.delaySub$,
-      chorus.active$
-    ].map(trackCompletion);
 
     chorus.dispose();
 
@@ -267,8 +249,5 @@ describe('Chorus', () => {
     expect(feedbackNode.connections).toEqual([]);
     expect(dry.connections).toEqual([]);
     expect(osc.stopped).toBe(true);
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

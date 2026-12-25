@@ -4,10 +4,10 @@ import type { AfterViewInit, OnDestroy } from '@angular/core';
 import {
   ApplicationRef,
   Component,
-  ComponentFactoryResolver,
   Injector,
-  Input,
-  ViewChild
+  inject,
+  input,
+  viewChild
 } from '@angular/core';
 
 @Component({
@@ -20,28 +20,22 @@ import {
   imports: [CdkPortal]
 })
 export class PortalOutletComponent implements AfterViewInit, OnDestroy {
-  @Input()
-  container: string;
+  private injector = inject(Injector);
+  private appRef = inject(ApplicationRef);
+
+  readonly container = input<string>(undefined);
 
   private portalHost: PortalOutlet;
 
-  @ViewChild(CdkPortal)
-  portal: CdkPortal;
-
-  constructor(
-    private componentFactoryResolver: ComponentFactoryResolver,
-    private injector: Injector,
-    private appRef: ApplicationRef
-  ) {}
+  readonly portal = viewChild.required(CdkPortal);
 
   ngAfterViewInit() {
     this.portalHost = new DomPortalOutlet(
-      document.querySelector(this.container),
-      this.componentFactoryResolver,
+      document.querySelector(this.container()),
       this.appRef,
       this.injector
     );
-    this.portalHost.attach(this.portal);
+    this.portalHost.attach(this.portal());
   }
 
   ngOnDestroy() {

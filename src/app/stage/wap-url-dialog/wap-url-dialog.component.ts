@@ -1,5 +1,5 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
@@ -32,10 +32,8 @@ export interface WapData {
   ]
 })
 export class WapUrlDialogComponent {
-  constructor(
-    public dialogRef: MatDialogRef<WapUrlDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: WapData
-  ) {}
+  dialogRef = inject<MatDialogRef<WapUrlDialogComponent>>(MatDialogRef);
+  data = inject<WapData>(MAT_DIALOG_DATA);
 
   onCancel() {
     this.dialogRef.close();

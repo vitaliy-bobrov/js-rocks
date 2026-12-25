@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { DistortionSettings, DistortionTuningOptions } from './distortion';
 import { Distortion } from './distortion';
@@ -59,12 +58,6 @@ function createDistortion(
     distortion,
     internals: distortion as unknown as DistortionInternals
   };
-}
-
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
 }
 
 describe('Distortion', () => {
@@ -199,24 +192,15 @@ describe('Distortion', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('clears the curve and disposes tone and observable streams', () => {
+  it('clears the curve and disposes tone', () => {
     const { distortion, internals } = createDistortion();
     const filter = internals.toneNode.filter;
     const waveSharper = internals.waveSharper;
-    const completions = [
-      distortion.level$,
-      distortion.distortion$,
-      distortion.tone$,
-      distortion.active$
-    ].map(trackCompletion);
 
     distortion.dispose();
 
     expect(waveSharper.curve).toEqual(new Float32Array(2));
     expect(filter.connections).toEqual([]);
     expect(internals.toneNode.filter).toBeNull();
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

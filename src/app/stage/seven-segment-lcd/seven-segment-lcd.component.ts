@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input
+} from '@angular/core';
 import { BitMaskPipe } from './bit-mask.pipe';
 
 @Component({
@@ -27,11 +32,11 @@ export class SevenSegmentLcdComponent {
   segmentFMask = 0b0000010;
   segmentGMask = 0b0000001;
 
-  normalizedSymbol: number | null = null;
+  readonly symbol = input<string>(undefined);
 
-  @Input()
-  set symbol(value: string) {
+  readonly normalizedSymbol = computed(() => {
+    const value = this.symbol();
     const lowerValue = value ? value.toLowerCase() : value;
-    this.normalizedSymbol = SevenSegmentLcdComponent.dictionary.get(lowerValue);
-  }
+    return SevenSegmentLcdComponent.dictionary.get(lowerValue);
+  });
 }

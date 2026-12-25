@@ -1,9 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output
+  input,
+  output
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
@@ -24,9 +23,9 @@ import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
         type="button"
         mat-raised-button
         color="accent"
-        [mat-dialog-close]="confirmData"
+        [mat-dialog-close]="confirmData()"
       >
-        {{ confirmLabel }}
+        {{ confirmLabel() }}
       </button>
     </div>
   `,
@@ -34,12 +33,9 @@ import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
   imports: [MatDialogActions, MatButton, MatDialogClose]
 })
 export class DialogActionsComponent {
-  @Input()
-  confirmLabel = 'Save';
+  readonly confirmLabel = input('Save');
 
-  @Input()
-  confirmData: unknown;
+  readonly confirmData = input<unknown>(undefined);
 
-  @Output()
-  cancelAction = new EventEmitter<void>();
+  readonly cancelAction = output();
 }

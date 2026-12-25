@@ -1,5 +1,5 @@
+import { signal } from '@angular/core';
 import type { AudioIO } from '@audio/interfaces/audio-io.interface';
-import { of } from 'rxjs';
 import { AudioContext } from 'standardized-audio-context';
 
 export function createAudioContextManagerMock() {
@@ -7,11 +7,11 @@ export function createAudioContextManagerMock() {
 
   return {
     context,
-    master$: of(1),
-    input$: of(null),
-    output$: of(null),
-    inputDevices: [] as AudioIO[],
-    outputDevices: [] as AudioIO[],
+    masterVolume: signal(1),
+    activeInput: signal<string | null>(null),
+    activeOutput: signal<string | null>(null),
+    inputDevices: signal<AudioIO[]>([]),
+    outputDevices: signal<AudioIO[]>([]),
     master: 1,
     addEffect: jest.fn(),
     removeEffect: jest.fn(),

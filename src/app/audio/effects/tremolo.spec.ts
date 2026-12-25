@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { TremoloSettings } from './tremolo';
 import { Tremolo } from './tremolo';
@@ -42,12 +41,6 @@ function createTremolo(settings: TremoloSettings = baseDefaults) {
     tremolo,
     internals: tremolo as unknown as TremoloInternals
   };
-}
-
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
 }
 
 describe('Tremolo', () => {
@@ -160,8 +153,6 @@ describe('Tremolo', () => {
       ...baseDefaults,
       type: 'trapezoid'
     });
-    const wave = jest.fn();
-    tremolo.wave$.subscribe(wave);
 
     expect(internals.lfo.osc.periodicWave.real[1]).toBeCloseTo(0.83253908, 5);
 
@@ -186,7 +177,6 @@ describe('Tremolo', () => {
     expect(max.value).toBeCloseTo(0.09979455, 5);
     expect(high).toBe(1);
     expect(low).toBe(0);
-    expect(wave).toHaveBeenLastCalledWith(0);
   });
 
   it('toggles bypass and reports it in snapshots', () => {
@@ -201,26 +191,16 @@ describe('Tremolo', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('disposes lfo, nodes and observable streams', () => {
+  it('disposes lfo and nodes', () => {
     const { tremolo, internals } = createTremolo();
     const osc = internals.lfo.osc;
     const output = internals.lfo.output;
     const gainNode = internals.gainNode;
-    const completions = [
-      tremolo.level$,
-      tremolo.rate$,
-      tremolo.depth$,
-      tremolo.wave$,
-      tremolo.active$
-    ].map(trackCompletion);
 
     tremolo.dispose();
 
     expect(osc.stopped).toBe(true);
     expect(output.connections).toEqual([]);
     expect(gainNode.connections).toEqual([]);
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

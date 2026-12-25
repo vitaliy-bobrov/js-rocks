@@ -1,8 +1,9 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-
+import { MatInputHarness } from '@angular/material/input/testing';
+import { DialogActionsHarness } from '../../../testing/harnesses/dialog-actions.harness';
 import { PresetNameDialogComponent } from './preset-name-dialog.component';
 
 describe('PresetNameDialogComponent', () => {
@@ -10,23 +11,28 @@ describe('PresetNameDialogComponent', () => {
   let fixture: ComponentFixture<PresetNameDialogComponent>;
   let close: jest.Mock;
   let data: { name: string };
+  let actions: DialogActionsHarness;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     close = jest.fn();
     data = { name: 'Rock' };
-    void TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [PresetNameDialogComponent],
       providers: [
         { provide: MatDialogRef, useValue: { close } },
         { provide: MAT_DIALOG_DATA, useValue: data }
       ]
     }).compileComponents();
-  }));
+  });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.createComponent(PresetNameDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    actions =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        DialogActionsHarness
+      );
   });
 
   it('should create with dialog data', () => {
@@ -46,25 +52,20 @@ describe('PresetNameDialogComponent', () => {
     expect(close).toHaveBeenCalledWith();
   });
 
-  it('should close dialog when cancel action is clicked', () => {
-    const cancel = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[type="reset"]');
-
-    cancel?.click();
+  it('should close dialog when cancel action is clicked', async () => {
+    await actions.clickCancel();
 
     expect(close).toHaveBeenCalledWith();
   });
 
-  it('should close dialog with current name on save', () => {
-    component.data.name = 'Blues';
-    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-    fixture.detectChanges();
-    const confirm = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[type="button"]');
+  it('should close dialog with current name on save', async () => {
+    const input =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        MatInputHarness
+      );
 
-    confirm?.click();
+    await input.setValue('Blues');
+    await actions.clickConfirm();
 
     expect(close).toHaveBeenCalledWith('Blues');
   });

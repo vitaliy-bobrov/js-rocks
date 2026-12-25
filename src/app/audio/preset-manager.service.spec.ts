@@ -1,4 +1,5 @@
-import type { MatSnackBar } from '@angular/material/snack-bar';
+import { TestBed } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
 
 import type { Preset } from './preset-manager.service';
@@ -27,10 +28,13 @@ describe('PresetManagerService', () => {
   beforeEach(() => {
     localStorage.clear();
     open = jest.fn();
-    service = new PresetManagerService(
-      { open } as unknown as MatSnackBar,
-      new LocalStorageService()
-    );
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatSnackBar, useValue: { open } },
+        { provide: LocalStorageService, useClass: LocalStorageService }
+      ]
+    });
+    service = TestBed.inject(PresetManagerService);
   });
 
   afterEach(() => {

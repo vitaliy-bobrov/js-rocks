@@ -1,11 +1,9 @@
-import type { ComponentRef } from '@angular/core';
-import { ChangeDetectorRef, EventEmitter } from '@angular/core';
+import type { ComponentRef, OutputEmitterRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import type { MatSelectChange } from '@angular/material/select';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { EffectInfo } from '@audio/effects/effect';
-import type { AudioIO } from '@audio/interfaces/audio-io.interface';
 import type { Preset, PresetInfo } from '@audio/preset-manager.service';
 import { PresetManagerService } from '@audio/preset-manager.service';
 import type { NgsgOrderChange } from 'ng-sortgrid';
@@ -23,8 +21,6 @@ interface DialogRefStub {
 
 type AudioContextManagerMock = Omit<
   ReturnType<typeof createAudioContextManagerMock>,
-  | 'inputDevices'
-  | 'outputDevices'
   | 'takeSnapshot'
   | 'changeInputDevice'
   | 'changeOutputDevice'
@@ -32,8 +28,6 @@ type AudioContextManagerMock = Omit<
   | 'unplugLineIn'
   | 'moveEffect'
 > & {
-  inputDevices: AudioIO[];
-  outputDevices: AudioIO[];
   takeSnapshot: jest.Mock<Preset, []>;
   changeInputDevice: jest.Mock<Promise<void>, [string | null]>;
   changeOutputDevice: jest.Mock<Promise<void>, [string]>;
@@ -67,25 +61,36 @@ function createFakePedal(): {
   component: PedalComponent<unknown>;
   componentRef: ComponentRef<PedalComponent<unknown>>;
   destroy: jest.Mock<undefined, []>;
+  remove: Subject<void>;
+  destroyPedal: () => void;
 } {
+  const remove = new Subject<void>();
   const component: PedalComponent<unknown> = {
-    destroy$: new Subject<void>(),
     params: undefined,
     info: { id: '' },
-    remove: new EventEmitter<void>()
+    remove: remove as unknown as OutputEmitterRef<void>
   };
   const destroy = jest.fn<undefined, []>();
+  let onDestroy: (() => void) | undefined;
   const componentRef = {
     instance: component,
-    destroy
+    destroy,
+    onDestroy: (callback: () => void) => {
+      onDestroy = callback;
+    }
   } as unknown as ComponentRef<PedalComponent<unknown>>;
 
-  return { component, componentRef, destroy };
+  return {
+    component,
+    componentRef,
+    destroy,
+    remove,
+    destroyPedal: () => onDestroy?.()
+  };
 }
 
 describe('StageComponent', () => {
   let dialog: { open: jest.Mock<DialogRefStub, [unknown, unknown]> };
-  let cdRef: { markForCheck: jest.Mock<undefined, []> };
   let manager: AudioContextManagerMock;
   let presetsManager: {
     getPresetsInfo: jest.Mock<PresetInfo[], []>;
@@ -109,11 +114,8 @@ describe('StageComponent', () => {
 
   beforeEach(async () => {
     dialog = { open: jest.fn<DialogRefStub, [unknown, unknown]>() };
-    cdRef = { markForCheck: jest.fn<undefined, []>() };
     manager = {
       ...createAudioContextManagerMock(),
-      inputDevices: [],
-      outputDevices: [],
       takeSnapshot: jest.fn<Preset, []>(),
       changeInputDevice: jest.fn<Promise<void>, [string | null]>(),
       changeOutputDevice: jest.fn<Promise<void>, [string]>(),
@@ -139,7 +141,6 @@ describe('StageComponent', () => {
       imports: [StageComponent],
       providers: [
         { provide: MatDialog, useValue: dialog },
-        { provide: ChangeDetectorRef, useValue: cdRef },
         { provide: AudioContextManager, useValue: manager },
         { provide: PresetManagerService, useValue: presetsManager }
       ]
@@ -175,19 +176,19 @@ describe('StageComponent', () => {
 
     const component = createComponent();
 
-    expect(component.presets).toBe(presets);
-    expect(component.selectedPresetId).toBe('preset-1');
-    expect(component.config.cabinet).not.toBe(originalCabinet);
-    expect(component.config.cabinet).toEqual(originalCabinet);
+    expect(component.presets()).toBe(presets);
+    expect(component.selectedPresetId()).toBe('preset-1');
+    expect(component.config().cabinet).not.toBe(originalCabinet);
+    expect(component.config().cabinet).toEqual(originalCabinet);
   });
 
   it('exposes the manager devices', () => {
     const component = createComponent();
-    manager.inputDevices = [{ id: 'mic-1', label: 'USB Mic' }];
-    manager.outputDevices = [{ id: 'speaker-1', label: 'Main Output' }];
+    manager.inputDevices.set([{ id: 'mic-1', label: 'USB Mic' }]);
+    manager.outputDevices.set([{ id: 'speaker-1', label: 'Main Output' }]);
 
-    const inputs = component.inputDevices;
-    const outputs = component.outputDevices;
+    const inputs = component.inputDevices();
+    const outputs = component.outputDevices();
 
     expect(inputs).toEqual([{ id: 'mic-1', label: 'USB Mic' }]);
     expect(outputs).toEqual([{ id: 'speaker-1', label: 'Main Output' }]);
@@ -225,18 +226,18 @@ describe('StageComponent', () => {
 
     component.toggleLineConnection();
 
-    expect(component.isLinePlugged).toBe(true);
+    expect(component.isLinePlugged()).toBe(true);
     expect(manager.plugLineIn).toHaveBeenCalledTimes(1);
     expect(manager.unplugLineIn).not.toHaveBeenCalled();
   });
 
   it('unplugs the line in when toggled off', () => {
     const component = createComponent();
-    component.isLinePlugged = true;
+    component.isLinePlugged.set(true);
 
     component.toggleLineConnection();
 
-    expect(component.isLinePlugged).toBe(false);
+    expect(component.isLinePlugged()).toBe(false);
     expect(manager.unplugLineIn).toHaveBeenCalledTimes(1);
     expect(manager.plugLineIn).not.toHaveBeenCalled();
   });
@@ -246,7 +247,10 @@ describe('StageComponent', () => {
     const pedalA: EffectInfo = { model: 'a', params: { active: true } };
     const pedalB: EffectInfo = { model: 'b', params: { active: true } };
     const pedalC: EffectInfo = { model: 'c', params: { active: true } };
-    component.config.pedals = [pedalA, pedalB, pedalC];
+    component.config.set({
+      ...component.config(),
+      pedals: [pedalA, pedalB, pedalC]
+    });
     const event: NgsgOrderChange<EffectInfo> = {
       previousOrder: [pedalA, pedalB, pedalC],
       currentOrder: [pedalB, pedalA, pedalC]
@@ -254,7 +258,7 @@ describe('StageComponent', () => {
 
     component.dropPedal(event, pedalB);
 
-    expect(component.config.pedals).toEqual([pedalB, pedalA, pedalC]);
+    expect(component.config().pedals).toEqual([pedalB, pedalA, pedalC]);
     expect(manager.moveEffect).toHaveBeenCalledWith(1, 0);
   });
 
@@ -289,8 +293,8 @@ describe('StageComponent', () => {
       snapshot,
       'Clean Tone'
     );
-    expect(component.presets).toBe(newPresets);
-    expect(component.selectedPresetId).toBe('generated-1');
+    expect(component.presets()).toBe(newPresets);
+    expect(component.selectedPresetId()).toBe('generated-1');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('generated-1');
   });
 
@@ -373,8 +377,8 @@ describe('StageComponent', () => {
     component.savePreset('Lead');
 
     expect(presetsManager.addPreset).toHaveBeenCalledWith(snapshot, 'Lead');
-    expect(component.presets).toBe(newPresets);
-    expect(component.selectedPresetId).toBe('generated-1');
+    expect(component.presets()).toBe(newPresets);
+    expect(component.selectedPresetId()).toBe('generated-1');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('generated-1');
     expect(presetsManager.updatePreset).not.toHaveBeenCalled();
   });
@@ -412,9 +416,9 @@ describe('StageComponent', () => {
     component.deletePreset();
 
     expect(presetsManager.removePreset).toHaveBeenCalledWith('preset-1');
-    expect(component.presets).toBe(remainingPresets);
-    expect(component.selectedPresetId).toBe('');
-    expect(component.config).toBe(defaultPreset);
+    expect(component.presets()).toBe(remainingPresets);
+    expect(component.selectedPresetId()).toBe('');
+    expect(component.config()).toEqual(defaultPreset);
     expect(presetsManager.getCurrentPreset).toHaveBeenCalledTimes(1);
   });
 
@@ -448,9 +452,9 @@ describe('StageComponent', () => {
 
     component.blankPreset();
 
-    expect(component.selectedPresetId).toBe('');
+    expect(component.selectedPresetId()).toBe('');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('');
-    expect(component.config).toBe(defaultPreset);
+    expect(component.config()).toEqual(defaultPreset);
     expect(presetsManager.getCurrentPreset).toHaveBeenCalledTimes(1);
   });
 
@@ -462,26 +466,24 @@ describe('StageComponent', () => {
 
     component.activatePreset('preset-3');
 
-    expect(component.selectedPresetId).toBe('preset-3');
+    expect(component.selectedPresetId()).toBe('preset-3');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('preset-3');
-    expect(component.config).toBe(activatedPreset);
+    expect(component.config()).toEqual(activatedPreset);
   });
 
   it('appends a pedal to the configuration', () => {
     const component = createComponent();
-    component.config.pedals = [];
+    component.config.set({ ...component.config(), pedals: [] });
 
     component.addPedal('jbd-2');
 
-    expect(component.config.pedals).toEqual([{ model: 'jbd-2', params: null }]);
+    expect(component.config().pedals).toEqual([
+      { model: 'jbd-2', params: null }
+    ]);
   });
 
   it('adds a wap pedal and restores focus', () => {
     const component = createComponent();
-    const componentCdRef = (
-      component as unknown as { cdRef: ChangeDetectorRef }
-    ).cdRef;
-    const markForCheckSpy = jest.spyOn(componentCdRef, 'markForCheck');
     const trigger = document.createElement('button');
     document.body.appendChild(trigger);
     appendedElements.push(trigger);
@@ -504,7 +506,7 @@ describe('StageComponent', () => {
     });
     expect(blurSpy).toHaveBeenCalledTimes(1);
     expect(focusSpy).toHaveBeenCalledTimes(1);
-    expect(component.config.pedals).toEqual([
+    expect(component.config().pedals).toEqual([
       {
         model: 'wap',
         params: null,
@@ -512,16 +514,11 @@ describe('StageComponent', () => {
         symbol: 'MyPlugin'
       }
     ]);
-    expect(markForCheckSpy).toHaveBeenCalledTimes(1);
   });
 
   it('ignores a wap dialog without data', () => {
     jest.spyOn(document, 'activeElement', 'get').mockReturnValue(null);
     const component = createComponent();
-    const componentCdRef = (
-      component as unknown as { cdRef: ChangeDetectorRef }
-    ).cdRef;
-    const markForCheckSpy = jest.spyOn(componentCdRef, 'markForCheck');
     dialog.open.mockReturnValue({
       afterClosed: () => of(undefined)
     });
@@ -532,24 +529,18 @@ describe('StageComponent', () => {
       width: '320px',
       data: { url: '' }
     });
-    expect(component.config.pedals).toEqual([]);
-    expect(markForCheckSpy).not.toHaveBeenCalled();
+    expect(component.config().pedals).toEqual([]);
   });
 
   it('ignores a wap dialog without a symbol', () => {
     const component = createComponent();
-    const componentCdRef = (
-      component as unknown as { cdRef: ChangeDetectorRef }
-    ).cdRef;
-    const markForCheckSpy = jest.spyOn(componentCdRef, 'markForCheck');
     dialog.open.mockReturnValue({
       afterClosed: () => of({ url: 'https://example.com', symbol: '' })
     });
 
     component.requestWAP();
 
-    expect(component.config.pedals).toEqual([]);
-    expect(markForCheckSpy).not.toHaveBeenCalled();
+    expect(component.config().pedals).toEqual([]);
   });
 
   it('ignores a wap dialog without a url', () => {
@@ -560,7 +551,7 @@ describe('StageComponent', () => {
 
     component.requestWAP();
 
-    expect(component.config.pedals).toEqual([]);
+    expect(component.config().pedals).toEqual([]);
   });
 
   it('initializes a known pedal descriptor and applies params', () => {
@@ -616,12 +607,15 @@ describe('StageComponent', () => {
       model: 'jch-1',
       params: { active: false }
     };
-    component.config.pedals = [pedal, otherPedal];
+    component.config.set({
+      ...component.config(),
+      pedals: [pedal, otherPedal]
+    });
     component.initPedal(fake.componentRef, pedal);
 
-    fake.component.remove.emit();
+    fake.remove.next();
 
-    expect(component.config.pedals).toEqual([otherPedal]);
+    expect(component.config().pedals).toEqual([otherPedal]);
     expect(fake.destroy).toHaveBeenCalledTimes(1);
   });
 
@@ -632,13 +626,13 @@ describe('StageComponent', () => {
       model: 'jbd-2',
       params: { active: true }
     };
-    component.config.pedals = [pedal];
+    component.config.set({ ...component.config(), pedals: [pedal] });
     component.initPedal(fake.componentRef, pedal);
-    fake.component.destroy$.next();
+    fake.destroyPedal();
 
-    fake.component.remove.emit();
+    fake.remove.next();
 
-    expect(component.config.pedals).toEqual([pedal]);
+    expect(component.config().pedals).toEqual([pedal]);
     expect(fake.destroy).not.toHaveBeenCalled();
   });
 
@@ -657,8 +651,8 @@ describe('StageComponent', () => {
     );
 
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('preset-2');
-    expect(component.selectedPresetId).toBe('preset-2');
-    expect(component.config).toBe(activatedPreset);
+    expect(component.selectedPresetId()).toBe('preset-2');
+    expect(component.config()).toEqual(activatedPreset);
   });
 
   it('activates the default preset from the zero shortcut', () => {
@@ -676,8 +670,8 @@ describe('StageComponent', () => {
     );
 
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('');
-    expect(component.selectedPresetId).toBe('');
-    expect(component.config).toBe(defaultPreset);
+    expect(component.selectedPresetId()).toBe('');
+    expect(component.config()).toEqual(defaultPreset);
   });
 
   it('ignores unmapped shortcut keys', () => {

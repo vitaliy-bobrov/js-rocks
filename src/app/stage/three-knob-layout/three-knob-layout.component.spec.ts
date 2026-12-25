@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { ThreeKnobLayoutComponent } from './three-knob-layout.component';
 
@@ -16,11 +16,11 @@ describe('ThreeKnobLayoutComponent', () => {
   let component: ThreeKnobLayoutComponent;
   let fixture: ComponentFixture<ThreeKnobLayoutComponent>;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [ThreeKnobLayoutComponent, ThreeKnobTestHostComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ThreeKnobLayoutComponent);

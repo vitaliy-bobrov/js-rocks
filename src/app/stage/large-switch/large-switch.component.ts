@@ -2,12 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   HostBinding,
   HostListener,
-  Input,
-  Output,
-  ViewChild
+  input,
+  output,
+  viewChild
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
@@ -22,23 +21,18 @@ export class LargeSwitchComponent {
   @HostBinding('attr.tabindex')
   tabIndex = '0';
 
-  @Input()
-  name = 'Effect';
+  readonly name = input('Effect');
 
-  @Input()
-  model = 'JE-0';
+  readonly model = input('JE-0');
 
-  @Input()
-  active = false;
+  readonly active = input(false);
 
-  @Output()
-  switch = new EventEmitter<void>();
+  readonly switch = output();
 
-  @ViewChild('control', { static: true })
-  control: ElementRef<HTMLButtonElement>;
+  readonly control = viewChild<ElementRef<HTMLButtonElement>>('control');
 
   @HostListener('focus')
   onFocus() {
-    this.control.nativeElement.focus();
+    this.control().nativeElement.focus();
   }
 }

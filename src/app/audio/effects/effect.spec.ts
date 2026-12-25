@@ -77,64 +77,52 @@ describe('Effect', () => {
     expect(effect.sampleRate).toBe(48000);
   });
 
-  it('emits initial inactive state', () => {
+  it('starts in an inactive state', () => {
     const { effect } = createEffect();
-    const active = jest.fn();
 
-    effect.active$.subscribe(active);
-
-    expect(active).toHaveBeenCalledWith(false);
+    expect(effect.active).toBe(false);
   });
 
   it('enables a not yet initialized effect by wiring the processor chain', () => {
     const { effect, nodes } = createEffectWithNodes(2);
     const [first, second] = nodes;
-    const active = jest.fn();
-    effect.active$.subscribe(active);
-
     effect.active = true;
 
     expect(connections(effect.input)).toEqual([first]);
     expect(connections(first)).toEqual([second]);
     expect(connections(second)).toEqual([effect.output]);
-    expect(active).toHaveBeenLastCalledWith(true);
+    expect(effect.active).toBe(true);
   });
 
   it('keeps an active effect unchanged when activated again', () => {
     const { effect, nodes } = createEffectWithNodes(1);
     const [node] = nodes;
-    const active = jest.fn();
-    effect.active$.subscribe(active);
     effect.active = true;
-    const callsBefore = active.mock.calls.length;
 
     effect.active = true;
 
-    expect(active).toHaveBeenCalledTimes(callsBefore);
+    expect(effect.active).toBe(true);
     expect(connections(effect.input)).toEqual([node]);
   });
 
   it('bypasses a not yet initialized effect when deactivated', () => {
     const { effect } = createEffectWithNodes(1);
-    const active = jest.fn();
-    effect.active$.subscribe(active);
 
     effect.active = false;
 
     expect(connections(effect.input)).toEqual([effect.output]);
-    expect(active).toHaveBeenLastCalledWith(false);
+    expect(effect.active).toBe(false);
   });
 
   it('does not toggle bypass when state is already bypassed', () => {
     const { effect } = createEffect();
-    const active = jest.fn();
-    effect.active$.subscribe(active);
     effect.active = false;
-    const callsBefore = active.mock.calls.length;
+    const output = effect.output;
 
     effect.active = false;
 
-    expect(active).toHaveBeenCalledTimes(callsBefore);
+    expect(connections(effect.input)).toEqual([output]);
+    expect(effect.active).toBe(false);
   });
 
   it('toggles bypass with and without a processor', () => {
@@ -167,14 +155,11 @@ describe('Effect', () => {
     expect(connections(first.output)).toEqual([]);
   });
 
-  it('disposes nodes, subscriptions and stops stoppable nodes', () => {
+  it('disposes nodes, state and stops stoppable nodes', () => {
     const context = new AudioContextMock();
     const plain = context.createGain() as unknown as IAudioNode<AudioContext>;
     const stoppable = stoppableNode(context);
     const effect = new TestEffect(context, 'test-effect', [plain, stoppable]);
-    const complete = jest.fn();
-    const active = jest.fn();
-    effect.active$.subscribe({ next: active, complete });
     effect.active = true;
     const output = effect.output;
     output.connect({} as IAudioNode<AudioContext>);
@@ -191,8 +176,7 @@ describe('Effect', () => {
     expect(
       (effect as unknown as { isBypassEnabled: boolean }).isBypassEnabled
     ).toBe(true);
-    expect(complete).toHaveBeenCalled();
-    expect(active).toHaveBeenLastCalledWith(true);
+    expect(effect.active).toBe(true);
   });
 
   it('creates a snapshot with model and active flag', () => {
@@ -217,15 +201,5 @@ describe('Effect', () => {
       model: 'test-effect',
       params: { active: false }
     });
-  });
-
-  it('completes the active stream on disposal', () => {
-    const { effect } = createEffect();
-    const complete = jest.fn();
-
-    effect.active$.subscribe({ complete });
-    effect.dispose();
-
-    expect(complete).toHaveBeenCalled();
   });
 });

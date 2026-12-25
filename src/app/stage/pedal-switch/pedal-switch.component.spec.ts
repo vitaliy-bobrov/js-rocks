@@ -1,23 +1,24 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
-import { of } from 'rxjs';
-
+import { LargeSwitchHarness } from '../../../testing/harnesses/switch.harness';
 import { PedalSwitchComponent } from './pedal-switch.component';
 
 describe('PedalSwitchComponent', () => {
   let component: PedalSwitchComponent;
   let fixture: ComponentFixture<PedalSwitchComponent>;
+  let harness: LargeSwitchHarness;
   let toggleBypass: jest.Mock;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [PedalSwitchComponent]
     }).compileComponents();
-  }));
+  });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const iconRegistry = TestBed.inject(MatIconRegistry);
     const sanitizer = TestBed.inject(DomSanitizer);
     iconRegistry.addSvgIconLiteral(
@@ -27,12 +28,20 @@ describe('PedalSwitchComponent', () => {
     fixture = TestBed.createComponent(PedalSwitchComponent);
     component = fixture.componentInstance;
     toggleBypass = jest.fn();
-    component.effect = {
-      active$: of(true),
+    fixture.componentRef.setInput('effect', {
+      active: true,
       toggleBypass
-    } as unknown as PedalSwitchComponent['effect'];
-    component.info = { id: 'jod-3', name: 'Overdrive', model: 'JOD-3' };
+    });
+    fixture.componentRef.setInput('info', {
+      id: 'jod-3',
+      name: 'Overdrive',
+      model: 'JOD-3'
+    });
     fixture.detectChanges();
+    harness =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        LargeSwitchHarness
+      );
   });
 
   it('should create with switch host class', () => {
@@ -42,57 +51,35 @@ describe('PedalSwitchComponent', () => {
     );
   });
 
-  it('should render effect info and active state', () => {
-    const element = fixture.nativeElement as HTMLElement;
-    const name = element.querySelector('.name');
-    const model = element.querySelector('.model');
-    const button = element.querySelector<HTMLButtonElement>('button');
-
-    expect(name?.textContent?.trim()).toBe('Overdrive');
-    expect(model?.textContent?.trim()).toBe('JOD-3');
-    expect(button?.getAttribute('aria-pressed')).toBe('true');
+  it('should render effect info and active state', async () => {
+    expect(await harness.getName()).toBe('Overdrive');
+    expect(await harness.getModel()).toBe('JOD-3');
+    expect(await harness.getAriaPressed()).toBe('true');
   });
 
-  it('should render inactive state from effect stream', () => {
-    component.effect = {
-      active$: of(false),
+  it('should render inactive state from effect state', async () => {
+    fixture.componentRef.setInput('effect', {
+      active: false,
       toggleBypass
-    } as unknown as PedalSwitchComponent['effect'];
-
+    });
     fixture.detectChanges();
 
-    const button = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button');
-
-    expect(button?.getAttribute('aria-pressed')).toBe('false');
+    expect(await harness.getAriaPressed()).toBe('false');
   });
 
-  it('should omit center attribute by default', () => {
-    const largeSwitch = (fixture.nativeElement as HTMLElement).querySelector(
-      'jsr-large-switch'
-    );
-
-    expect(largeSwitch?.getAttribute('center')).toBeNull();
+  it('should omit center attribute by default', async () => {
+    expect(await harness.hasCenterAttribute()).toBe(false);
   });
 
-  it('should render center attribute when center is true', () => {
-    component.center = true;
-
+  it('should render center attribute when center is true', async () => {
+    fixture.componentRef.setInput('center', true);
     fixture.detectChanges();
 
-    const largeSwitch = (fixture.nativeElement as HTMLElement).querySelector(
-      'jsr-large-switch'
-    );
-    expect(largeSwitch?.getAttribute('center')).toBe('');
+    expect(await harness.hasCenterAttribute()).toBe(true);
   });
 
-  it('should toggle bypass when switch is clicked', () => {
-    const button = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button');
-
-    button?.click();
+  it('should toggle bypass when switch is clicked', async () => {
+    await harness.click();
 
     expect(toggleBypass).toHaveBeenCalledTimes(1);
   });

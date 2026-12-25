@@ -1,6 +1,5 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
-import { BehaviorSubject, interval } from 'rxjs';
-import { takeWhile, tap } from 'rxjs/operators';
 import type { AudioContext } from 'standardized-audio-context';
 import { AnalyserNode, BiquadFilterNode } from 'standardized-audio-context';
 import { Effect } from '../effect';
@@ -17,9 +16,12 @@ export class Tuner extends Effect<Active> {
   private worker: Worker;
   private preHPFilter: BiquadFilterNode<AudioContext>;
   private analyserNode: AnalyserNode<AudioContext>;
-  private noteSub$ = new BehaviorSubject<Note>(Tuner.emptyNote);
+  private readonly noteState = signal<Note>(Tuner.emptyNote);
+  private pitchTimer: ReturnType<typeof setInterval> | null = null;
 
-  note$ = this.noteSub$.asObservable();
+  get note(): Note {
+    return this.noteState();
+  }
 
   constructor(
     context: AudioContext,
@@ -48,7 +50,7 @@ export class Tuner extends Effect<Active> {
         return;
       }
 
-      this.noteSub$.next(data.note ?? Tuner.emptyNote);
+      this.noteState.set(data.note ?? Tuner.emptyNote);
     };
   }
 
@@ -56,22 +58,35 @@ export class Tuner extends Effect<Active> {
     super.toggleBypass();
 
     if (this.isBypassEnabled) {
-      this.noteSub$.next(Tuner.emptyNote);
+      this.stopPitchDetection();
+      this.noteState.set(Tuner.emptyNote);
     } else {
-      interval(300)
-        .pipe(
-          tap(() => this.detectPitch()),
-          takeWhile(() => !this.isBypassEnabled)
-        )
-        .subscribe();
+      this.startPitchDetection();
     }
   }
 
   dispose() {
+    this.stopPitchDetection();
     super.dispose();
 
     this.worker.terminate();
-    this.noteSub$.complete();
+  }
+
+  private startPitchDetection(): void {
+    if (this.pitchTimer) {
+      return;
+    }
+
+    this.pitchTimer = setInterval(() => this.detectPitch(), 300);
+  }
+
+  private stopPitchDetection(): void {
+    if (!this.pitchTimer) {
+      return;
+    }
+
+    clearInterval(this.pitchTimer);
+    this.pitchTimer = null;
   }
 
   private detectPitch() {

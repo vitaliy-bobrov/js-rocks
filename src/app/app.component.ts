@@ -1,6 +1,12 @@
-import { CommonModule, isPlatformServer } from '@angular/common';
+import { isPlatformServer } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import {
+  Component,
+  inject,
+  PLATFORM_ID,
+  signal,
+  viewChild
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
@@ -10,7 +16,6 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { GoogleTagManagerService } from 'angular-google-tag-manager';
-import { tap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { SwUpdateService } from './sw-update/sw-update.service';
 
@@ -19,7 +24,6 @@ import { SwUpdateService } from './sw-update/sw-update.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   imports: [
-    CommonModule,
     MatButtonModule,
     MatDividerModule,
     MatIconModule,
@@ -30,21 +34,24 @@ import { SwUpdateService } from './sw-update/sw-update.service';
   ]
 })
 export class AppComponent implements OnInit {
-  @ViewChild(MatDrawer, { static: true })
-  drawer: MatDrawer;
+  readonly iconRegistry = inject(MatIconRegistry);
+  readonly sanitizer = inject(DomSanitizer);
+  private gtmService = inject(GoogleTagManagerService);
+  private swUpdateService = inject(SwUpdateService);
+  private router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
 
-  showIcons = true;
+  readonly drawer = viewChild(MatDrawer);
 
-  constructor(
-    readonly iconRegistry: MatIconRegistry,
-    readonly sanitizer: DomSanitizer,
-    private gtmService: GoogleTagManagerService,
-    private swUpdateService: SwUpdateService,
-    private router: Router,
-    @Inject(PLATFORM_ID) private readonly platformId: string
-  ) {
+  readonly showIcons = signal(true);
+
+  constructor() {
+    const iconRegistry = this.iconRegistry;
+    const sanitizer = this.sanitizer;
+    const platformId = this.platformId;
+
     if (isPlatformServer(platformId)) {
-      this.showIcons = false;
+      this.showIcons.set(false);
     }
 
     const icons = [
@@ -72,18 +79,14 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (environment.production && !isPlatformServer(this.platformId)) {
-      this.router.events
-        .pipe(
-          tap(event => {
-            if (event instanceof NavigationEnd) {
-              void this.gtmService.pushTag({
-                event: 'page',
-                pageName: event.url
-              });
-            }
-          })
-        )
-        .subscribe();
+      this.router.events.subscribe(event => {
+        if (event instanceof NavigationEnd) {
+          void this.gtmService.pushTag({
+            event: 'page',
+            pageName: event.url
+          });
+        }
+      });
 
       void this.gtmService.addGtmToDom();
 

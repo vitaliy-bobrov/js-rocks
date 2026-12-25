@@ -1,6 +1,6 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp, mapToMinMax } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import { DynamicsCompressorNode, GainNode } from 'standardized-audio-context';
 import type { EffectInfo } from './effect';
@@ -18,40 +18,51 @@ interface CompressorInfo extends EffectInfo {
 }
 
 export class Compressor extends Effect<CompressorSettings> {
-  private levelSub$ = new BehaviorSubject(0);
-  private attackSub$ = new BehaviorSubject(0);
-  private ratioSub$ = new BehaviorSubject(0);
-  private thresholdSub$ = new BehaviorSubject(0);
+  private readonly levelState = signal(0);
+  private readonly attackState = signal(0);
+  private readonly ratioState = signal(0);
+  private readonly thresholdState = signal(0);
   private compressor: DynamicsCompressorNode<AudioContext>;
   private levelNode: GainNode<AudioContext>;
 
-  level$ = this.levelSub$.asObservable();
-  attack$ = this.attackSub$.asObservable();
-  ratio$ = this.ratioSub$.asObservable();
-  threshold$ = this.thresholdSub$.asObservable();
+  get level(): number {
+    return this.levelState();
+  }
 
   set level(value: number) {
-    this.setLevelGain(value, this.levelNode, this.levelSub$);
+    this.setLevelGain(value, this.levelNode, this.levelState);
+  }
+
+  get attack(): number {
+    return this.attackState();
   }
 
   set attack(value: number) {
     const clamped = clamp(0, 1, value);
-    this.attackSub$.next(clamped);
+    this.attackState.set(clamped);
 
     const attack = mapToMinMax(clamped, 0.001, 1);
     this.compressor.attack.setValueAtTime(attack, this.currentTime);
   }
 
+  get ratio(): number {
+    return this.ratioState();
+  }
+
   set ratio(value: number) {
     const ratio = clamp(1, 20, value);
-    this.ratioSub$.next(ratio);
+    this.ratioState.set(ratio);
 
     this.compressor.ratio.setValueAtTime(ratio, this.currentTime);
   }
 
+  get threshold(): number {
+    return this.thresholdState();
+  }
+
   set threshold(value: number) {
     const clamped = clamp(0, 1, value);
-    this.thresholdSub$.next(clamped);
+    this.thresholdState.set(clamped);
 
     const threshold = mapToMinMax(clamped, -60, 0);
     this.compressor.threshold.setValueAtTime(threshold, this.currentTime);
@@ -78,11 +89,6 @@ export class Compressor extends Effect<CompressorSettings> {
 
   dispose() {
     super.dispose();
-
-    this.levelSub$.complete();
-    this.attackSub$.complete();
-    this.ratioSub$.complete();
-    this.thresholdSub$.complete();
   }
 
   takeSnapshot() {
@@ -90,10 +96,10 @@ export class Compressor extends Effect<CompressorSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      level: this.levelSub$.value,
-      attack: this.attackSub$.value,
-      ratio: this.ratioSub$.value,
-      threshold: this.thresholdSub$.value
+      level: this.levelState(),
+      attack: this.attackState(),
+      ratio: this.ratioState(),
+      threshold: this.thresholdState()
     };
 
     return snapshot;

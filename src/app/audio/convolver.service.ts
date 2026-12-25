@@ -1,26 +1,24 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ConvolverService {
+  private http = inject(HttpClient);
+
   private irPath = 'assets/impulses';
 
-  constructor(private http: HttpClient) {}
-
-  loadIR(context: AudioContext, irFile: string): Observable<AudioBuffer> {
+  async loadIR(context: AudioContext, irFile: string): Promise<AudioBuffer> {
     const url = `${this.irPath}/${irFile}`;
-
-    return this.http.get(url, { responseType: 'arraybuffer' }).pipe(
-      mergeMap(async res => {
-        return new Promise<AudioBuffer>((resolve, reject) => {
-          void context.decodeAudioData(res, resolve, reject);
-        });
-      })
+    const res = await firstValueFrom(
+      this.http.get(url, { responseType: 'arraybuffer' })
     );
+
+    return new Promise<AudioBuffer>((resolve, reject) => {
+      void context.decodeAudioData(res, resolve, reject);
+    });
   }
 }

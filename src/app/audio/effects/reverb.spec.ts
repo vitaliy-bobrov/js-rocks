@@ -1,5 +1,3 @@
-import type { Observable } from 'rxjs';
-import { of } from 'rxjs';
 import type { AudioBuffer } from 'standardized-audio-context';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { ReverbSettings } from './reverb';
@@ -35,21 +33,22 @@ const baseDefaults: ReverbSettings = {
   type: 'Hall'
 };
 
-function createReverb(
+async function createReverb(
   options: {
-    buffer$?: Observable<AudioBuffer>;
+    buffer?: Promise<AudioBuffer>;
     makeUpGain?: number;
     overrides?: Partial<ReverbSettings>;
   } = {}
 ) {
   const context = new AudioContextMock();
   const buffer = { duration: 1 } as unknown as AudioBuffer;
-  const buffer$ = options.buffer$ ?? of(buffer);
+  const bufferPromise = options.buffer ?? Promise.resolve(buffer);
   const makeUpGain = options.makeUpGain ?? 3;
-  const reverb = new Reverb(context, 'reverb', buffer$, makeUpGain, {
+  const reverb = new Reverb(context, 'reverb', bufferPromise, makeUpGain, {
     ...baseDefaults,
     ...options.overrides
   });
+  await Promise.resolve();
   return {
     context,
     reverb,
@@ -58,15 +57,9 @@ function createReverb(
   };
 }
 
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
-}
-
 describe('Reverb', () => {
-  it('builds the wet and dry chains and loads the convolver buffer', () => {
-    const { reverb, buffer, internals } = createReverb();
+  it('builds the wet and dry chains and loads the convolver buffer', async () => {
+    const { reverb, buffer, internals } = await createReverb();
 
     expect(internals.convolver.buffer).toBe(buffer);
     expect(internals.convolver.connections).toHaveLength(1);
@@ -101,11 +94,12 @@ describe('Reverb', () => {
     });
   });
 
-  it('updates convolver buffer, make up gain and type', () => {
+  it('updates convolver buffer, make up gain and type', async () => {
     const newBuffer = { duration: 3 } as unknown as AudioBuffer;
-    const { reverb, internals } = createReverb();
+    const { reverb, internals } = await createReverb();
 
-    reverb.updateConvolver(of(newBuffer), 7, 'Plate');
+    reverb.updateConvolver(Promise.resolve(newBuffer), 7, 'Plate');
+    await Promise.resolve();
 
     expect(reverb.type).toBe('Plate');
     expect(reverb.takeSnapshot().params.type).toBe('Plate');
@@ -114,10 +108,8 @@ describe('Reverb', () => {
     expect(internals.convolver.connections).toHaveLength(1);
   });
 
-  it('clamps time and converts it to seconds', () => {
-    const { reverb, internals } = createReverb();
-    const time = jest.fn();
-    reverb.time$.subscribe(time);
+  it('clamps time and converts it to seconds', async () => {
+    const { reverb, internals } = await createReverb();
 
     reverb.time = 2;
     const middle = {
@@ -135,14 +127,14 @@ describe('Reverb', () => {
       seconds: internals.timeNode.delayTime.value
     };
 
-    expect(time).toHaveBeenNthCalledWith(2, 2);
+    expect(reverb.time).toBe(0);
     expect(middle).toEqual({ time: 2, seconds: 0.002 });
     expect(high).toEqual({ time: 15, seconds: 0.015 });
     expect(low).toEqual({ time: 0, seconds: 0 });
   });
 
-  it('clamps tone and updates the tone filter', () => {
-    const { reverb, internals } = createReverb();
+  it('clamps tone and updates the tone filter', async () => {
+    const { reverb, internals } = await createReverb();
     const filter = internals.toneNode.filter;
 
     reverb.tone = 0.25;
@@ -155,15 +147,17 @@ describe('Reverb', () => {
       tone: reverb.takeSnapshot().params.tone,
       frequency: filter.frequency.value
     };
+    reverb.tone = -1;
 
     expect(quarter.tone).toBe(0.25);
     expect(quarter.frequency).toBeCloseTo(953.125, 6);
     expect(high.tone).toBe(1);
     expect(high.frequency).toBeCloseTo(10000, 6);
+    expect(reverb.tone).toBe(0);
   });
 
-  it('mixes dry and wet levels and clamps the reported level', () => {
-    const { reverb, internals } = createReverb();
+  it('mixes dry and wet levels and clamps the reported level', async () => {
+    const { reverb, internals } = await createReverb();
 
     reverb.level = 0.25;
     const mixed = reverb.takeSnapshot().params.level;
@@ -181,8 +175,8 @@ describe('Reverb', () => {
     expect(low).toBe(0);
   });
 
-  it('toggles bypass and reports it in snapshots', () => {
-    const { reverb } = createReverb();
+  it('toggles bypass and reports it in snapshots', async () => {
+    const { reverb } = await createReverb();
 
     reverb.active = true;
     const active = reverb.takeSnapshot().params.active;
@@ -193,17 +187,11 @@ describe('Reverb', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('disposes nodes, clears references and completes streams', () => {
-    const { reverb, internals } = createReverb();
+  it('disposes nodes and clears references', async () => {
+    const { reverb, internals } = await createReverb();
     const convolver = internals.convolver;
     const dry = internals.dry;
     const filter = internals.toneNode.filter;
-    const completions = [
-      reverb.time$,
-      reverb.tone$,
-      reverb.level$,
-      reverb.active$
-    ].map(trackCompletion);
 
     reverb.dispose();
 
@@ -218,8 +206,5 @@ describe('Reverb', () => {
     expect(internals.dry).toBeNull();
     expect(internals.merger).toBeNull();
     expect(internals.makeUpGain).toBeNull();
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

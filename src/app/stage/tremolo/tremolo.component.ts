@@ -2,14 +2,13 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   HostBinding,
-  Output
+  inject,
+  output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { TremoloSettings } from '@audio/effects/tremolo';
 import { Tremolo } from '@audio/effects/tremolo';
-import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
 import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
@@ -24,13 +23,12 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 export class TremoloComponent
   implements OnInit, OnDestroy, PedalComponent<TremoloSettings>
 {
+  private manager = inject(AudioContextManager);
+
   @HostBinding('class.pedal')
   pedalClassName = true;
 
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
+  readonly remove = output();
 
   info: PedalDescriptor;
 
@@ -47,7 +45,9 @@ export class TremoloComponent
 
   private readonly effectController: PedalEffectController;
 
-  constructor(private manager: AudioContextManager) {
+  constructor() {
+    const manager = this.manager;
+
     this.effectController = new PedalEffectController(manager);
   }
 
@@ -58,6 +58,6 @@ export class TremoloComponent
   }
 
   ngOnDestroy(): void {
-    this.effectController.detach(this.effect, this.destroy$);
+    this.effectController.detach(this.effect);
   }
 }

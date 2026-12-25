@@ -2,10 +2,12 @@
   #control
   type="button"
   aria-label="Toggle effect"
-  [attr.aria-pressed]="active"
+  [attr.aria-pressed]="active()"
   (click)="switch.emit()"
 >
   <div class="hexagon"></div>
 </button>
 
-<jsr-led *ngIf="showLed" [active]="active"></jsr-led>
+@if (showLed()) {
+<jsr-led [active]="active()"></jsr-led>
+}

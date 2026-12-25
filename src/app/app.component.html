@@ -4,9 +4,11 @@
       type="button"
       aria-label="Toggle menu"
       mat-icon-button
-      (click)="drawer.toggle()"
+      (click)="drawer().toggle()"
     >
-      <mat-icon *ngIf="showIcons" svgIcon="menu"></mat-icon>
+      @if (showIcons()) {
+      <mat-icon svgIcon="menu"></mat-icon>
+      }
     </button>
     <h1 class="title">JS Rocks</h1>
     <span class="spacer"></span>
@@ -20,12 +22,9 @@
   <mat-drawer>
     <mat-nav-list>
       <a mat-list-item routerLink="/stage" href="/stage"
-        ><mat-icon
-          *ngIf="showIcons"
-          matListItemIcon
-          svgIcon="speaker"
-        ></mat-icon>
-        Stage</a
+        >@if (showIcons()) {
+        <mat-icon matListItemIcon svgIcon="speaker"></mat-icon>
+        } Stage</a
       >
     </mat-nav-list>
     <mat-divider></mat-divider>

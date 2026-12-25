@@ -1,6 +1,6 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp, dBToGain } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import {
   GainNode,
@@ -43,9 +43,9 @@ export class Muff extends Effect<MuffSettings> {
   };
 
   private tunings: MuffTuningOptions;
-  private levelSub$ = new BehaviorSubject(0);
-  private sustainSub$ = new BehaviorSubject(0);
-  private toneSub$ = new BehaviorSubject(0);
+  private readonly levelState = signal(0);
+  private readonly sustainState = signal(0);
+  private readonly toneState = signal(0);
   private boostNode: GainNode<AudioContext>;
   private preLowpass: IIRFilterNode<AudioContext>;
   private preHighpass: IIRFilterNode<AudioContext>;
@@ -58,13 +58,13 @@ export class Muff extends Effect<MuffSettings> {
   private toneNode: ToneControl;
   private levelNode: GainNode<AudioContext>;
 
-  sustain$ = this.sustainSub$.asObservable();
-  tone$ = this.toneSub$.asObservable();
-  level$ = this.levelSub$.asObservable();
+  get sustain(): number {
+    return this.sustainState();
+  }
 
   set sustain(value: number) {
     const amount = clamp(0, 1, value);
-    this.sustainSub$.next(amount);
+    this.sustainState.set(amount);
 
     const curve1 = makeDistortionCurve(
       amount / 4,
@@ -80,12 +80,20 @@ export class Muff extends Effect<MuffSettings> {
     this.waveSharper2Stage.curve = curve2;
   }
 
+  get tone(): number {
+    return this.toneState();
+  }
+
   set tone(value: number) {
-    this.setToneControl(value, this.toneNode, this.toneSub$);
+    this.setToneControl(value, this.toneNode, this.toneState);
+  }
+
+  get level(): number {
+    return this.levelState();
   }
 
   set level(value: number) {
-    this.setLevelGain(value, this.levelNode, this.levelSub$);
+    this.setLevelGain(value, this.levelNode, this.levelState);
   }
 
   constructor(
@@ -169,9 +177,6 @@ export class Muff extends Effect<MuffSettings> {
     this.waveSharper2Stage.curve = new Float32Array(2);
 
     this.toneNode.dispose();
-    this.levelSub$.complete();
-    this.sustainSub$.complete();
-    this.toneSub$.complete();
   }
 
   takeSnapshot() {
@@ -179,9 +184,9 @@ export class Muff extends Effect<MuffSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      sustain: this.sustainSub$.value,
-      tone: this.toneSub$.value,
-      level: this.levelSub$.value
+      sustain: this.sustainState(),
+      tone: this.toneState(),
+      level: this.levelState()
     };
 
     return snapshot;

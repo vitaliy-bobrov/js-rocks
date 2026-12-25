@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { deepCopy } from '@audio/utils';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
@@ -21,6 +21,9 @@ export interface PresetInfo {
   providedIn: 'root'
 })
 export class PresetManagerService {
+  private snackBar = inject(MatSnackBar);
+  private storage = inject(LocalStorageService);
+
   static readonly CURRENT_PRESET_KEY = 'jsr_current_preset';
   static readonly PRESETS_KEY = 'jsr_presets';
   static readonly defaultPreset: Preset = {
@@ -38,11 +41,6 @@ export class PresetManagerService {
     },
     pedals: []
   };
-
-  constructor(
-    private snackBar: MatSnackBar,
-    private storage: LocalStorageService
-  ) {}
 
   generatePresetId(): string {
     return `jsr-preset-${nanoid(10)}`;

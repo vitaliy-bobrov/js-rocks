@@ -1,6 +1,6 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { calculateBandpass, clamp } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import {
   BiquadFilterNode,
@@ -42,22 +42,22 @@ export class Distortion extends Effect<DistortionSettings> {
   };
 
   private tunings: DistortionTuningOptions;
-  private levelSub$ = new BehaviorSubject(0);
-  private distortionSub$ = new BehaviorSubject(0);
-  private toneSub$ = new BehaviorSubject(0);
+  private readonly levelState = signal(0);
+  private readonly distortionState = signal(0);
+  private readonly toneState = signal(0);
   private preFilter: BiquadFilterNode<AudioContext>;
   private waveSharper: WaveShaperNode<AudioContext>;
   private postFilter: BiquadFilterNode<AudioContext>;
   private toneNode: ToneControl;
   private levelNode: GainNode<AudioContext>;
 
-  distortion$ = this.distortionSub$.asObservable();
-  tone$ = this.toneSub$.asObservable();
-  level$ = this.levelSub$.asObservable();
+  get distortion(): number {
+    return this.distortionState();
+  }
 
   set distortion(value: number) {
     const amount = clamp(0, 1, value);
-    this.distortionSub$.next(amount);
+    this.distortionState.set(amount);
     this.waveSharper.curve = makeDistortionCurve(
       amount,
       this.sampleRate,
@@ -65,12 +65,20 @@ export class Distortion extends Effect<DistortionSettings> {
     );
   }
 
+  get tone(): number {
+    return this.toneState();
+  }
+
   set tone(value: number) {
-    this.setToneControl(value, this.toneNode, this.toneSub$);
+    this.setToneControl(value, this.toneNode, this.toneState);
+  }
+
+  get level(): number {
+    return this.levelState();
   }
 
   set level(value: number) {
-    this.setLevelGain(value, this.levelNode, this.levelSub$);
+    this.setLevelGain(value, this.levelNode, this.levelState);
   }
 
   constructor(
@@ -132,9 +140,6 @@ export class Distortion extends Effect<DistortionSettings> {
 
     this.waveSharper.curve = new Float32Array(2);
     this.toneNode.dispose();
-    this.levelSub$.complete();
-    this.distortionSub$.complete();
-    this.toneSub$.complete();
   }
 
   takeSnapshot() {
@@ -142,9 +147,9 @@ export class Distortion extends Effect<DistortionSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      distortion: this.distortionSub$.value,
-      tone: this.toneSub$.value,
-      level: this.levelSub$.value
+      distortion: this.distortionState(),
+      tone: this.toneState(),
+      level: this.levelState()
     };
 
     return snapshot;

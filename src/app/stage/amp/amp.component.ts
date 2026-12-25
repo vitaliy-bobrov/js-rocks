@@ -1,11 +1,13 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
-import type {
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  SimpleChanges
+import type { OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked
 } from '@angular/core';
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -38,17 +40,17 @@ interface CabinetModel {
     MatMenuTrigger,
     MatIcon,
     MatMenu,
-    NgFor,
     MatMenuItem,
-    NgIf,
     KnobComponent,
-    LedComponent,
-    AsyncPipe
+    LedComponent
   ]
 })
-export class AmpComponent implements OnInit, OnDestroy, OnChanges {
+export class AmpComponent implements OnInit, OnDestroy {
+  private manager = inject(AudioContextManager);
+  private convolverService = inject(ConvolverService);
+
   effect: Cabinet;
-  masterVolume$ = this.manager.master$;
+  masterVolume = this.manager.masterVolume;
 
   cabinets: CabinetModel[] = [
     {
@@ -125,32 +127,45 @@ export class AmpComponent implements OnInit, OnDestroy, OnChanges {
     }
   ];
   defaultCabinet = this.cabinets[0];
-  selectedModel = this.defaultCabinet;
+  readonly selectedModel = signal(this.defaultCabinet);
 
-  @Input()
-  config: CabinetInfo;
+  readonly config = input<CabinetInfo>(undefined);
+  private appliedConfig: CabinetInfo | undefined;
 
-  constructor(
-    private manager: AudioContextManager,
-    private convolverService: ConvolverService
-  ) {}
+  constructor() {
+    effect(() => {
+      const config = this.config();
+
+      if (!(config && this.effect) || config === this.appliedConfig) {
+        return;
+      }
+
+      untracked(() => {
+        this.appliedConfig = config;
+        this.setupConfig(config);
+      });
+    });
+  }
 
   ngOnInit() {
-    const buffer$ = this.convolverService.loadIR(
+    const selectedModel = this.selectedModel();
+    const buffer = this.convolverService.loadIR(
       this.manager.context,
-      this.selectedModel.path
+      selectedModel.path
     );
     this.effect = new Cabinet(
       this.manager.context,
-      this.selectedModel.model,
-      buffer$,
-      this.selectedModel.volume,
-      this.selectedModel.maxVolume
+      selectedModel.model,
+      buffer,
+      selectedModel.volume,
+      selectedModel.maxVolume
     );
     this.manager.addEffect(this.effect, true);
 
-    if (this.config) {
-      this.setupConfig();
+    const config = this.config();
+    if (config) {
+      this.appliedConfig = config;
+      this.setupConfig(config);
     }
   }
 
@@ -159,46 +174,41 @@ export class AmpComponent implements OnInit, OnDestroy, OnChanges {
     this.effect.dispose();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if ('config' in changes && !changes.config.firstChange) {
-      this.setupConfig();
-    }
-  }
-
   updateMasterVolume(value: number) {
     this.manager.master = value;
   }
 
   selectCabinet(cabinet: CabinetModel) {
-    this.selectedModel = cabinet;
+    this.selectedModel.set(cabinet);
     const convolver = this.convolverService.loadIR(
       this.manager.context,
-      this.selectedModel.path
+      cabinet.path
     );
     this.effect.updateConvolver(
       convolver,
-      this.selectedModel.volume,
-      this.selectedModel.maxVolume,
-      this.selectedModel.model
+      cabinet.volume,
+      cabinet.maxVolume,
+      cabinet.model
     );
   }
 
-  private setupConfig() {
-    this.selectedModel =
-      this.cabinets.find(cabinet => cabinet.model === this.config.model) ||
+  private setupConfig(config: CabinetInfo) {
+    const selectedModel =
+      this.cabinets.find(cabinet => cabinet.model === config.model) ||
       this.defaultCabinet;
+    this.selectedModel.set(selectedModel);
 
-    this.effect.bass = this.config.params.bass;
-    this.effect.mid = this.config.params.mid;
-    this.effect.treble = this.config.params.treble;
-    this.effect.gain = this.config.params.gain || this.selectedModel.volume;
+    this.effect.bass = config.params.bass;
+    this.effect.mid = config.params.mid;
+    this.effect.treble = config.params.treble;
+    this.effect.gain = config.params.gain || selectedModel.volume;
 
-    this.updateMasterVolume(this.config.params.volume);
+    this.updateMasterVolume(config.params.volume);
 
-    if (typeof this.config.params.active !== 'undefined') {
-      this.effect.active = this.config.params.active;
+    if (typeof config.params.active !== 'undefined') {
+      this.effect.active = config.params.active;
     }
 
-    this.selectCabinet(this.selectedModel);
+    this.selectCabinet(selectedModel);
   }
 }

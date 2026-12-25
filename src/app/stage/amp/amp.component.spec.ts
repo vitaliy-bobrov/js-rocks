@@ -1,14 +1,10 @@
-import { SimpleChange } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
-import type { CabinetInfo } from '@audio/effects/cabinet';
 import { Cabinet } from '@audio/effects/cabinet';
-import type { Observable } from 'rxjs';
-import { of } from 'rxjs';
 import type { AudioContext } from 'standardized-audio-context';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
 import { AmpComponent } from './amp.component';
@@ -18,13 +14,13 @@ describe('AmpComponent', () => {
   let fixture: ComponentFixture<AmpComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
-  let loadIR: jest.Mock<Observable<AudioBuffer>, [AudioContext, string]>;
+  let loadIR: jest.Mock<Promise<AudioBuffer>, [AudioContext, string]>;
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
     loadIR = jest
-      .fn<Observable<AudioBuffer>, [AudioContext, string]>()
-      .mockReturnValue(of({} as AudioBuffer));
+      .fn<Promise<AudioBuffer>, [AudioContext, string]>()
+      .mockResolvedValue({} as AudioBuffer);
 
     await TestBed.configureTestingModule({
       imports: [AmpComponent],
@@ -61,7 +57,7 @@ describe('AmpComponent', () => {
     fixture.detectChanges();
 
     expect(component.effect).toBeInstanceOf(Cabinet);
-    expect(component.selectedModel).toBe(component.defaultCabinet);
+    expect(component.selectedModel()).toBe(component.defaultCabinet);
     expect(loadIR).toHaveBeenCalledWith(
       manager.context,
       'cabinet/captain_1960.wav'
@@ -70,7 +66,7 @@ describe('AmpComponent', () => {
   });
 
   it('should apply the config when it is provided on init', () => {
-    component.config = {
+    fixture.componentRef.setInput('config', {
       model: 'Bassman',
       params: {
         active: true,
@@ -80,12 +76,12 @@ describe('AmpComponent', () => {
         gain: 4,
         volume: 0.7
       }
-    };
+    });
 
     fixture.detectChanges();
 
-    expect(component.selectedModel).toBe(component.cabinets[2]);
-    expect(component.selectedModel.model).toBe('Bassman');
+    expect(component.selectedModel()).toBe(component.cabinets[2]);
+    expect(component.selectedModel().model).toBe('Bassman');
     expect(component.effect.takeSnapshot().params).toMatchObject({
       active: true,
       bass: 2,
@@ -100,14 +96,14 @@ describe('AmpComponent', () => {
   });
 
   it('should fall back to the default cabinet and volume for unknown config values', () => {
-    component.config = {
+    fixture.componentRef.setInput('config', {
       model: 'Unknown',
       params: { bass: 0, mid: 0, treble: 0, gain: 0, volume: 0.4 }
-    } as unknown as CabinetInfo;
+    });
 
     fixture.detectChanges();
 
-    expect(component.selectedModel).toBe(component.defaultCabinet);
+    expect(component.selectedModel()).toBe(component.defaultCabinet);
     expect(component.effect.takeSnapshot().params).toMatchObject({
       active: false,
       bass: 0,
@@ -129,56 +125,23 @@ describe('AmpComponent', () => {
   it('should switch the cabinet and update the convolver', () => {
     fixture.detectChanges();
     const updateSpy = jest.spyOn(component.effect, 'updateConvolver');
-    const ir$ = of({} as AudioBuffer);
-    loadIR.mockReturnValue(ir$);
+    const ir = Promise.resolve({} as AudioBuffer);
+    loadIR.mockReturnValue(ir);
     const cabinet = component.cabinets[2];
 
     component.selectCabinet(cabinet);
 
-    expect(component.selectedModel).toBe(cabinet);
+    expect(component.selectedModel()).toBe(cabinet);
     expect(loadIR).toHaveBeenLastCalledWith(manager.context, cabinet.path);
     expect(updateSpy).toHaveBeenCalledWith(
-      ir$,
+      ir,
       cabinet.volume,
       cabinet.maxVolume,
       cabinet.model
     );
   });
 
-  it('should ignore the initial config change', () => {
-    fixture.detectChanges();
-    const selectSpy = jest.spyOn(component, 'selectCabinet');
-    const config = {
-      model: 'AC30',
-      params: {
-        active: false,
-        bass: 1,
-        mid: 1,
-        treble: 1,
-        gain: 1,
-        volume: 0.5
-      }
-    };
-    component.config = config;
-
-    component.ngOnChanges({
-      config: new SimpleChange(undefined, config, true)
-    });
-
-    expect(selectSpy).not.toHaveBeenCalled();
-    expect(component.selectedModel).toBe(component.defaultCabinet);
-  });
-
-  it('should ignore changes that do not include config', () => {
-    fixture.detectChanges();
-    const selectSpy = jest.spyOn(component, 'selectCabinet');
-
-    component.ngOnChanges({});
-
-    expect(selectSpy).not.toHaveBeenCalled();
-  });
-
-  it('should apply config updates after the first change', () => {
+  it('should apply config updates after the first change', async () => {
     fixture.detectChanges();
     const selectSpy = jest.spyOn(component, 'selectCabinet');
     const config = {
@@ -192,14 +155,13 @@ describe('AmpComponent', () => {
         volume: 0.6
       }
     };
-    component.config = config;
 
-    component.ngOnChanges({
-      config: new SimpleChange(undefined, config, false)
-    });
+    fixture.componentRef.setInput('config', config);
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(selectSpy).toHaveBeenCalledWith(component.cabinets[3]);
-    expect(component.selectedModel).toBe(component.cabinets[3]);
+    expect(component.selectedModel()).toBe(component.cabinets[3]);
     expect(manager.master).toBe(0.6);
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
@@ -207,7 +169,7 @@ describe('AmpComponent', () => {
     );
   });
 
-  it('should apply the configured gain when setting up the config', () => {
+  it('should apply the configured gain when setting up the config', async () => {
     fixture.detectChanges();
     const selectSpy = jest
       .spyOn(component, 'selectCabinet')
@@ -223,11 +185,10 @@ describe('AmpComponent', () => {
         volume: 0.7
       }
     };
-    component.config = config;
 
-    component.ngOnChanges({
-      config: new SimpleChange(undefined, config, false)
-    });
+    fixture.componentRef.setInput('config', config);
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(selectSpy).toHaveBeenCalledWith(component.cabinets[2]);
     expect(component.effect.takeSnapshot().params).toMatchObject({

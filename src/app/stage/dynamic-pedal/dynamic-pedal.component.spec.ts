@@ -63,18 +63,15 @@ describe('DynamicPedalComponent', () => {
     expect((fixture.nativeElement as HTMLElement).classList).toContain('pedal');
   });
 
-  it('should remove the effect and complete the destroy subject on destroy', async () => {
+  it('should remove the effect on destroy', async () => {
     const effect = { toggleBypass: jest.fn() } as unknown as Effect<Active>;
     const pluginUI = document.createElement('div');
     manager.addWapEffect.mockResolvedValue({ node: effect, pluginUI });
     fixture.detectChanges();
     await Promise.resolve();
-    const completed = jest.fn();
-    component.destroy$.subscribe({ complete: completed });
 
     fixture.destroy();
 
     expect(manager.removeEffect).toHaveBeenCalledWith(effect);
-    expect(completed).toHaveBeenCalledTimes(1);
   });
 });

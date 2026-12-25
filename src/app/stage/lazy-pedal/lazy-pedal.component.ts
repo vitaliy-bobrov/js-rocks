@@ -1,15 +1,14 @@
-import type { ComponentRef, OnChanges, OnDestroy, Type } from '@angular/core';
+import type { ComponentRef, OnDestroy, Type } from '@angular/core';
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
-  EventEmitter,
-  Inject,
+  effect,
   InjectionToken,
-  Input,
-  Output,
-  ViewChild,
-  ViewContainerRef
+  inject,
+  input,
+  output,
+  ViewContainerRef,
+  viewChild
 } from '@angular/core';
 import type { PedalComponent } from '../pedal.interface';
 
@@ -24,35 +23,33 @@ export const PEDAL_LOADERS = new InjectionToken<
   template: '<ng-template #content></ng-template>',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LoadablePedalComponent implements OnChanges, OnDestroy {
-  @Input()
-  model: string;
+export class LoadablePedalComponent implements OnDestroy {
+  private readonly loaders =
+    inject<Record<string, LoadablePedalLoader>>(PEDAL_LOADERS);
 
-  @Input()
-  show = false;
+  readonly model = input<string>(undefined);
 
-  @Output()
-  init = new EventEmitter<ComponentRef<PedalComponent<unknown>>>();
+  readonly show = input(false);
 
-  @ViewChild('content', { read: ViewContainerRef, static: true })
-  content: ViewContainerRef;
+  readonly init = output<ComponentRef<PedalComponent<unknown>>>();
+
+  readonly content = viewChild('content', { read: ViewContainerRef });
 
   private componentRef: ComponentRef<PedalComponent<unknown>> | null = null;
   private loadId = 0;
   private destroyed = false;
 
-  constructor(
-    @Inject(PEDAL_LOADERS)
-    private readonly loaders: Record<string, LoadablePedalLoader>,
-    private readonly cdRef: ChangeDetectorRef
-  ) {}
+  constructor() {
+    effect(() => {
+      const model = this.model();
+      const content = this.content();
 
-  ngOnChanges(): void {
-    if (!this.show) {
-      return;
-    }
+      if (!(this.show() && content)) {
+        return;
+      }
 
-    void this.load();
+      void this.load(model, content);
+    });
   }
 
   ngOnDestroy(): void {
@@ -61,11 +58,11 @@ export class LoadablePedalComponent implements OnChanges, OnDestroy {
     this.destroyView();
   }
 
-  private async load(): Promise<void> {
+  private async load(model: string, content: ViewContainerRef): Promise<void> {
     const loadId = ++this.loadId;
     this.destroyView();
 
-    const loader = this.loaders[this.model];
+    const loader = this.loaders[model];
 
     if (!loader) {
       return;
@@ -78,9 +75,8 @@ export class LoadablePedalComponent implements OnChanges, OnDestroy {
         return;
       }
 
-      this.componentRef = this.content.createComponent(component);
+      this.componentRef = content.createComponent(component);
       this.init.emit(this.componentRef);
-      this.cdRef.markForCheck();
     } catch {
       if (this.destroyed || loadId !== this.loadId) {
         return;

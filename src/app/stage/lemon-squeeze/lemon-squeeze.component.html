@@ -2,7 +2,7 @@
   <div class="pedal-layout">
     <div class="controls">
       <p class="led-label">check</p>
-      <jsr-led [active]="effect.active$ | async"></jsr-led>
+      <jsr-led [active]="effect.active"></jsr-led>
       <jsr-knob
         dots
         silver
@@ -10,7 +10,7 @@
         class="level"
         label="LEVEL"
         labelPosition="top"
-        [value]="effect.level$ | async"
+        [value]="effect.level"
         (valueChanged)="effect.level = $event"
       ></jsr-knob>
       <jsr-knob
@@ -20,7 +20,7 @@
         class="attack"
         label="ATTACK"
         labelPosition="top"
-        [value]="effect.attack$ | async"
+        [value]="effect.attack"
         (valueChanged)="effect.attack = $event"
       ></jsr-knob>
       <jsr-knob
@@ -33,7 +33,7 @@
         [max]="10"
         [step]="1"
         labelPosition="top"
-        [value]="effect.ratio$ | async"
+        [value]="effect.ratio"
         (valueChanged)="effect.ratio = $event"
       ></jsr-knob>
       <jsr-knob
@@ -43,7 +43,7 @@
         class="comp"
         label="COMP"
         labelPosition="top"
-        [value]="effect.threshold$ | async"
+        [value]="effect.threshold"
         (valueChanged)="effect.threshold = $event"
       ></jsr-knob>
     </div>

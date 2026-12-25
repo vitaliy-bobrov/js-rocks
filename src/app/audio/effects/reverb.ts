@@ -1,8 +1,7 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp, toSeconds } from '@audio/utils';
-import type { Observable } from 'rxjs';
-import { BehaviorSubject } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
+import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 import { ConvolverNode, DelayNode, GainNode } from 'standardized-audio-context';
 import type { EffectInfo } from './effect';
 import { Effect } from './effect';
@@ -21,9 +20,9 @@ interface ReverbInfo extends EffectInfo {
 }
 
 export class Reverb extends Effect<ReverbSettings> {
-  private timeSub$ = new BehaviorSubject(0);
-  private toneSub$ = new BehaviorSubject(0);
-  private levelSub$ = new BehaviorSubject(0);
+  private readonly timeState = signal(0);
+  private readonly toneState = signal(0);
+  private readonly levelState = signal(0);
   private splitter: GainNode<AudioContext>;
   private timeNode: DelayNode<AudioContext>;
   private toneNode: ToneControl;
@@ -35,30 +34,38 @@ export class Reverb extends Effect<ReverbSettings> {
 
   type: string;
 
-  time$ = this.timeSub$.asObservable();
-  tone$ = this.toneSub$.asObservable();
-  level$ = this.levelSub$.asObservable();
+  get time(): number {
+    return this.timeState();
+  }
 
   set time(value: number) {
     const time = clamp(0, 15, value);
-    this.timeSub$.next(time);
+    this.timeState.set(time);
 
     const delay = toSeconds(time);
     this.timeNode.delayTime.setTargetAtTime(delay, this.currentTime, 0.01);
   }
 
+  get tone(): number {
+    return this.toneState();
+  }
+
   set tone(value: number) {
-    this.setToneControl(value, this.toneNode, this.toneSub$);
+    this.setToneControl(value, this.toneNode, this.toneState);
+  }
+
+  get level(): number {
+    return this.levelState();
   }
 
   set level(value: number) {
-    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
+    this.levelState.set(this.mixLevel(value, this.dry, this.wet));
   }
 
   constructor(
     context: AudioContext,
     id: string,
-    buffer$: Observable<AudioBuffer>,
+    buffer: Promise<AudioBuffer>,
     convolverMakeUp: number,
     protected defaults: ReverbSettings
   ) {
@@ -89,11 +96,11 @@ export class Reverb extends Effect<ReverbSettings> {
     this.connectNodes([this.splitter, this.dry, this.merger]);
 
     this.applyDefaults();
-    this.updateConvolver(buffer$, convolverMakeUp, this.type);
+    this.updateConvolver(buffer, convolverMakeUp, this.type);
   }
 
   updateConvolver(
-    buffer$: Observable<AudioBuffer>,
+    buffer: Promise<AudioBuffer>,
     makeUpGain: number,
     type: string
   ) {
@@ -102,8 +109,12 @@ export class Reverb extends Effect<ReverbSettings> {
     this.type = type;
     this.makeUpGain.gain.value = makeUpGain;
 
-    buffer$.subscribe(buffer => {
-      this.convolver.buffer = buffer;
+    void buffer.then(decoded => {
+      if (this.disposed || !this.convolver) {
+        return;
+      }
+
+      this.convolver.buffer = decoded;
       this.convolver.connect(this.wet);
     });
   }
@@ -122,9 +133,6 @@ export class Reverb extends Effect<ReverbSettings> {
     this.dry = null;
     this.merger = null;
     this.makeUpGain = null;
-    this.timeSub$.complete();
-    this.toneSub$.complete();
-    this.levelSub$.complete();
   }
 
   takeSnapshot() {
@@ -132,9 +140,9 @@ export class Reverb extends Effect<ReverbSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      tone: this.toneSub$.value,
-      time: this.timeSub$.value,
-      level: this.levelSub$.value,
+      tone: this.toneState(),
+      time: this.timeState(),
+      level: this.levelState(),
       type: this.type
     };
 

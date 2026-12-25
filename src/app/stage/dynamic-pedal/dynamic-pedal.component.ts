@@ -3,14 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   HostBinding,
-  Output
+  inject,
+  output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
-import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 
 @Component({
@@ -22,13 +21,13 @@ import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 export class DynamicPedalComponent
   implements OnInit, OnDestroy, PedalComponent<unknown>
 {
+  private manager = inject(AudioContextManager);
+  private element = inject<ElementRef<HTMLElement>>(ElementRef);
+
   @HostBinding('class.pedal')
   pedalClassName = true;
 
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
+  readonly remove = output();
 
   effect: Effect<Active>;
 
@@ -37,11 +36,6 @@ export class DynamicPedalComponent
   };
 
   info: PedalDescriptor;
-
-  constructor(
-    private manager: AudioContextManager,
-    private element: ElementRef<HTMLElement>
-  ) {}
 
   ngOnInit() {
     // load WAP, load UI, add to manager, fullfil descriptor, assign params.
@@ -55,8 +49,6 @@ export class DynamicPedalComponent
   }
 
   ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
     this.manager.removeEffect(this.effect);
   }
 }

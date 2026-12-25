@@ -1,7 +1,9 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-
+import { MatInputHarness } from '@angular/material/input/testing';
+import { DialogActionsHarness } from '../../../testing/harnesses/dialog-actions.harness';
 import { WapUrlDialogComponent } from './wap-url-dialog.component';
 
 describe('WapUrlDialogComponent', () => {
@@ -9,26 +11,31 @@ describe('WapUrlDialogComponent', () => {
   let fixture: ComponentFixture<WapUrlDialogComponent>;
   let close: jest.Mock;
   let data: { url: string; symbol: string };
+  let actions: DialogActionsHarness;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     close = jest.fn();
     data = {
       url: 'https://example.com/plugin.js',
       symbol: 'MyPlugin'
     };
-    void TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [WapUrlDialogComponent],
       providers: [
         { provide: MatDialogRef, useValue: { close } },
         { provide: MAT_DIALOG_DATA, useValue: data }
       ]
     }).compileComponents();
-  }));
+  });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.createComponent(WapUrlDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    actions =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        DialogActionsHarness
+      );
   });
 
   it('should create with dialog data', () => {
@@ -42,28 +49,30 @@ describe('WapUrlDialogComponent', () => {
     expect(title?.textContent?.trim()).toBe('Web Audio Plugin Info');
   });
 
+  it('should render the current plugin values', async () => {
+    const inputs =
+      await TestbedHarnessEnvironment.loader(fixture).getAllHarnesses(
+        MatInputHarness
+      );
+
+    expect(await inputs[0].getValue()).toBe(data.url);
+    expect(await inputs[1].getValue()).toBe(data.symbol);
+  });
+
   it('should close dialog on cancel', () => {
     component.onCancel();
 
     expect(close).toHaveBeenCalledWith();
   });
 
-  it('should close dialog when cancel action is clicked', () => {
-    const cancel = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[type="reset"]');
-
-    cancel?.click();
+  it('should close dialog when cancel action is clicked', async () => {
+    await actions.clickCancel();
 
     expect(close).toHaveBeenCalledWith();
   });
 
-  it('should close dialog with dialog data on confirm', () => {
-    const confirm = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[type="button"]');
-
-    confirm?.click();
+  it('should close dialog with dialog data on confirm', async () => {
+    await actions.clickConfirm();
 
     expect(close).toHaveBeenCalledWith(data);
   });

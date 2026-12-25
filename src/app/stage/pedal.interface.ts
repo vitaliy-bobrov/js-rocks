@@ -1,11 +1,9 @@
-import type { EventEmitter } from '@angular/core';
-import type { Subject } from 'rxjs';
+import type { OutputEmitterRef } from '@angular/core';
 
 export interface PedalComponent<T> {
-  destroy$: Subject<void>;
   params: T;
   info: PedalDescriptor;
-  remove: EventEmitter<void>;
+  remove: OutputEmitterRef<void>;
 }
 
 type EffectType =

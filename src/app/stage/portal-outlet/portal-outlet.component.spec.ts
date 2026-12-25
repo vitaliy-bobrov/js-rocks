@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { PortalOutletComponent } from './portal-outlet.component';
 
@@ -20,11 +20,11 @@ describe('PortalOutletComponent', () => {
   let fixture: ComponentFixture<PortalOutletComponent>;
   let container: HTMLDivElement;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [PortalOutletComponent, PortalOutletTestHostComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     container = document.createElement('div');
@@ -32,7 +32,7 @@ describe('PortalOutletComponent', () => {
     document.body.appendChild(container);
     fixture = TestBed.createComponent(PortalOutletComponent);
     component = fixture.componentInstance;
-    component.container = '#portal-test-target';
+    fixture.componentRef.setInput('container', '#portal-test-target');
     fixture.detectChanges();
   });
 

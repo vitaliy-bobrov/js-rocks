@@ -1,8 +1,7 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp } from '@audio/utils';
-import type { Observable } from 'rxjs';
-import { BehaviorSubject } from 'rxjs';
-import type { AudioContext } from 'standardized-audio-context';
+import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 import {
   BiquadFilterNode,
   ConvolverNode,
@@ -24,11 +23,11 @@ export interface CabinetInfo extends EffectInfo {
 }
 
 export class Cabinet extends Effect<CabinetSettings> {
-  private bassSub$ = new BehaviorSubject(0);
-  private midSub$ = new BehaviorSubject(0);
-  private trebleSub$ = new BehaviorSubject(0);
-  private makeUpGainSub$ = new BehaviorSubject(1);
-  private makeUpGain: GainNode<AudioContext>;
+  private readonly bassState = signal(0);
+  private readonly midState = signal(0);
+  private readonly trebleState = signal(0);
+  private readonly makeUpGainState = signal(1);
+  private makeUpGainNode: GainNode<AudioContext>;
   private convolver: ConvolverNode<AudioContext> | null;
   private bassNode: BiquadFilterNode<AudioContext>;
   private midNode: BiquadFilterNode<AudioContext>;
@@ -40,50 +39,61 @@ export class Cabinet extends Effect<CabinetSettings> {
     gain: 1
   } as CabinetSettings;
 
-  bass$ = this.bassSub$.asObservable();
-  mid$ = this.midSub$.asObservable();
-  treble$ = this.trebleSub$.asObservable();
-  makeUpGain$ = this.makeUpGainSub$.asObservable();
+  get bass(): number {
+    return this.bassState();
+  }
 
   set bass(value: number) {
     const bass = clamp(-12, 12, value);
-    this.bassSub$.next(bass);
+    this.bassState.set(bass);
 
     this.bassNode.gain.setTargetAtTime(bass, this.currentTime, 0.01);
   }
 
+  get mid(): number {
+    return this.midState();
+  }
+
   set mid(value: number) {
     const mid = clamp(-12, 12, value);
-    this.midSub$.next(mid);
+    this.midState.set(mid);
 
     this.midNode.gain.setTargetAtTime(mid, this.currentTime, 0.01);
   }
 
+  get treble(): number {
+    return this.trebleState();
+  }
+
   set treble(value: number) {
     const treble = clamp(-12, 12, value);
-    this.trebleSub$.next(treble);
+    this.trebleState.set(treble);
 
     this.trebleNode.gain.setTargetAtTime(treble, this.currentTime, 0.01);
   }
 
+  get makeUpGain(): number {
+    return this.makeUpGainState();
+  }
+
   set gain(value: number) {
     const gain = clamp(1, this.maxGain, value);
-    this.makeUpGainSub$.next(gain);
+    this.makeUpGainState.set(gain);
 
-    this.makeUpGain.gain.setTargetAtTime(gain, this.currentTime, 0.01);
+    this.makeUpGainNode.gain.setTargetAtTime(gain, this.currentTime, 0.01);
   }
 
   constructor(
     context: AudioContext,
     id: string,
-    buffer$: Observable<AudioBuffer>,
+    buffer: Promise<AudioBuffer>,
     gain: number,
     private maxGain: number
   ) {
     super(context, id);
 
     this.convolver = new ConvolverNode(context);
-    this.makeUpGain = new GainNode(context, { gain });
+    this.makeUpGainNode = new GainNode(context, { gain });
     this.defaults.gain = gain;
 
     this.bassNode = new BiquadFilterNode(context, {
@@ -105,13 +115,17 @@ export class Cabinet extends Effect<CabinetSettings> {
       gain: 0
     });
 
-    buffer$.subscribe(buffer => {
-      this.convolver.buffer = buffer;
+    void buffer.then(decoded => {
+      if (this.disposed) {
+        return;
+      }
+
+      this.convolver.buffer = decoded;
     });
 
     this.processor = [
       this.convolver,
-      this.makeUpGain,
+      this.makeUpGainNode,
       this.bassNode,
       this.midNode,
       this.trebleNode
@@ -122,7 +136,7 @@ export class Cabinet extends Effect<CabinetSettings> {
   }
 
   updateConvolver(
-    buffer$: Observable<AudioBuffer>,
+    buffer: Promise<AudioBuffer>,
     gain: number,
     maxGain: number,
     id: string
@@ -133,9 +147,13 @@ export class Cabinet extends Effect<CabinetSettings> {
     this.maxGain = maxGain;
     this.gain = gain;
 
-    buffer$.subscribe(buffer => {
-      this.convolver.buffer = buffer;
-      this.convolver.connect(this.makeUpGain);
+    void buffer.then(decoded => {
+      if (this.disposed) {
+        return;
+      }
+
+      this.convolver.buffer = decoded;
+      this.convolver.connect(this.makeUpGainNode);
     });
   }
 
@@ -143,10 +161,6 @@ export class Cabinet extends Effect<CabinetSettings> {
     super.dispose();
 
     this.convolver.buffer = null;
-    this.bassSub$.complete();
-    this.midSub$.complete();
-    this.trebleSub$.complete();
-    this.makeUpGainSub$.complete();
   }
 
   takeSnapshot() {
@@ -154,10 +168,10 @@ export class Cabinet extends Effect<CabinetSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      bass: this.bassSub$.value,
-      mid: this.midSub$.value,
-      treble: this.trebleSub$.value,
-      gain: this.makeUpGainSub$.value
+      bass: this.bassState(),
+      mid: this.midState(),
+      treble: this.trebleState(),
+      gain: this.makeUpGainState()
     };
 
     return snapshot;

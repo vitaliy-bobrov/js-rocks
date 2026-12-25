@@ -1,5 +1,9 @@
-import type { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
-import type { SwUpdate, VersionEvent } from '@angular/service-worker';
+import { DOCUMENT } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import type { MatSnackBarRef } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import type { VersionEvent } from '@angular/service-worker';
+import { SwUpdate } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 
 import { SwUpdateService } from './sw-update.service';
@@ -42,7 +46,14 @@ describe('SwUpdateService', () => {
       }
     } as unknown as Document;
 
-    service = new SwUpdateService(swUpdate, snackBar, document);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: SwUpdate, useValue: swUpdate },
+        { provide: MatSnackBar, useValue: snackBar },
+        { provide: DOCUMENT, useValue: document }
+      ]
+    });
+    service = TestBed.inject(SwUpdateService);
   });
 
   afterEach(() => {

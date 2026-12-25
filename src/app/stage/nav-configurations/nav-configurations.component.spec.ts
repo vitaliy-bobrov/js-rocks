@@ -1,5 +1,5 @@
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { NavConfigurationsComponent } from './nav-configurations.component';
 
@@ -8,11 +8,11 @@ describe('NavConfigurationsComponent', () => {
   let fixture: ComponentFixture<NavConfigurationsComponent>;
   let container: HTMLDivElement;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [NavConfigurationsComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     container = document.createElement('div');

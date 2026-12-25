@@ -2,15 +2,15 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   HostBinding,
-  Output
+  inject,
+  output,
+  signal
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import type { ReverbSettings } from '@audio/effects/reverb';
 import { Reverb } from '@audio/effects/reverb';
-import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
 import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
@@ -30,13 +30,13 @@ interface ReverbConvolver extends SwitchOption {
 export class ReverbComponent
   implements OnInit, OnDestroy, PedalComponent<ReverbSettings>
 {
+  private manager = inject(AudioContextManager);
+  private convolverService = inject(ConvolverService);
+
   @HostBinding('class.pedal')
   pedalClassName = true;
 
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
+  readonly remove = output();
 
   info: PedalDescriptor;
 
@@ -77,44 +77,43 @@ export class ReverbComponent
       gain: 6
     }
   ];
-  selectedType = this.types[3];
+  readonly selectedType = signal(this.types[3]);
   private readonly effectController: PedalEffectController;
 
-  constructor(
-    private manager: AudioContextManager,
-    private convolverService: ConvolverService
-  ) {
+  constructor() {
+    const manager = this.manager;
+
     this.effectController = new PedalEffectController(manager);
   }
 
   ngOnInit(): void {
-    this.selectedType = this.typeByLabel(this.params.type);
-    const buffer$ = this.convolverService.loadIR(
+    this.selectedType.set(this.typeByLabel(this.params.type));
+    const buffer = this.convolverService.loadIR(
       this.manager.context,
-      this.selectedType.value
+      this.selectedType().value
     );
     this.effect = this.effectController.attach(
       new Reverb(
         this.manager.context,
         this.info.id,
-        buffer$,
-        this.selectedType.gain,
+        buffer,
+        this.selectedType().gain,
         this.params
       )
     );
   }
 
   ngOnDestroy(): void {
-    this.effectController.detach(this.effect, this.destroy$);
+    this.effectController.detach(this.effect);
   }
 
   switchType(path: string) {
-    this.selectedType = this.typeByValue(path);
-    const buffer$ = this.convolverService.loadIR(this.manager.context, path);
+    this.selectedType.set(this.typeByValue(path));
+    const buffer = this.convolverService.loadIR(this.manager.context, path);
     this.effect.updateConvolver(
-      buffer$,
-      this.selectedType.gain,
-      this.selectedType.label
+      buffer,
+      this.selectedType().gain,
+      this.selectedType().label
     );
   }
 

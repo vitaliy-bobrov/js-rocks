@@ -1,4 +1,3 @@
-import type { Observable } from 'rxjs';
 import { AudioContext as AudioContextMock } from 'standardized-audio-context';
 import type { CompressorSettings } from './compressor';
 import { Compressor } from './compressor';
@@ -39,12 +38,6 @@ function createCompressor(overrides: Partial<CompressorSettings> = {}) {
   };
 }
 
-function trackCompletion(observable: Observable<unknown>) {
-  const complete = jest.fn();
-  observable.subscribe({ complete });
-  return complete;
-}
-
 describe('Compressor', () => {
   it('creates the processor chain and applies defaults', () => {
     const { compressor, internals } = createCompressor();
@@ -70,24 +63,19 @@ describe('Compressor', () => {
 
   it('clamps level and updates the level gain', () => {
     const { compressor, internals } = createCompressor();
-    const level = jest.fn();
-    compressor.level$.subscribe(level);
 
     compressor.level = 0.25;
+    expect(compressor.level).toBe(0.25);
     compressor.level = 2;
+    expect(compressor.level).toBe(1);
     compressor.level = -1;
-
-    expect(level).toHaveBeenNthCalledWith(2, 0.25);
-    expect(level).toHaveBeenNthCalledWith(3, 1);
-    expect(level).toHaveBeenNthCalledWith(4, 0);
+    expect(compressor.level).toBe(0);
     expect(internals.levelNode.gain.value).toBe(0);
     expect(compressor.takeSnapshot().params.level).toBe(0);
   });
 
   it('clamps attack and maps it to seconds', () => {
     const { compressor, internals } = createCompressor();
-    const attack = jest.fn();
-    compressor.attack$.subscribe(attack);
 
     compressor.attack = 0.5;
     const middle = {
@@ -99,7 +87,7 @@ describe('Compressor', () => {
     compressor.attack = -1;
     const low = compressor.takeSnapshot().params.attack;
 
-    expect(attack).toHaveBeenNthCalledWith(2, 0.5);
+    expect(compressor.attack).toBe(0);
     expect(middle).toEqual({ value: 0.5, time: 0.5005 });
     expect(high).toBe(1);
     expect(low).toBe(0);
@@ -108,8 +96,6 @@ describe('Compressor', () => {
 
   it('clamps ratio and updates the compressor ratio', () => {
     const { compressor, internals } = createCompressor();
-    const ratio = jest.fn();
-    compressor.ratio$.subscribe(ratio);
 
     compressor.ratio = 8;
     const middle = {
@@ -121,7 +107,7 @@ describe('Compressor', () => {
     compressor.ratio = 30;
     const high = compressor.takeSnapshot().params.ratio;
 
-    expect(ratio).toHaveBeenNthCalledWith(2, 8);
+    expect(compressor.ratio).toBe(20);
     expect(middle).toEqual({ value: 8, node: 8 });
     expect(low).toBe(1);
     expect(high).toBe(20);
@@ -130,8 +116,6 @@ describe('Compressor', () => {
 
   it('clamps threshold and maps it to decibels', () => {
     const { compressor, internals } = createCompressor();
-    const threshold = jest.fn();
-    compressor.threshold$.subscribe(threshold);
 
     compressor.threshold = 0.25;
     const middle = {
@@ -143,7 +127,7 @@ describe('Compressor', () => {
     compressor.threshold = -1;
     const low = compressor.takeSnapshot().params.threshold;
 
-    expect(threshold).toHaveBeenNthCalledWith(2, 0.25);
+    expect(compressor.threshold).toBe(0);
     expect(middle).toEqual({ value: 0.25, node: -45 });
     expect(high).toBe(1);
     expect(low).toBe(0);
@@ -162,24 +146,14 @@ describe('Compressor', () => {
     expect(bypassed).toBe(false);
   });
 
-  it('disposes audio nodes and observable streams', () => {
+  it('disposes audio nodes', () => {
     const { compressor, internals } = createCompressor();
     const dynamics = internals.compressor;
     const levelNode = internals.levelNode;
-    const completions = [
-      compressor.level$,
-      compressor.attack$,
-      compressor.ratio$,
-      compressor.threshold$,
-      compressor.active$
-    ].map(trackCompletion);
 
     compressor.dispose();
 
     expect(dynamics.connections).toEqual([]);
     expect(levelNode.connections).toEqual([]);
-    completions.forEach(complete => {
-      expect(complete).toHaveBeenCalled();
-    });
   });
 });

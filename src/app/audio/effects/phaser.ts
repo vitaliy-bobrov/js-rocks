@@ -1,6 +1,6 @@
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import { clamp } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type {
   AudioContext,
   IBiquadFilterOptions
@@ -26,9 +26,9 @@ interface PhaserInfo extends EffectInfo {
 }
 
 export class Phaser extends Effect<PhaserSettings> {
-  private levelSub$ = new BehaviorSubject(0);
-  private rateSub$ = new BehaviorSubject(0);
-  private depthSub$ = new BehaviorSubject(0);
+  private readonly levelState = signal(0);
+  private readonly rateState = signal(0);
+  private readonly depthState = signal(0);
   private splitter: GainNode<AudioContext>;
   private filters: BiquadFilterNode<AudioContext>[] = [];
   private lfo: LFO;
@@ -36,27 +36,35 @@ export class Phaser extends Effect<PhaserSettings> {
   private dry: GainNode<AudioContext>;
   private merger: GainNode<AudioContext>;
 
-  level$ = this.levelSub$.asObservable();
-  rate$ = this.rateSub$.asObservable();
-  depth$ = this.depthSub$.asObservable();
+  get level(): number {
+    return this.levelState();
+  }
 
   set level(value: number) {
-    this.levelSub$.next(this.mixLevel(value, this.dry, this.wet));
+    this.levelState.set(this.mixLevel(value, this.dry, this.wet));
+  }
+
+  get rate(): number {
+    return this.rateState();
   }
 
   /**
    * Sets a rate in Hz for generating filers frequency shift in "wet" chain.
    */
   set rate(value: number) {
-    this.setLfoRate(value, 20, this.rateSub$, this.lfo);
+    this.setLfoRate(value, 20, this.rateState, this.lfo);
   }
 
   /**
    * Sets the range for frequency modulation.
    */
+  get depth(): number {
+    return this.depthState();
+  }
+
   set depth(value: number) {
     const depth = clamp(0, 1, value);
-    this.depthSub$.next(depth);
+    this.depthState.set(depth);
     this.lfo.depth = depth;
   }
 
@@ -105,9 +113,6 @@ export class Phaser extends Effect<PhaserSettings> {
 
     this.lfo.dispose();
     this.dry.disconnect();
-    this.levelSub$.complete();
-    this.rateSub$.complete();
-    this.depthSub$.complete();
   }
 
   takeSnapshot() {
@@ -115,9 +120,9 @@ export class Phaser extends Effect<PhaserSettings> {
 
     snapshot.params = {
       ...snapshot.params,
-      level: this.levelSub$.value,
-      rate: this.rateSub$.value,
-      depth: this.depthSub$.value
+      level: this.levelState(),
+      rate: this.rateState(),
+      depth: this.depthState()
     };
 
     return snapshot;

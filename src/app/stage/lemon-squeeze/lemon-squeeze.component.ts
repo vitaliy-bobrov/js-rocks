@@ -2,14 +2,13 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   HostBinding,
-  Output
+  inject,
+  output
 } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { CompressorSettings } from '@audio/effects/compressor';
 import { Compressor } from '@audio/effects/compressor';
-import { Subject } from 'rxjs';
 import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 import { PedalEffectController } from '../pedal-effect-controller';
 import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
@@ -24,13 +23,12 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 export class LemonSqueezeComponent
   implements OnInit, OnDestroy, PedalComponent<CompressorSettings>
 {
+  private manager = inject(AudioContextManager);
+
   @HostBinding('class.pedal')
   pedalClassName = true;
 
-  @Output()
-  remove = new EventEmitter<void>();
-
-  destroy$ = new Subject<void>();
+  readonly remove = output();
 
   info: PedalDescriptor;
 
@@ -46,7 +44,9 @@ export class LemonSqueezeComponent
 
   private readonly effectController: PedalEffectController;
 
-  constructor(private manager: AudioContextManager) {
+  constructor() {
+    const manager = this.manager;
+
     this.effectController = new PedalEffectController(manager);
   }
 
@@ -57,6 +57,6 @@ export class LemonSqueezeComponent
   }
 
   ngOnDestroy(): void {
-    this.effectController.detach(this.effect, this.destroy$);
+    this.effectController.detach(this.effect);
   }
 }

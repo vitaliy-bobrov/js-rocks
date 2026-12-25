@@ -1,11 +1,12 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import type { ComponentRef, OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
-  HostListener
+  HostListener,
+  inject,
+  signal
 } from '@angular/core';
 import { MatBadge } from '@angular/material/badge';
 import { MatFabButton, MatIconButton } from '@angular/material/button';
@@ -23,12 +24,10 @@ import { MatOption, MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { EffectInfo } from '@audio/effects/effect';
-import type { AudioIO } from '@audio/interfaces/audio-io.interface';
 import type { Preset, PresetInfo } from '@audio/preset-manager.service';
 import { PresetManagerService } from '@audio/preset-manager.service';
 import type { NgsgOrderChange } from 'ng-sortgrid';
 import { NgsgModule } from 'ng-sortgrid';
-import { takeUntil } from 'rxjs/operators';
 import { AmpComponent } from '../amp/amp.component';
 import {
   LoadablePedalComponent,
@@ -55,11 +54,9 @@ import { PickByPropPipe } from './pick-by-prop.pipe';
     MatIcon,
     MatMenu,
     MatMenuItem,
-    NgFor,
     MatIconButton,
     MatMenuTrigger,
     MatBadge,
-    NgIf,
     NavConfigurationsComponent,
     MatFormField,
     MatLabel,
@@ -69,43 +66,40 @@ import { PickByPropPipe } from './pick-by-prop.pipe';
     LoadablePedalComponent,
     NgsgModule,
     MatMenuContent,
-    AsyncPipe,
     DecimalPipe,
     PickByPropPipe
   ],
   providers: [{ provide: PEDAL_LOADERS, useValue: pedalLoaders }]
 })
 export class StageComponent implements OnInit, OnDestroy {
+  dialog = inject(MatDialog);
+  private manager = inject(AudioContextManager);
+  private presetsManager = inject(PresetManagerService);
+
   /**
    * Whether the audio stream source is currently active.
    */
-  isLinePlugged = false;
+  readonly isLinePlugged = signal(false);
 
   /**
    * Current stage amp and pedals configurations.
    */
-  config: Preset;
+  readonly config = signal<Preset>(undefined);
 
   /**
    * Currently selected preset id, empty for default preset.
    */
-  selectedPresetId: string;
+  readonly selectedPresetId = signal('');
 
   /**
    * Previously saved user presets.
    */
-  presets: PresetInfo[] = [];
+  readonly presets = signal<PresetInfo[]>([]);
 
-  activeInputDevice$ = this.manager.input$;
-  activeOutputDevice$ = this.manager.output$;
-
-  get inputDevices(): AudioIO[] {
-    return this.manager.inputDevices;
-  }
-
-  get outputDevices(): AudioIO[] {
-    return this.manager.outputDevices;
-  }
+  readonly activeInputDevice = this.manager.activeInput;
+  readonly activeOutputDevice = this.manager.activeOutput;
+  readonly inputDevices = this.manager.inputDevices;
+  readonly outputDevices = this.manager.outputDevices;
 
   /**
    * Effect types used to group pedals.
@@ -218,21 +212,14 @@ export class StageComponent implements OnInit, OnDestroy {
   ];
   private presetKeyMap: Record<string, string> = { 0: '' };
 
-  constructor(
-    public dialog: MatDialog,
-    private cdRef: ChangeDetectorRef,
-    private manager: AudioContextManager,
-    private presetsManager: PresetManagerService
-  ) {}
-
   ngOnInit(): void {
-    this.presets = this.presetsManager.getPresetsInfo();
+    this.presets.set(this.presetsManager.getPresetsInfo());
     this.afterConfigChange();
     this.updatePresetsKeyMap();
   }
 
   ngOnDestroy(): void {
-    this.presetsManager.setCurrentPreset(this.selectedPresetId);
+    this.presetsManager.setCurrentPreset(this.selectedPresetId());
   }
 
   /**
@@ -267,9 +254,9 @@ export class StageComponent implements OnInit, OnDestroy {
    * Updates connect button and audio stream states.
    */
   toggleLineConnection(): void {
-    this.isLinePlugged = !this.isLinePlugged;
+    this.isLinePlugged.update(isLinePlugged => !isLinePlugged);
 
-    if (this.isLinePlugged) {
+    if (this.isLinePlugged()) {
       void this.manager.plugLineIn();
     } else {
       void this.manager.unplugLineIn();
@@ -282,7 +269,9 @@ export class StageComponent implements OnInit, OnDestroy {
   dropPedal(event: NgsgOrderChange<EffectInfo>, pedal: EffectInfo): void {
     const previousIndex = event.previousOrder.indexOf(pedal);
     const currentIndex = event.currentOrder.indexOf(pedal);
-    moveItemInArray(this.config.pedals, previousIndex, currentIndex);
+    const pedals = [...this.config().pedals];
+    moveItemInArray(pedals, previousIndex, currentIndex);
+    this.config.update(config => ({ ...config, pedals }));
     this.manager.moveEffect(previousIndex, currentIndex);
   }
 
@@ -303,7 +292,7 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   requestSavePreset(): void {
-    if (this.selectedPresetId) {
+    if (this.selectedPresetId()) {
       this.savePreset();
     } else {
       this.openPresetNameDialog();
@@ -314,38 +303,38 @@ export class StageComponent implements OnInit, OnDestroy {
    * Saves preset to the storage.
    */
   savePreset(name?: string): void {
-    if (!(name || this.selectedPresetId)) {
+    if (!(name || this.selectedPresetId())) {
       return;
     }
 
     const preset = this.manager.takeSnapshot();
 
-    if (this.selectedPresetId) {
-      preset.id = this.selectedPresetId;
+    if (this.selectedPresetId()) {
+      preset.id = this.selectedPresetId();
       this.presetsManager.updatePreset(preset);
     } else {
       const result = this.presetsManager.addPreset(preset, name);
-      this.presets = result.presets;
-      this.selectedPresetId = result.id;
+      this.presets.set(result.presets);
+      this.selectedPresetId.set(result.id);
       this.presetsManager.setCurrentPreset(result.id);
       this.updatePresetsKeyMap();
     }
   }
 
   deletePreset(): void {
-    this.presets = this.presetsManager.removePreset(this.selectedPresetId);
+    this.presets.set(this.presetsManager.removePreset(this.selectedPresetId()));
     this.updatePresetsKeyMap();
     this.afterConfigChange();
   }
 
   blankPreset(): void {
-    this.selectedPresetId = '';
+    this.selectedPresetId.set('');
     this.presetsManager.setCurrentPreset('');
     this.afterConfigChange();
   }
 
   activatePreset(id: string): void {
-    this.selectedPresetId = id;
+    this.selectedPresetId.set(id);
     this.presetsManager.setCurrentPreset(id);
     this.afterConfigChange();
   }
@@ -356,7 +345,10 @@ export class StageComponent implements OnInit, OnDestroy {
       params: null
     };
 
-    this.config.pedals.push(pedalInfo);
+    this.config.update(config => ({
+      ...config,
+      pedals: [...config.pedals, pedalInfo]
+    }));
   }
 
   requestWAP(): void {
@@ -393,8 +385,10 @@ export class StageComponent implements OnInit, OnDestroy {
       symbol: data.symbol
     };
 
-    this.config.pedals.push(pedalInfo);
-    this.cdRef.markForCheck();
+    this.config.update(config => ({
+      ...config,
+      pedals: [...config.pedals, pedalInfo]
+    }));
   }
 
   initPedal(
@@ -403,9 +397,10 @@ export class StageComponent implements OnInit, OnDestroy {
   ): void {
     const component = componentRef.instance;
 
-    component.remove
-      .pipe(takeUntil(component.destroy$))
-      .subscribe(() => this.removePedal(componentRef, pedal));
+    const removalSubscription = component.remove.subscribe(() =>
+      this.removePedal(componentRef, pedal)
+    );
+    componentRef.onDestroy(() => removalSubscription.unsubscribe());
 
     // If pedal with id doesn't exist this means we're adding WAP.
     component.info = this.availablePedals.find(
@@ -426,19 +421,22 @@ export class StageComponent implements OnInit, OnDestroy {
     componentRef: ComponentRef<PedalComponent<unknown>>,
     pedal: EffectInfo
   ): void {
-    this.config.pedals = this.config.pedals.filter(config => config !== pedal);
+    this.config.update(config => ({
+      ...config,
+      pedals: config.pedals.filter(current => current !== pedal)
+    }));
     componentRef.destroy();
   }
 
   private afterConfigChange(): void {
-    this.config = this.presetsManager.getCurrentPreset();
-    this.config.cabinet = { ...this.config.cabinet };
-    this.selectedPresetId = this.config.id;
+    const config = this.presetsManager.getCurrentPreset();
+    this.config.set({ ...config, cabinet: { ...config.cabinet } });
+    this.selectedPresetId.set(config.id);
   }
 
   private updatePresetsKeyMap(): void {
     this.presetKeyMap = { 0: '' };
-    this.presets.forEach((preset, index) => {
+    this.presets().forEach((preset, index) => {
       this.presetKeyMap[String(index + 1)] = preset.id;
     });
   }

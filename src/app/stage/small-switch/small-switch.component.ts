@@ -1,14 +1,12 @@
-import { NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   HostBinding,
   HostListener,
-  Input,
-  Output,
-  ViewChild
+  input,
+  output,
+  viewChild
 } from '@angular/core';
 
 import { LedComponent } from '../led/led.component';
@@ -18,26 +16,22 @@ import { LedComponent } from '../led/led.component';
   templateUrl: './small-switch.component.html',
   styleUrls: ['./small-switch.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, LedComponent]
+  imports: [LedComponent]
 })
 export class SmallSwitchComponent {
   @HostBinding('attr.tabindex')
   tabIndex = '0';
 
-  @Input()
-  active = false;
+  readonly active = input(false);
 
-  @Input()
-  showLed = true;
+  readonly showLed = input(true);
 
-  @Output()
-  switch = new EventEmitter<void>();
+  readonly switch = output();
 
-  @ViewChild('control', { static: true })
-  control: ElementRef<HTMLButtonElement>;
+  readonly control = viewChild<ElementRef<HTMLButtonElement>>('control');
 
   @HostListener('focus')
   onFocus() {
-    this.control.nativeElement.focus();
+    this.control().nativeElement.focus();
   }
 }

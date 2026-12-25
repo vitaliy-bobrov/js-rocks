@@ -1,3 +1,4 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
@@ -5,6 +6,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tremolo } from '@audio/effects/tremolo';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { SoftYellowTremoloComponent } from './soft-yellow-tremolo.component';
 
 describe('SoftYellowTremoloComponent', () => {
@@ -80,14 +82,15 @@ describe('SoftYellowTremoloComponent', () => {
     expect(element.textContent).toContain('Soft Yellow Tremolo');
   });
 
-  it('should emit remove when the remove button is clicked', () => {
+  it('should emit remove when the remove button is clicked', async () => {
     const removeHandler = jest.fn();
     component.remove.subscribe(removeHandler);
-    const removeButton = element.querySelector<HTMLButtonElement>(
-      'button[aria-label="Remove effect"]'
-    );
+    const harness =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        StompboxHarness
+      );
 
-    removeButton?.click();
+    await harness.clickRemove();
 
     expect(removeHandler).toHaveBeenCalledTimes(1);
   });
@@ -95,13 +98,10 @@ describe('SoftYellowTremoloComponent', () => {
   it('should detach and dispose the effect on destroy', () => {
     const effect = component.effect;
     const disposeSpy = jest.spyOn(effect, 'dispose');
-    const completed = jest.fn();
-    component.destroy$.subscribe({ complete: completed });
 
     fixture.destroy();
 
     expect(manager.removeEffect).toHaveBeenCalledWith(effect);
     expect(disposeSpy).toHaveBeenCalledTimes(1);
-    expect(completed).toHaveBeenCalledTimes(1);
   });
 });

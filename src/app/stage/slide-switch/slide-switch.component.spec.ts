@@ -1,6 +1,5 @@
-import { ChangeDetectorRef } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import type { SwitchOption } from './slide-switch.component';
 import { SlideSwitchComponent } from './slide-switch.component';
 
@@ -13,11 +12,11 @@ describe('SlideSwitchComponent', () => {
     { label: 'Lead', value: 'lead' }
   ];
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SlideSwitchComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SlideSwitchComponent);
@@ -32,18 +31,14 @@ describe('SlideSwitchComponent', () => {
   it('should not throw when onFocus has no controls', () => {
     component.onFocus();
 
-    expect(component.controls.length).toBe(0);
+    expect(component.controls().length).toBe(0);
   });
 
   it('should focus selected control on host focus', () => {
-    component.options = options;
-    component.value = 'crunch';
-    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('value', 'crunch');
     fixture.detectChanges();
-    const focusSpy = jest.spyOn(
-      component.controls.toArray()[1].nativeElement,
-      'focus'
-    );
+    const focusSpy = jest.spyOn(component.controls()[1].nativeElement, 'focus');
 
     component.onFocus();
 
@@ -51,13 +46,9 @@ describe('SlideSwitchComponent', () => {
   });
 
   it('should focus first control when value is missing', () => {
-    component.options = options;
-    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.componentRef.setInput('options', options);
     fixture.detectChanges();
-    const focusSpy = jest.spyOn(
-      component.controls.toArray()[0].nativeElement,
-      'focus'
-    );
+    const focusSpy = jest.spyOn(component.controls()[0].nativeElement, 'focus');
 
     component.onFocus();
 
@@ -65,8 +56,8 @@ describe('SlideSwitchComponent', () => {
   });
 
   it('should emit previous option value', () => {
-    component.options = options;
-    component.value = 'crunch';
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('value', 'crunch');
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
@@ -76,8 +67,8 @@ describe('SlideSwitchComponent', () => {
   });
 
   it('should not emit previous value on first option', () => {
-    component.options = options;
-    component.value = 'clean';
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('value', 'clean');
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
@@ -87,8 +78,8 @@ describe('SlideSwitchComponent', () => {
   });
 
   it('should emit next option value', () => {
-    component.options = options;
-    component.value = 'clean';
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('value', 'clean');
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
@@ -98,8 +89,8 @@ describe('SlideSwitchComponent', () => {
   });
 
   it('should not emit next value on last option', () => {
-    component.options = options;
-    component.value = 'lead';
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('value', 'lead');
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 
@@ -109,7 +100,7 @@ describe('SlideSwitchComponent', () => {
   });
 
   it('should treat missing value as first option when selecting next', () => {
-    component.options = options;
+    fixture.componentRef.setInput('options', options);
     const emitted = jest.fn();
     component.valueChanged.subscribe(emitted);
 

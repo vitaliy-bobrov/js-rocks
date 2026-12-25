@@ -1,5 +1,6 @@
-import type { HttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import type { AudioBuffer, AudioContext } from 'standardized-audio-context';
 
 import { ConvolverService } from './convolver.service';
@@ -10,7 +11,10 @@ describe('ConvolverService', () => {
 
   beforeEach(() => {
     httpGet = jest.fn();
-    service = new ConvolverService({ get: httpGet } as unknown as HttpClient);
+    TestBed.configureTestingModule({
+      providers: [{ provide: HttpClient, useValue: { get: httpGet } }]
+    });
+    service = TestBed.inject(ConvolverService);
   });
 
   afterEach(() => {
@@ -33,7 +37,7 @@ describe('ConvolverService', () => {
     } as unknown as AudioContext;
     httpGet.mockReturnValue(of(buffer));
 
-    const result = await service.loadIR(context, 'cabinet.wav').toPromise();
+    const result = await service.loadIR(context, 'cabinet.wav');
 
     expect(httpGet).toHaveBeenCalledWith('assets/impulses/cabinet.wav', {
       responseType: 'arraybuffer'
@@ -56,7 +60,7 @@ describe('ConvolverService', () => {
     const context = { decodeAudioData } as unknown as AudioContext;
     httpGet.mockReturnValue(of(buffer));
 
-    const result = await service.loadIR(context, 'room.wav').toPromise();
+    const result = await service.loadIR(context, 'room.wav');
 
     expect(decodeAudioData).toHaveBeenCalledWith(
       buffer,
@@ -83,7 +87,7 @@ describe('ConvolverService', () => {
     } as unknown as AudioContext;
     httpGet.mockReturnValue(of(buffer));
 
-    const promise = service.loadIR(context, 'broken.wav').toPromise();
+    const promise = service.loadIR(context, 'broken.wav');
 
     await expect(promise).rejects.toThrow('Unable to decode impulse response');
   });
@@ -92,13 +96,9 @@ describe('ConvolverService', () => {
     const context = {
       decodeAudioData: jest.fn()
     } as unknown as AudioContext;
-    httpGet.mockReturnValue({
-      pipe: () => ({
-        toPromise: () => Promise.reject(new Error('Request failed'))
-      })
-    });
+    httpGet.mockReturnValue(throwError(() => new Error('Request failed')));
 
-    const promise = service.loadIR(context, 'missing.wav').toPromise();
+    const promise = service.loadIR(context, 'missing.wav');
 
     await expect(promise).rejects.toThrow('Request failed');
   });

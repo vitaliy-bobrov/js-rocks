@@ -1,7 +1,8 @@
+import type { WritableSignal } from '@angular/core';
+import { signal } from '@angular/core';
 import type { Active } from '@audio/interfaces/active.interface';
 import type { Disposable } from '@audio/interfaces/disposable.interface';
 import { clamp, linearCrossFade } from '@audio/utils';
-import { BehaviorSubject } from 'rxjs';
 import type {
   AudioContext,
   GainNode,
@@ -35,23 +36,23 @@ export interface EffectInfo {
  * Base audio effect class.
  */
 export abstract class Effect<D extends Active> implements Disposable {
-  private activeSub$ = new BehaviorSubject(false);
+  private readonly activeState = signal(false);
   private context: AudioContext;
   protected defaults: D;
   protected isBypassEnabled: boolean;
+  protected disposed = false;
   protected processor: IAudioNode<AudioContext>[] = [];
 
   input: GainNode<AudioContext>;
   output: GainNode<AudioContext>;
 
   /**
-   * Active effect state stream.
-   */
-  active$ = this.activeSub$.asObservable();
-
-  /**
    * Whether an effect is active or bypassed.
    */
+  get active(): boolean {
+    return this.activeState();
+  }
+
   set active(value: boolean) {
     if (value && typeof this.isBypassEnabled === 'undefined') {
       this.toggleBypass();
@@ -84,7 +85,7 @@ export abstract class Effect<D extends Active> implements Disposable {
     this.context = context;
     this.input = context.createGain();
     this.output = context.createGain();
-    this.activeSub$.next(false);
+    this.activeState.set(false);
   }
 
   /**
@@ -106,7 +107,7 @@ export abstract class Effect<D extends Active> implements Disposable {
       this.processor[this.processor.length - 1].connect(this.output);
     }
 
-    this.activeSub$.next(!this.isBypassEnabled);
+    this.activeState.set(!this.isBypassEnabled);
   }
 
   /**
@@ -124,9 +125,10 @@ export abstract class Effect<D extends Active> implements Disposable {
   }
 
   /**
-   * Cleanups all audio nodes and streams.
+   * Cleanups all audio nodes and state.
    */
   dispose() {
+    this.disposed = true;
     this.disconnect();
     this.disconnectNodes(this.processor);
 
@@ -136,7 +138,6 @@ export abstract class Effect<D extends Active> implements Disposable {
     this.input = null;
     this.output = null;
     this.context = null;
-    this.activeSub$.complete();
     this.isBypassEnabled = true;
   }
 
@@ -147,7 +148,7 @@ export abstract class Effect<D extends Active> implements Disposable {
     return {
       model: this.id,
       params: {
-        active: this.activeSub$.value
+        active: this.activeState()
       }
     };
   }
@@ -193,31 +194,31 @@ export abstract class Effect<D extends Active> implements Disposable {
   protected setToneControl(
     value: number,
     node: ToneControl,
-    subject: BehaviorSubject<number>
+    state: WritableSignal<number>
   ): void {
     const tone = clamp(0, 1, value);
-    subject.next(tone);
+    state.set(tone);
     node.tone = tone;
   }
 
   protected setLevelGain(
     value: number,
     node: GainNode<AudioContext>,
-    subject: BehaviorSubject<number>
+    state: WritableSignal<number>
   ): void {
     const gain = clamp(0, 1, value);
-    subject.next(gain);
+    state.set(gain);
     node.gain.setTargetAtTime(gain, this.currentTime, 0.01);
   }
 
   protected setLfoRate(
     value: number,
     max: number,
-    subject: BehaviorSubject<number>,
+    state: WritableSignal<number>,
     lfo: LFO
   ): void {
     const rate = clamp(0, max, value);
-    subject.next(rate);
+    state.set(rate);
     lfo.rate = rate;
   }
 

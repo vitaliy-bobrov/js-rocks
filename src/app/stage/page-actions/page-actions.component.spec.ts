@@ -1,5 +1,5 @@
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { PageActionsComponent } from './page-actions.component';
 
@@ -8,11 +8,11 @@ describe('PageActionsComponent', () => {
   let fixture: ComponentFixture<PageActionsComponent>;
   let container: HTMLDivElement;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [PageActionsComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     container = document.createElement('div');

@@ -1,6 +1,5 @@
-import { ChangeDetectorRef } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { BitMaskPipe } from './bit-mask.pipe';
 import { SevenSegmentLcdComponent } from './seven-segment-lcd.component';
 
@@ -8,11 +7,11 @@ describe('SevenSegmentLcdComponent', () => {
   let component: SevenSegmentLcdComponent;
   let fixture: ComponentFixture<SevenSegmentLcdComponent>;
 
-  beforeEach(waitForAsync(() => {
-    void TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SevenSegmentLcdComponent, BitMaskPipe]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SevenSegmentLcdComponent);
@@ -25,33 +24,31 @@ describe('SevenSegmentLcdComponent', () => {
   });
 
   it('should normalize uppercase symbol', () => {
-    component.symbol = 'A';
+    fixture.componentRef.setInput('symbol', 'A');
 
-    expect(component.normalizedSymbol).toBe(0b1111110);
+    expect(component.normalizedSymbol()).toBe(0b1111110);
   });
 
   it('should resolve lowercase symbol', () => {
-    component.symbol = 'g';
+    fixture.componentRef.setInput('symbol', 'g');
 
-    expect(component.normalizedSymbol).toBe(0b1101011);
+    expect(component.normalizedSymbol()).toBe(0b1101011);
   });
 
   it('should clear normalized symbol for unknown symbol', () => {
-    component.symbol = 'z';
+    fixture.componentRef.setInput('symbol', 'z');
 
-    expect(component.normalizedSymbol).toBeUndefined();
+    expect(component.normalizedSymbol()).toBeUndefined();
   });
 
   it('should clear normalized symbol for null symbol', () => {
-    component.symbol = null;
+    fixture.componentRef.setInput('symbol', null);
 
-    expect(component.normalizedSymbol).toBeUndefined();
+    expect(component.normalizedSymbol()).toBeUndefined();
   });
 
   it('should activate segments through the bit mask pipe', () => {
-    component.symbol = 'a';
-    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-
+    fixture.componentRef.setInput('symbol', 'a');
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;

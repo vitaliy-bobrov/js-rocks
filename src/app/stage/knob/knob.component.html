@@ -1,22 +1,22 @@
 <label>
-  <ng-container *ngIf="labelPosition === 'top'"> {{ label }} </ng-container>
+  @if (labelPosition() === 'top') { {{ label() }} }
 
   <input
     #control
     class="visually-hidden"
     type="range"
-    [min]="min | number"
-    [max]="max | number"
-    [step]="step | number"
-    [value]="value | number"
+    [min]="min() | number"
+    [max]="max() | number"
+    [step]="step() | number"
+    [value]="value() | number"
     (change)="onValueChange($event)"
   >
 
   <div
     #knob
     class="knob"
-    [matTooltip]="value | valueLabel: units:showValueSign"
-    [matTooltipPosition]="labelPosition === 'top' ? 'above' : 'below'"
+    [matTooltip]="value() | valueLabel: units():showValueSign()"
+    [matTooltipPosition]="labelPosition() === 'top' ? 'above' : 'below'"
     [matTooltipShowDelay]="100"
   >
     <div class="knob-focus"></div>
@@ -25,5 +25,5 @@
     </div>
   </div>
 
-  <ng-container *ngIf="labelPosition === 'bottom'"> {{ label }} </ng-container>
+  @if (labelPosition() === 'bottom') { {{ label() }} }
 </label>

@@ -2,19 +2,19 @@
   <div class="pedal-layout">
     <jsr-three-knob-layout>
       <p class="led-label">check</p>
-      <jsr-led [active]="effect.active$ | async"></jsr-led>
+      <jsr-led [active]="effect.active"></jsr-led>
       <jsr-knob
         dots
         gold
         label="LEVEL"
-        [value]="effect.level$ | async"
+        [value]="effect.level"
         (valueChanged)="effect.level = $event"
       ></jsr-knob>
       <jsr-knob
         dots
         gold
         label="GAIN"
-        [value]="effect.distortion$ | async"
+        [value]="effect.distortion"
         (valueChanged)="effect.distortion = $event"
       ></jsr-knob>
       <jsr-knob
@@ -22,7 +22,7 @@
         gold
         label="TONE"
         labelPosition="top"
-        [value]="effect.tone$ | async"
+        [value]="effect.tone"
         (valueChanged)="effect.tone = $event"
       ></jsr-knob>
     </jsr-three-knob-layout>

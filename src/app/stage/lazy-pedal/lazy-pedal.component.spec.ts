@@ -1,13 +1,7 @@
 import type { ComponentRef, Type } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Output
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
 import type { PedalComponent } from '../pedal.interface';
 import type { LoadablePedalLoader } from './lazy-pedal.component';
 import { LoadablePedalComponent, PEDAL_LOADERS } from './lazy-pedal.component';
@@ -18,12 +12,10 @@ import { LoadablePedalComponent, PEDAL_LOADERS } from './lazy-pedal.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 class TestPedalComponent implements PedalComponent<unknown> {
-  destroy$ = new Subject<void>();
   params: unknown = { active: false };
   info = { id: 'test' };
 
-  @Output()
-  remove = new EventEmitter<void>();
+  readonly remove = output();
 }
 
 type PedalComponentType = Type<PedalComponent<unknown>>;
