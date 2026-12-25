@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "project": ["src/**/*.ts"],
+  "project": ["src/**/*.ts", "e2e/**/*.ts"],
   "ignoreDependencies": [
     // Required by the Angular devkit toolchain (see AGENTS.md compatibility pins).
     "@angular-devkit/architect"

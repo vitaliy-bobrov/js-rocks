@@ -13,13 +13,17 @@
     "build:ci": "ng run js-rocks:app-shell:production",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "lint": "eslint \"src/**/*.ts\" \"src/**/*.html\" --max-warnings=0",
-    "lint:fix": "eslint \"src/**/*.ts\" \"src/**/*.html\" --fix --max-warnings=0",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:report": "playwright show-report",
+    "typecheck:e2e": "tsc -p e2e/tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\" \"src/**/*.html\" \"e2e/**/*.ts\" \"playwright.config.ts\" --max-warnings=0",
+    "lint:fix": "eslint \"src/**/*.ts\" \"src/**/*.html\" \"e2e/**/*.ts\" \"playwright.config.ts\" --fix --max-warnings=0",
     "format": "biome check --write .",
     "format:check": "biome check .",
     "knip": "knip --no-progress",
     "duplication": "jscpd src",
-    "quality": "pnpm lint && pnpm format:check && pnpm knip && pnpm duplication && pnpm test:coverage",
+    "quality": "pnpm lint && pnpm format:check && pnpm typecheck:e2e && pnpm knip && pnpm duplication && pnpm test:coverage",
     "deploy": "pnpm build:ci && firebase deploy --only hosting:js-rocks --project js-rocks --non-interactive",
     "pwa-asset": "pnpm dlx pwa-asset-generator -c -m ./src/manifest.webmanifest -i ./src/index.html -q 90 -b '#303030' logo.png ./src/assets/icon",
     "test:watch": "jest --watch",
@@ -50,6 +54,7 @@
     "@angular/compiler-cli": "^22.3.4",
     "@biomejs/biome": "2.6.12",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.0",
     "@types/jest": "30.0.0",
     "@types/node": "^26.6.12",
     "angular-eslint": "22.9.0",
@@ -100,7 +105,11 @@
       "^standardized-audio-context$": "<rootDir>/src/testing/standardized-audio-context.mock.ts",
       "@audio/(.*)": "<rootDir>/src/app/audio/$1",
       "@shared/(.*)": "<rootDir>/src/app/shared/$1"
-    }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/e2e/"
+    ]
   },
   "lint-staged": {
     "*.{js,json,css,scss,md,yml,yaml,ts,html}": [

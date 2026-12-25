@@ -8,6 +8,22 @@ JS Rocks - Web Audio electric guitar effects and cabinets.
 
 ![](https://github.com/vitaliy-bobrov/js-rocks/blob/main/src/assets/og-image.jpg)
 
+## Development
+
+Install dependencies with `pnpm install --frozen-lockfile` and start the dev server with `pnpm start` (http://localhost:4200).
+
+`pnpm test` runs the Jest unit suite, and `pnpm quality` runs lint, format check, the E2E TypeScript check, knip, duplication, and coverage.
+
+### End-to-end tests
+
+Playwright covers the core pedalboard, preset, cabinet, drag-and-drop, and instrument-connection flows in Chromium. `pnpm e2e` starts the Angular dev server on http://localhost:4200 and runs the suite against it. Install the browser once with:
+
+```bash
+pnpm exec playwright install --with-deps chromium
+```
+
+Use `pnpm e2e:ui` for Playwright UI mode and `pnpm e2e:report` to open the HTML report. The suite runs against the development build, so the production service worker, GTM, and audible audio output are not covered.
+
 ## Available stompboxes 🎸
 
 ### Tuners
