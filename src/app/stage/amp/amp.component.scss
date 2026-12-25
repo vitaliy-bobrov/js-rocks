@@ -136,7 +136,11 @@
 
   .volume-controls {
     grid-area: volume-controls;
-    justify-self: start;
+    justify-self: center;
+
+    @media screen and (min-width: 540px) {
+      justify-self: start;
+    }
   }
 
   .volume-controls,
@@ -177,11 +181,12 @@
     );
     display: grid;
     grid-template-areas:
-      'inputs          inputs inputs'
-      'volume-controls model  switch'
-      'eq              eq     eq    ';
+      'inputs          inputs'
+      'volume-controls volume-controls'
+      'model           switch'
+      'eq              eq';
 
-    grid-template-columns: auto max-content;
+    grid-template-columns: 1fr auto;
     justify-content: stretch;
     border-radius: 3px;
     border: 1px solid #333;
@@ -300,6 +305,7 @@
       grid-template-areas:
         'inputs          model switch'
         'volume-controls eq    eq    ';
+      grid-template-columns: auto max-content;
     }
 
     @media screen and (min-width: 840px) {
