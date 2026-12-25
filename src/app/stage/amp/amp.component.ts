@@ -1,6 +1,5 @@
 import type { OnDestroy, OnInit } from '@angular/core';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -34,7 +33,6 @@ interface CabinetModel {
   selector: 'jsr-amp',
   templateUrl: './amp.component.html',
   styleUrls: ['./amp.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatIconButton,
     MatTooltip,

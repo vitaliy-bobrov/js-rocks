@@ -1,12 +1,7 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { DecimalPipe } from '@angular/common';
 import type { ComponentRef, OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatBadge } from '@angular/material/badge';
 import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -46,7 +41,6 @@ import { PickByPropPipe } from './pick-by-prop.pipe';
   host: { '(window:keyup)': 'handlePresetShortcut($event)' },
   templateUrl: './stage.component.html',
   styleUrls: ['./stage.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PageActionsComponent,
     MatFabButton,

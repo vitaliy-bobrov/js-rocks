@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
 
@@ -29,7 +24,6 @@ import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
       </button>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDialogActions, MatButton, MatDialogClose]
 })
 export class DialogActionsComponent {

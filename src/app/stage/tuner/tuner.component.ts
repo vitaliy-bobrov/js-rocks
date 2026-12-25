@@ -1,11 +1,6 @@
 import { NgClass } from '@angular/common';
 import type { OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  output
-} from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tuner } from '@audio/effects/tuner/tuner';
 import type { Active } from '@audio/interfaces/active.interface';
@@ -21,7 +16,6 @@ import { PitchClassNamePipe } from './pitch-class-name.pipe';
   host: { class: 'pedal' },
   templateUrl: './tuner.component.html',
   styleUrls: ['./tuner.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PEDAL_UI_IMPORTS,
     NgClass,

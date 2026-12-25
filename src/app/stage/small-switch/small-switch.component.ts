@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  input,
-  output,
-  viewChild
-} from '@angular/core';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { LedComponent } from '../led/led.component';
 
@@ -14,7 +7,6 @@ import { LedComponent } from '../led/led.component';
   host: { '[attr.tabindex]': '0', '(focus)': 'onFocus()' },
   templateUrl: './small-switch.component.html',
   styleUrls: ['./small-switch.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LedComponent]
 })
 export class SmallSwitchComponent {

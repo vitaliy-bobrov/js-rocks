@@ -1,7 +1,6 @@
 import { isPlatformServer } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import {
-  ChangeDetectionStrategy,
   Component,
   inject,
   PLATFORM_ID,
@@ -24,7 +23,6 @@ import { SwUpdateService } from './sw-update/sw-update.service';
   selector: 'jsr-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButtonModule,
     MatDividerModule,

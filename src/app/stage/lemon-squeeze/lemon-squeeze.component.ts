@@ -1,10 +1,5 @@
 import type { OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  output
-} from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { CompressorSettings } from '@audio/effects/compressor';
 import { Compressor } from '@audio/effects/compressor';
@@ -17,7 +12,6 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
   host: { class: 'pedal' },
   templateUrl: './lemon-squeeze.component.html',
   styleUrls: ['./lemon-squeeze.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PEDAL_UI_IMPORTS]
 })
 export class LemonSqueezeComponent

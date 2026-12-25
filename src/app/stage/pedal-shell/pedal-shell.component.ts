@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { StompboxComponent } from '../stompbox/stompbox.component';
 
 @Component({
@@ -23,7 +18,6 @@ import { StompboxComponent } from '../stompbox/stompbox.component';
       }
     `
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [StompboxComponent]
 })
 export class PedalShellComponent {

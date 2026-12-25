@@ -10,8 +10,7 @@
       "prefix": "jsr",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "scss",
-          "changeDetection": "OnPush"
+          "style": "scss"
         }
       },
       "architect": {

@@ -57,6 +57,10 @@ export default tseslint.config(
         'error',
         { type: 'element', prefix: 'jsr', style: 'kebab-case' }
       ],
+      '@angular-eslint/prefer-on-push-component-change-detection': [
+        'error',
+        { allowExplicitOnPush: false }
+      ],
       '@typescript-eslint/consistent-type-imports': [
         'error',
         { prefer: 'type-imports', fixStyle: 'separate-type-imports' }

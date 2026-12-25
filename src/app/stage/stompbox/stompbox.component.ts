@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { Component, output } from '@angular/core';
 import { MatMiniFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
@@ -6,7 +6,6 @@ import { MatIcon } from '@angular/material/icon';
   selector: 'jsr-stompbox',
   templateUrl: './stompbox.component.html',
   styleUrls: ['./stompbox.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatMiniFabButton, MatIcon]
 })
 export class StompboxComponent {

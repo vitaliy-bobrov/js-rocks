@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  input,
-  output,
-  viewChild
-} from '@angular/core';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
 @Component({
@@ -13,7 +6,6 @@ import { MatIcon } from '@angular/material/icon';
   host: { '[attr.tabindex]': '0', '(focus)': 'onFocus()' },
   templateUrl: './large-switch.component.html',
   styleUrls: ['./large-switch.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatIcon]
 })
 export class LargeSwitchComponent {

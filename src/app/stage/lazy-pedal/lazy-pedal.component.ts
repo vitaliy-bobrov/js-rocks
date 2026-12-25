@@ -1,6 +1,5 @@
 import type { ComponentRef, OnDestroy, Type } from '@angular/core';
 import {
-  ChangeDetectionStrategy,
   Component,
   effect,
   InjectionToken,
@@ -20,8 +19,7 @@ export const PEDAL_LOADERS = new InjectionToken<
 
 @Component({
   selector: 'jsr-loadable-pedal',
-  template: '<ng-template #content></ng-template>',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  template: '<ng-template #content></ng-template>'
 })
 export class LoadablePedalComponent implements OnDestroy {
   private readonly loaders =

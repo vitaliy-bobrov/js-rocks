@@ -1,10 +1,5 @@
 import type { OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  output
-} from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { DistortionSettings } from '@audio/effects/distortion';
 import { Distortion } from '@audio/effects/distortion';
@@ -17,7 +12,6 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
   host: { class: 'pedal' },
   templateUrl: './metal-area.component.html',
   styleUrls: ['./metal-area.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PEDAL_UI_IMPORTS]
 })
 export class MetalAreaComponent

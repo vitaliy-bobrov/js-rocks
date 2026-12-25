@@ -1,11 +1,5 @@
 import type { OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  output
-} from '@angular/core';
+import { Component, ElementRef, inject, output } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
@@ -15,8 +9,7 @@ import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
   selector: 'jsr-dynamic-pedal',
   host: { class: 'pedal' },
   template: '',
-  styleUrls: ['./dynamic-pedal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./dynamic-pedal.component.scss']
 })
 export class DynamicPedalComponent
   implements OnInit, OnDestroy, PedalComponent<unknown>

@@ -2,7 +2,6 @@ import type { Point } from '@angular/cdk/drag-drop';
 import { DecimalPipe } from '@angular/common';
 import type { AfterViewInit, OnDestroy } from '@angular/core';
 import {
-  ChangeDetectionStrategy,
   Component,
   DOCUMENT,
   ElementRef,
@@ -25,7 +24,6 @@ import { ValueLabelPipe } from './value-label.pipe';
   },
   templateUrl: './knob.component.html',
   styleUrls: ['./knob.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatTooltip, DecimalPipe, ValueLabelPipe]
 })
 export class KnobComponent implements AfterViewInit, OnDestroy {

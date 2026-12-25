@@ -138,7 +138,7 @@
   @for (pedal of config()?.pedals; track pedal) {
   <jsr-loadable-pedal
     ngSortgridItem
-    [ngSortGridItems]="$safeNavigationMigration(config()?.pedals)"
+    [ngSortGridItems]="config()?.pedals"
     [autoScroll]="true"
     [model]="pedal.model"
     [show]="true"

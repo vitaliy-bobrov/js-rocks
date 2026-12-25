@@ -1,11 +1,5 @@
 import type { OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  output,
-  signal
-} from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import type { ReverbSettings } from '@audio/effects/reverb';
@@ -24,7 +18,6 @@ interface ReverbConvolver extends SwitchOption {
   host: { class: 'pedal' },
   templateUrl: './reverb.component.html',
   styleUrls: ['./reverb.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PEDAL_UI_IMPORTS]
 })
 export class ReverbComponent

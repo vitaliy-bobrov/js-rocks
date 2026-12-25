@@ -1,6 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentRef, OutputEmitterRef } from '@angular/core';
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { Component, output } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
@@ -28,8 +28,7 @@ import { StageComponent } from './stage.component';
 @Component({
   selector: 'jsr-stage-test-pedal',
   template:
-    '<span data-pedal [attr.data-model]="info.id" [attr.data-url]="info.url" [attr.data-symbol]="info.symbol"></span>',
-  changeDetection: ChangeDetectionStrategy.OnPush
+    '<span data-pedal [attr.data-model]="info.id" [attr.data-url]="info.url" [attr.data-symbol]="info.symbol"></span>'
 })
 class StageTestPedalComponent implements PedalComponent<unknown> {
   params: unknown = { active: false };

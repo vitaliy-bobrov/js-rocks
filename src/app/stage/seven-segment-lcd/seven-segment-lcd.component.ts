@@ -1,16 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input
-} from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { BitMaskPipe } from './bit-mask.pipe';
 
 @Component({
   selector: 'jsr-seven-segment-lcd',
   templateUrl: './seven-segment-lcd.component.html',
   styleUrls: ['./seven-segment-lcd.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BitMaskPipe]
 })
 export class SevenSegmentLcdComponent {

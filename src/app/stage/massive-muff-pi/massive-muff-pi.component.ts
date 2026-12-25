@@ -1,10 +1,5 @@
 import type { OnDestroy, OnInit } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  output
-} from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { MuffSettings } from '@audio/effects/muff';
 import { Muff } from '@audio/effects/muff';
@@ -17,7 +12,6 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
   host: { class: 'pedal' },
   templateUrl: './massive-muff-pi.component.html',
   styleUrls: ['./massive-muff-pi.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PEDAL_UI_IMPORTS]
 })
 export class MassiveMuffPiComponent

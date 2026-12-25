@@ -1,11 +1,5 @@
 import type { ElementRef } from '@angular/core';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-  viewChildren
-} from '@angular/core';
+import { Component, input, output, viewChildren } from '@angular/core';
 
 export interface SwitchOption {
   label: string;
@@ -22,7 +16,6 @@ export interface SwitchOption {
   },
   templateUrl: './slide-switch.component.html',
   styleUrls: ['./slide-switch.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: []
 })
 export class SlideSwitchComponent {

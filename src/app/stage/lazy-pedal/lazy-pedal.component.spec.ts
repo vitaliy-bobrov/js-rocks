@@ -1,6 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { ComponentRef, Type } from '@angular/core';
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { Component, output } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { LazyPedalHarness } from '../../../testing/harnesses/lazy-pedal.harness';
@@ -10,8 +10,7 @@ import { LoadablePedalComponent, PEDAL_LOADERS } from './lazy-pedal.component';
 
 @Component({
   selector: 'jsr-test-pedal',
-  template: '<p>Test pedal</p>',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  template: '<p>Test pedal</p>'
 })
 class TestPedalComponent implements PedalComponent<unknown> {
   params: unknown = { active: false };
