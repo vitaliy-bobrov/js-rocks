@@ -6,7 +6,10 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tuner } from '@audio/effects/tuner/tuner';
 import type { Note } from '@audio/effects/tuner/tuner.interface';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { CentsPositionPipe } from './cents-position.pipe';
 import { PitchClassNamePipe } from './pitch-class-name.pipe';
@@ -17,6 +20,7 @@ describe('TunerComponent', () => {
   let fixture: ComponentFixture<TunerComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Tuner>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -60,8 +64,8 @@ describe('TunerComponent', () => {
   });
 
   it('should create a tuner effect with the component settings', () => {
-    expect(component['effect']).toBeInstanceOf(Tuner);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Tuner);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'jtu-3',
       params: {
         active: false
@@ -70,7 +74,7 @@ describe('TunerComponent', () => {
   });
 
   it('should start with an empty note', () => {
-    const note: Note = component['effect'].note;
+    const note: Note = getEffect().note;
 
     expect(note).toEqual({
       symbol: '',
@@ -99,7 +103,7 @@ describe('TunerComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

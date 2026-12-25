@@ -129,19 +129,9 @@ export class AmpComponent implements OnInit, OnDestroy {
   ];
   defaultCabinet = this.cabinets[0];
   protected readonly selectedModel = signal(this.defaultCabinet);
-  protected readonly classes = computed(() => {
-    const theme = `theme-${this.selectedModel().theme}`;
-
-    return {
-      inputs: `inputs ${theme}`,
-      plate: `plate ${theme}`,
-      master: `master ${theme}`,
-      gain: `gain ${theme}`,
-      bass: `bass ${theme}`,
-      mid: `mid ${theme}`,
-      treble: `treble ${theme}`
-    };
-  });
+  protected readonly themeClass = computed(
+    () => `theme-${this.selectedModel().theme}`
+  );
 
   protected readonly config = input.required<CabinetInfo>();
   private appliedConfig: CabinetInfo | undefined;

@@ -338,7 +338,7 @@ export class StageComponent implements OnInit, OnDestroy {
     this.afterConfigChange();
   }
 
-  addPedal(id: string): void {
+  addPedal(id: string): EffectInfo {
     const pedalInfo: EffectInfo = {
       model: id,
       params: null
@@ -348,6 +348,8 @@ export class StageComponent implements OnInit, OnDestroy {
       ...config,
       pedals: [...config.pedals, pedalInfo]
     }));
+
+    return pedalInfo;
   }
 
   requestWAP(): void {

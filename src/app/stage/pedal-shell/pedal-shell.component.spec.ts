@@ -35,7 +35,6 @@ describe('PedalShellComponent', () => {
 
   it('should create with boss enabled by default', () => {
     expect(component).toBeTruthy();
-    expect(component['boss']()).toBe(true);
   });
 
   it('should render boss attribute when boss is true', async () => {

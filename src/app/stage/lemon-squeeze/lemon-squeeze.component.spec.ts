@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Compressor } from '@audio/effects/compressor';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { LemonSqueezeComponent } from './lemon-squeeze.component';
 
@@ -14,6 +17,7 @@ describe('LemonSqueezeComponent', () => {
   let fixture: ComponentFixture<LemonSqueezeComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Compressor>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -63,8 +67,8 @@ describe('LemonSqueezeComponent', () => {
   });
 
   it('should create a compressor effect with the component settings', () => {
-    expect(component['effect']).toBeInstanceOf(Compressor);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Compressor);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'jcp-1',
       params: {
         active: false,
@@ -95,7 +99,7 @@ describe('LemonSqueezeComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

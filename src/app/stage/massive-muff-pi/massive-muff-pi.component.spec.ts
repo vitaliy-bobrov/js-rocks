@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Muff } from '@audio/effects/muff';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { MassiveMuffPiComponent } from './massive-muff-pi.component';
 
@@ -14,6 +17,7 @@ describe('MassiveMuffPiComponent', () => {
   let fixture: ComponentFixture<MassiveMuffPiComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Muff>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -63,7 +67,7 @@ describe('MassiveMuffPiComponent', () => {
 
   it('should create a muff effect with the component settings', () => {
     const tunings = (
-      component['effect'] as unknown as {
+      getEffect() as unknown as {
         tunings: {
           curveType: string;
           boost: number;
@@ -74,8 +78,8 @@ describe('MassiveMuffPiComponent', () => {
       }
     ).tunings;
 
-    expect(component['effect']).toBeInstanceOf(Muff);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Muff);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'js-bmf',
       params: {
         active: false,
@@ -111,7 +115,7 @@ describe('MassiveMuffPiComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

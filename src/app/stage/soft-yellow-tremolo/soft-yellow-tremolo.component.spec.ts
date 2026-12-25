@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Tremolo } from '@audio/effects/tremolo';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { SoftYellowTremoloComponent } from './soft-yellow-tremolo.component';
 
@@ -14,6 +17,7 @@ describe('SoftYellowTremoloComponent', () => {
   let fixture: ComponentFixture<SoftYellowTremoloComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Tremolo>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -64,8 +68,8 @@ describe('SoftYellowTremoloComponent', () => {
   });
 
   it('should create a tremolo effect with the component settings', () => {
-    expect(component['effect']).toBeInstanceOf(Tremolo);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Tremolo);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'soft-yellow-tremolo',
       params: {
         active: false,
@@ -96,7 +100,7 @@ describe('SoftYellowTremoloComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

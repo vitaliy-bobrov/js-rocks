@@ -7,7 +7,10 @@ import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import { Reverb } from '@audio/effects/reverb';
 import type { AudioContext } from 'standardized-audio-context';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { ReverbComponent } from './reverb.component';
 
@@ -16,6 +19,7 @@ describe('ReverbComponent', () => {
   let fixture: ComponentFixture<ReverbComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Reverb>(manager);
   let loadIR: jest.Mock<Promise<AudioBuffer>, [AudioContext, string]>;
 
   beforeEach(async () => {
@@ -76,11 +80,9 @@ describe('ReverbComponent', () => {
   it('should create a reverb effect for the configured type', () => {
     fixture.detectChanges();
 
-    expect(component['effect']).toBeInstanceOf(Reverb);
-    expect(component['selectedType']()).toBe(component['types'][2]);
-    expect(component['selectedType']().label).toBe('Hall');
+    expect(getEffect()).toBeInstanceOf(Reverb);
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'jrv-6',
       params: {
         active: false,
@@ -94,19 +96,18 @@ describe('ReverbComponent', () => {
 
   it('should switch to another reverb type', () => {
     fixture.detectChanges();
-    const updateSpy = jest.spyOn(component['effect'], 'updateConvolver');
+    const updateSpy = jest.spyOn(getEffect(), 'updateConvolver');
     const ir = Promise.resolve({} as AudioBuffer);
     loadIR.mockReturnValue(ir);
 
     component.switchType('reverb/plate.wav');
 
-    expect(component['selectedType']()).toBe(component['types'][1]);
-    expect(component['selectedType']().label).toBe('Plate');
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'reverb/plate.wav'
     );
     expect(updateSpy).toHaveBeenCalledWith(ir, 5, 'Plate');
+    expect(getEffect().takeSnapshot().params.type).toBe('Plate');
   });
 
   it('should fall back to the hall reverb for an unknown type value', () => {
@@ -114,8 +115,7 @@ describe('ReverbComponent', () => {
 
     component.switchType('reverb/unknown.wav');
 
-    expect(component['selectedType']()).toBe(component['types'][2]);
-    expect(component['selectedType']().label).toBe('Hall');
+    expect(getEffect().takeSnapshot().params.type).toBe('Hall');
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'reverb/unknown.wav'
@@ -126,7 +126,6 @@ describe('ReverbComponent', () => {
     component.params.type = 'Unknown';
     fixture.detectChanges();
 
-    expect(component['selectedType']()).toBe(component['types'][2]);
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
   });
 
@@ -153,7 +152,7 @@ describe('ReverbComponent', () => {
 
   it('should detach and dispose the effect on destroy', () => {
     fixture.detectChanges();
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

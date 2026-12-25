@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Chorus } from '@audio/effects/chorus';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { CoolChorusComponent } from './cool-chorus.component';
 
@@ -14,6 +17,7 @@ describe('CoolChorusComponent', () => {
   let fixture: ComponentFixture<CoolChorusComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Chorus>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -65,10 +69,10 @@ describe('CoolChorusComponent', () => {
   });
 
   it('should create a chorus effect with the component settings', () => {
-    const snapshot = component['effect'].takeSnapshot();
-    const type = (component['effect'] as unknown as { type?: string }).type;
+    const snapshot = getEffect().takeSnapshot();
+    const type = (getEffect() as unknown as { type?: string }).type;
 
-    expect(component['effect']).toBeInstanceOf(Chorus);
+    expect(getEffect()).toBeInstanceOf(Chorus);
     expect(snapshot.model).toBe('jch-1');
     expect(snapshot.params).toMatchObject({
       active: false,
@@ -101,7 +105,7 @@ describe('CoolChorusComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

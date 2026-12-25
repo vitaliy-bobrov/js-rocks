@@ -37,10 +37,10 @@ describe('LargeSwitchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have default inputs', () => {
-    expect(component['name']()).toBe('Effect');
-    expect(component['model']()).toBe('JE-0');
-    expect(component['active']()).toBe(false);
+  it('should have default inputs', async () => {
+    expect(await harness.getName()).toBe('Effect');
+    expect(await harness.getModel()).toBe('JE-0');
+    expect(await harness.getAriaPressed()).toBe('false');
   });
 
   it('should reflect active state in aria-pressed', async () => {

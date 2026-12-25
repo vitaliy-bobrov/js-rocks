@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Delay } from '@audio/effects/delay';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { DelayComponent } from './delay.component';
 
@@ -14,6 +17,7 @@ describe('DelayComponent', () => {
   let fixture: ComponentFixture<DelayComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Delay>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -63,13 +67,13 @@ describe('DelayComponent', () => {
 
   it('should create a delay effect with the component settings', () => {
     const preDelayLP = (
-      component['effect'] as unknown as {
+      getEffect() as unknown as {
         preDelayLP: { frequency: { value: number } };
       }
     ).preDelayLP;
 
-    expect(component['effect']).toBeInstanceOf(Delay);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Delay);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'jdm-2',
       params: {
         active: false,
@@ -100,7 +104,7 @@ describe('DelayComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

@@ -137,9 +137,6 @@
       "includes": ["**/*.spec.ts"],
       "linter": {
         "rules": {
-          "complexity": {
-            "useLiteralKeys": "off"
-          },
           "suspicious": {
             "noDuplicateTestHooks": "off"
           }

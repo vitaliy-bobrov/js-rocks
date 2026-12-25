@@ -6,7 +6,10 @@ import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { ConvolverService } from '@audio/convolver.service';
 import { Cabinet } from '@audio/effects/cabinet';
 import type { AudioContext } from 'standardized-audio-context';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { AmpComponent } from './amp.component';
 
 describe('AmpComponent', () => {
@@ -14,6 +17,7 @@ describe('AmpComponent', () => {
   let fixture: ComponentFixture<AmpComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Cabinet>(manager);
   let loadIR: jest.Mock<Promise<AudioBuffer>, [AudioContext, string]>;
 
   beforeEach(async () => {
@@ -58,6 +62,12 @@ describe('AmpComponent', () => {
     jest.restoreAllMocks();
   });
 
+  function renderedClasses(): string {
+    fixture.detectChanges();
+
+    return element.querySelector<HTMLElement>('.inputs')?.className ?? '';
+  }
+
   it('should create', () => {
     fixture.detectChanges();
 
@@ -66,14 +76,17 @@ describe('AmpComponent', () => {
 
   it('should create a cabinet effect for the default cabinet', () => {
     fixture.detectChanges();
+    const effect = getEffect();
 
-    expect(component['effect']).toBeInstanceOf(Cabinet);
-    expect(component['selectedModel']()).toBe(component.defaultCabinet);
+    expect(effect).toBeInstanceOf(Cabinet);
     expect(loadIR).toHaveBeenCalledWith(
       manager.context,
       'cabinet/captain_1960.wav'
     );
-    expect(manager.addEffect).toHaveBeenCalledWith(component['effect'], true);
+    expect(manager.addEffect).toHaveBeenCalledWith(effect, true);
+    expect(element.textContent).toContain('JCM800');
+    expect(renderedClasses()).toContain('inputs');
+    expect(renderedClasses()).toContain('theme-marshall');
   });
 
   it('should apply the config when it is provided on init', () => {
@@ -90,10 +103,11 @@ describe('AmpComponent', () => {
     });
 
     fixture.detectChanges();
+    const effect = getEffect();
 
-    expect(component['selectedModel']()).toBe(component['cabinets'][2]);
-    expect(component['selectedModel']().model).toBe('Bassman');
-    expect(component['effect'].takeSnapshot().params).toMatchObject({
+    expect(element.textContent).toContain('Bassman');
+    expect(renderedClasses()).toContain('theme-bassman');
+    expect(effect.takeSnapshot().params).toMatchObject({
       active: true,
       bass: 2,
       mid: 3,
@@ -113,9 +127,12 @@ describe('AmpComponent', () => {
     });
 
     fixture.detectChanges();
+    const effect = getEffect();
 
-    expect(component['selectedModel']()).toBe(component.defaultCabinet);
-    expect(component['effect'].takeSnapshot().params).toMatchObject({
+    expect(element.textContent).toContain('JCM800');
+    expect(renderedClasses()).toContain('inputs');
+    expect(renderedClasses()).toContain('theme-marshall');
+    expect(effect.takeSnapshot().params).toMatchObject({
       active: false,
       bass: 0,
       mid: 0,
@@ -135,14 +152,20 @@ describe('AmpComponent', () => {
 
   it('should switch the cabinet and update the convolver', () => {
     fixture.detectChanges();
-    const updateSpy = jest.spyOn(component['effect'], 'updateConvolver');
+    const effect = getEffect();
+    const updateSpy = jest.spyOn(effect, 'updateConvolver');
     const ir = Promise.resolve({} as AudioBuffer);
     loadIR.mockReturnValue(ir);
-    const cabinet = component['cabinets'][2];
+    const cabinet = {
+      brand: 'FOX',
+      model: 'AC30',
+      path: 'cabinet/fox_ac30.wav',
+      volume: 9,
+      maxVolume: 17
+    };
 
     component.selectCabinet(cabinet);
 
-    expect(component['selectedModel']()).toBe(cabinet);
     expect(loadIR).toHaveBeenLastCalledWith(manager.context, cabinet.path);
     expect(updateSpy).toHaveBeenCalledWith(
       ir,
@@ -150,6 +173,10 @@ describe('AmpComponent', () => {
       cabinet.maxVolume,
       cabinet.model
     );
+
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('AC30');
   });
 
   it('should apply config updates after the first change', async () => {
@@ -171,13 +198,18 @@ describe('AmpComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(selectSpy).toHaveBeenCalledWith(component['cabinets'][3]);
-    expect(component['selectedModel']()).toBe(component['cabinets'][3]);
+    expect(selectSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ model: 'AC30' })
+    );
     expect(manager.master).toBe(0.6);
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'cabinet/fox_ac30.wav'
     );
+
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('AC30');
   });
 
   it('should apply the configured gain when setting up the config', async () => {
@@ -200,9 +232,12 @@ describe('AmpComponent', () => {
     fixture.componentRef.setInput('config', config);
     fixture.detectChanges();
     await fixture.whenStable();
+    const effect = getEffect();
 
-    expect(selectSpy).toHaveBeenCalledWith(component['cabinets'][2]);
-    expect(component['effect'].takeSnapshot().params).toMatchObject({
+    expect(selectSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ model: 'Bassman' })
+    );
+    expect(effect.takeSnapshot().params).toMatchObject({
       active: true,
       bass: 2,
       mid: 3,
@@ -213,7 +248,7 @@ describe('AmpComponent', () => {
 
   it('should remove and dispose the cabinet effect on destroy', () => {
     fixture.detectChanges();
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();
@@ -224,7 +259,15 @@ describe('AmpComponent', () => {
 
   it('should render the selected cabinet', () => {
     fixture.detectChanges();
-    component.selectCabinet(component['cabinets'][4]);
+
+    component.selectCabinet({
+      brand: 'Franklin',
+      model: 'Stein',
+      path: 'cabinet/franklinstein.wav',
+      volume: 15,
+      maxVolume: 29
+    });
+
     fixture.detectChanges();
 
     expect(element.textContent).toContain('Franklin');

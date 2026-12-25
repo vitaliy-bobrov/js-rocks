@@ -71,7 +71,7 @@ describe('AppComponent', () => {
     })
       .overrideComponent(AppComponent, {
         set: {
-          template: '',
+          template: '@if (showIcons()) { <i class="icons"></i> }',
           templateUrl: null,
           styles: [],
           styleUrls: []
@@ -91,8 +91,12 @@ describe('AppComponent', () => {
 
     const component = fixture.componentInstance;
 
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
-    expect(component['showIcons']()).toBe(true);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.icons')
+    ).not.toBeNull();
     expect(iconRegistry.addSvgIcon).toHaveBeenCalledTimes(expectedIcons.length);
     expect(sanitizer.bypassSecurityTrustResourceUrl).toHaveBeenCalledTimes(
       expectedIcons.length
@@ -113,7 +117,9 @@ describe('AppComponent', () => {
 
     fixture.detectChanges();
 
-    expect(fixture.componentInstance['showIcons']()).toBe(false);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.icons')
+    ).toBeNull();
   });
 
   it('skips analytics and updates on the server in production', () => {

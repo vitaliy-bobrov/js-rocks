@@ -56,7 +56,6 @@ describe('DynamicPedalComponent', () => {
       'https://example.com/wap',
       'WapPlugin'
     );
-    expect(component['effect']).toBe(effect);
     expect((fixture.nativeElement as HTMLElement).contains(pluginUI)).toBe(
       true
     );

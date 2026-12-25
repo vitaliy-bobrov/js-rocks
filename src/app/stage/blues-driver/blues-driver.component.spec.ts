@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Distortion } from '@audio/effects/distortion';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { BluesDriverComponent } from './blues-driver.component';
 
@@ -14,6 +17,7 @@ describe('BluesDriverComponent', () => {
   let fixture: ComponentFixture<BluesDriverComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Distortion>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -63,13 +67,13 @@ describe('BluesDriverComponent', () => {
 
   it('should create a distortion effect with the component settings', () => {
     const tunings = (
-      component['effect'] as unknown as {
+      getEffect() as unknown as {
         tunings: { curveType: string };
       }
     ).tunings;
 
-    expect(component['effect']).toBeInstanceOf(Distortion);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Distortion);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'jbd-2',
       params: {
         active: false,
@@ -100,7 +104,7 @@ describe('BluesDriverComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

@@ -12,6 +12,7 @@ describe('PresetNameDialogComponent', () => {
   let close: jest.Mock;
   let data: { name: string };
   let actions: DialogActionsHarness;
+  let input: MatInputHarness;
 
   beforeEach(async () => {
     close = jest.fn();
@@ -33,11 +34,15 @@ describe('PresetNameDialogComponent', () => {
       await TestbedHarnessEnvironment.loader(fixture).getHarness(
         DialogActionsHarness
       );
+    input =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        MatInputHarness
+      );
   });
 
-  it('should create with dialog data', () => {
+  it('should create with dialog data', async () => {
     expect(component).toBeTruthy();
-    expect(component['data'].name).toBe('Rock');
+    expect(await input.getValue()).toBe('Rock');
   });
 
   it('should render dialog title', () => {
@@ -59,11 +64,6 @@ describe('PresetNameDialogComponent', () => {
   });
 
   it('should close dialog with current name on save', async () => {
-    const input =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        MatInputHarness
-      );
-
     await input.setValue('Blues');
     await actions.clickConfirm();
 

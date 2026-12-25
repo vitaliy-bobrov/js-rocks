@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Phaser } from '@audio/effects/phaser';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { PhasePiByTwoComponent } from './phase-pi-by-two.component';
 
@@ -14,6 +17,7 @@ describe('PhasePiByTwoComponent', () => {
   let fixture: ComponentFixture<PhasePiByTwoComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Phaser>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -63,11 +67,10 @@ describe('PhasePiByTwoComponent', () => {
   });
 
   it('should create a phaser effect with the component settings', () => {
-    const filters = (component['effect'] as unknown as { filters: unknown[] })
-      .filters;
+    const filters = (getEffect() as unknown as { filters: unknown[] }).filters;
 
-    expect(component['effect']).toBeInstanceOf(Phaser);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Phaser);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'js-phase-pi-by-2',
       params: {
         active: false,
@@ -98,7 +101,7 @@ describe('PhasePiByTwoComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

@@ -23,39 +23,54 @@ describe('SevenSegmentLcdComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  function isSegmentActive(segment: string): boolean {
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    return (
+      element
+        .querySelector(`.segment-${segment}`)
+        ?.classList.contains('active') ?? false
+    );
+  }
+
+  function activeSegmentCount(): number {
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    return element.querySelectorAll('.segment.active').length;
+  }
+
   it('should normalize uppercase symbol', () => {
     fixture.componentRef.setInput('symbol', 'A');
 
-    expect(component['normalizedSymbol']()).toBe(0b1111110);
+    expect(isSegmentActive('a')).toBe(true);
+    expect(isSegmentActive('g')).toBe(false);
   });
 
   it('should resolve lowercase symbol', () => {
     fixture.componentRef.setInput('symbol', 'g');
 
-    expect(component['normalizedSymbol']()).toBe(0b1101011);
+    expect(isSegmentActive('g')).toBe(true);
+    expect(isSegmentActive('e')).toBe(false);
   });
 
   it('should clear normalized symbol for unknown symbol', () => {
     fixture.componentRef.setInput('symbol', 'z');
 
-    expect(component['normalizedSymbol']()).toBeUndefined();
+    expect(activeSegmentCount()).toBe(0);
   });
 
   it('should clear normalized symbol for null symbol', () => {
     fixture.componentRef.setInput('symbol', null);
 
-    expect(component['normalizedSymbol']()).toBeUndefined();
+    expect(activeSegmentCount()).toBe(0);
   });
 
   it('should activate segments through the bit mask pipe', () => {
     fixture.componentRef.setInput('symbol', 'a');
-    fixture.detectChanges();
 
-    const element = fixture.nativeElement as HTMLElement;
-    const activeSegment = element.querySelector('.segment-a');
-    const inactiveSegment = element.querySelector('.segment-g');
-
-    expect(activeSegment?.classList).toContain('active');
-    expect(inactiveSegment?.classList).not.toContain('active');
+    expect(isSegmentActive('a')).toBe(true);
+    expect(isSegmentActive('g')).toBe(false);
   });
 });

@@ -5,7 +5,10 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AudioContextManager } from '@audio/audio-context-manager.service';
 import { Distortion } from '@audio/effects/distortion';
-import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
+import {
+  createAudioContextManagerMock,
+  getAddedEffect
+} from '../../../testing/audio-context-manager.mock';
 import { StompboxHarness } from '../../../testing/harnesses/stompbox.harness';
 import { OverdriveComponent } from './overdrive.component';
 
@@ -14,6 +17,7 @@ describe('OverdriveComponent', () => {
   let fixture: ComponentFixture<OverdriveComponent>;
   let element: HTMLElement;
   let manager: ReturnType<typeof createAudioContextManagerMock>;
+  const getEffect = () => getAddedEffect<Distortion>(manager);
 
   beforeEach(async () => {
     manager = createAudioContextManagerMock();
@@ -63,7 +67,7 @@ describe('OverdriveComponent', () => {
 
   it('should create a distortion effect with the component settings', () => {
     const tunings = (
-      component['effect'] as unknown as {
+      getEffect() as unknown as {
         tunings: {
           curveType: string;
           preFilterRange: [number, number];
@@ -71,8 +75,8 @@ describe('OverdriveComponent', () => {
       }
     ).tunings;
 
-    expect(component['effect']).toBeInstanceOf(Distortion);
-    expect(component['effect'].takeSnapshot()).toEqual({
+    expect(getEffect()).toBeInstanceOf(Distortion);
+    expect(getEffect().takeSnapshot()).toEqual({
       model: 'jod-3',
       params: {
         active: false,
@@ -106,7 +110,7 @@ describe('OverdriveComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component['effect'];
+    const effect = getEffect();
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

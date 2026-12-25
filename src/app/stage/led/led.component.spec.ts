@@ -33,7 +33,6 @@ describe('LedComponent', () => {
     fixture.componentRef.setInput('active', true);
     fixture.detectChanges();
 
-    expect(component['active']()).toBe(true);
     expect(element.classList).toContain('active');
   });
 
@@ -44,7 +43,6 @@ describe('LedComponent', () => {
     fixture.componentRef.setInput('active', false);
     fixture.detectChanges();
 
-    expect(component['active']()).toBe(false);
     expect(element.classList).not.toContain('active');
   });
 });
