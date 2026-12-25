@@ -6,7 +6,7 @@
     "sourceMap": true,
     "declaration": false,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "alwaysStrict": true,
     "noImplicitAny": true,
     "noImplicitThis": true,
@@ -18,7 +18,6 @@
     "importHelpers": true,
     "target": "ES2022",
     "typeRoots": ["node_modules/@types"],
-    "lib": ["es2018", "dom"],
     "paths": {
       "@audio/*": ["src/app/audio/*"],
       "@shared/*": ["src/app/shared/*"]

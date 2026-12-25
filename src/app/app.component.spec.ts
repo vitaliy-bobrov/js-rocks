@@ -121,7 +121,8 @@ describe('AppComponent', () => {
           useValue: {
             prepareExternalUrl: (url: string) => url,
             path: () => '',
-            getBaseHref: () => ''
+            getBaseHref: () => '',
+            onPopState: (): void => undefined
           }
         },
         { provide: PLATFORM_ID, useValue: 'browser' }

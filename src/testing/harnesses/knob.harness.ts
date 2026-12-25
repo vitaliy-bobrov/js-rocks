@@ -38,6 +38,11 @@ export class KnobHarness extends ComponentHarness {
     await (await this.host()).focus();
   }
 
+  async dispatchWheel(deltaY: number): Promise<void> {
+    const host = await this.getHostElement();
+    host.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true }));
+  }
+
   async isControlFocused(): Promise<boolean> {
     return (await this.control()).isFocused();
   }

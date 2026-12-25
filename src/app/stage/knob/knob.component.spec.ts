@@ -132,6 +132,17 @@ describe('KnobComponent', () => {
     expect(emitted).toHaveBeenCalledWith(0.49);
   });
 
+  it('should handle wheel events on the host', async () => {
+    jest.spyOn(performance, 'now').mockReturnValue(1000);
+    await harness.setControlValue('0.5');
+    const emitted = jest.fn();
+    component.valueChanged.subscribe(emitted);
+
+    await harness.dispatchWheel(-1);
+
+    expect(emitted).toHaveBeenCalledWith(0.49);
+  });
+
   it('should emit incremented value on wheel down', async () => {
     jest.spyOn(performance, 'now').mockReturnValue(1000);
     await harness.setControlValue('0.5');

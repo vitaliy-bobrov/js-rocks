@@ -21,7 +21,7 @@ import { ValueLabelPipe } from './value-label.pipe';
   host: {
     '[attr.tabindex]': '0',
     '(focus)': 'onFocus()',
-    '(mousewheel)': 'onMouseWheel($event)'
+    '(wheel)': 'onMouseWheel($event)'
   },
   templateUrl: './knob.component.html',
   styleUrls: ['./knob.component.scss'],
