@@ -2,4 +2,8 @@
   mat-form-field {
     width: 100%;
   }
+
+  > [mat-dialog-content].mat-mdc-dialog-content {
+    padding-top: 8px;
+  }
 }
