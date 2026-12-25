@@ -95,6 +95,8 @@
     top: 0;
     right: 0;
     z-index: -1;
+    --mat-fab-small-container-color: var(--mat-sys-error-container);
+    --mat-fab-small-foreground-color: var(--mat-sys-on-error-container);
 
     &:focus {
       animation: 0.2s ease-in forwards slide-edge;

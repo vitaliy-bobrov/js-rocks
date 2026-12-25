@@ -1,47 +1,72 @@
 @use '@angular/material' as mat;
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// **Be sure that you only ever include this mixin once!**
-@include mat.elevation-classes();
-@include mat.app-background();
-
-// Define the theme.
-$js-rocks-primary: mat.m2-define-palette(mat.$m2-purple-palette, 700, 500, 800);
-$js-rocks-accent: mat.m2-define-palette(
-  mat.$m2-green-palette,
-  A200,
-  A100,
-  A400
+// Drunk Beaver dark-mode palette from https://drunk-beaver.rocks
+// (--md-color-*-dark custom properties).
+$drunk-beaver-dark-colors: (
+  primary: #ffb68b,
+  on-primary: #522300,
+  primary-container: #743400,
+  on-primary-container: #ffdbc8,
+  primary-fixed: #ffdbc8,
+  on-primary-fixed: #321300,
+  primary-fixed-dim: #ffb68b,
+  on-primary-fixed-variant: #743400,
+  secondary: #e5bfa9,
+  on-secondary: #432b1c,
+  secondary-container: #5c4131,
+  on-secondary-container: #ffdbc8,
+  secondary-fixed: #ffdbc8,
+  on-secondary-fixed: #2b1609,
+  secondary-fixed-dim: #e5bfa9,
+  on-secondary-fixed-variant: #5c4131,
+  tertiary: #ccc992,
+  on-tertiary: #333209,
+  tertiary-container: #49491e,
+  on-tertiary-container: #e8e5ac,
+  tertiary-fixed: #e8e5ac,
+  on-tertiary-fixed: #1d1d00,
+  tertiary-fixed-dim: #ccc992,
+  on-tertiary-fixed-variant: #49491e,
+  error: #ffb4ab,
+  on-error: #690005,
+  error-container: #93000a,
+  on-error-container: #ffdad6,
+  background: #201a17,
+  on-background: #ece0db,
+  outline: #9f8d84,
+  outline-variant: #52443c,
+  inverse-on-surface: #201a17,
+  inverse-surface: #ece0db,
+  inverse-primary: #96490b,
+  surface: #18120f,
+  on-surface: #d0c4bf,
+  surface-variant: #52443c,
+  on-surface-variant: #d7c2b8,
+  surface-container-highest: #3a3330,
+  surface-container-high: #2f2925,
+  surface-container: #241e1b,
+  surface-container-low: #201a17,
+  surface-container-lowest: #120d0a,
+  surface-dim: #18120f,
+  surface-bright: #3f3834,
+  surface-tint: #ffb68b,
+  scrim: #000,
+  shadow: #000,
 );
-$js-rocks-theme: mat.m2-define-dark-theme(
-  (
-    color: (
-      primary: $js-rocks-primary,
-      accent: $js-rocks-accent,
+
+html {
+  color-scheme: dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$yellow-palette,
+        theme-type: dark,
+      ),
+      typography: Roboto,
+      density: 0,
     ),
-    typography: mat.m2-define-typography-config(),
-    density: 0,
-  )
-);
-
-// Include the theme styles for only specified components.
-@include mat.badge-theme($js-rocks-theme);
-@include mat.button-theme($js-rocks-theme);
-@include mat.divider-theme($js-rocks-theme);
-@include mat.fab-theme($js-rocks-theme);
-@include mat.icon-button-theme($js-rocks-theme);
-@include mat.core-theme($js-rocks-theme);
-@include mat.dialog-theme($js-rocks-theme);
-@include mat.form-field-theme($js-rocks-theme);
-@include mat.icon-theme($js-rocks-theme);
-@include mat.input-theme($js-rocks-theme);
-@include mat.list-theme($js-rocks-theme);
-@include mat.menu-theme($js-rocks-theme);
-@include mat.option-theme($js-rocks-theme);
-@include mat.select-theme($js-rocks-theme);
-@include mat.sidenav-theme($js-rocks-theme);
-@include mat.snack-bar-theme($js-rocks-theme);
-@include mat.toolbar-theme($js-rocks-theme);
-@include mat.tooltip-theme($js-rocks-theme);
-@include mat.typography-hierarchy($js-rocks-theme);
+    $overrides: $drunk-beaver-dark-colors
+  );
+}

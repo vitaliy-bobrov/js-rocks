@@ -8,16 +8,14 @@ import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
     <div mat-dialog-actions align="end">
       <button
         type="reset"
-        mat-raised-button
-        color="warn"
+        mat-stroked-button
         (click)="cancelAction.emit()"
       >
         Cancel
       </button>
       <button
         type="button"
-        mat-raised-button
-        color="accent"
+        mat-flat-button
         [mat-dialog-close]="confirmData()"
       >
         {{ confirmLabel() }}

@@ -1,8 +1,8 @@
 {
   "name": "JS Rocks",
   "short_name": "JS Rocks",
-  "theme_color": "#7b1fa2",
-  "background_color": "#303030",
+  "theme_color": "#18120f",
+  "background_color": "#18120f",
   "display": "standalone",
   "scope": "/",
   "start_url": "/",

@@ -10,9 +10,10 @@
   }
 
   .empty-board-message {
-    color: rgba(#fff, 0.8);
+    color: var(--mat-sys-on-surface-variant);
     text-align: center;
     padding: 0 16px;
+    font: var(--mat-sys-title-large);
   }
 
   jsr-loadable-pedal {

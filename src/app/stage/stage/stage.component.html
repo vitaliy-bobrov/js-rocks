@@ -11,7 +11,7 @@
       [matTooltip]="
         isLinePlugged() ? 'Disconnect instrument' : 'Connect instrument'
       "
-      [color]="isLinePlugged() ? 'accent' : 'warn'"
+      [class.line-toggle--connected]="isLinePlugged()"
       (click)="toggleLineConnection()"
     >
       <mat-icon svgIcon="settings_input_svideo"></mat-icon>
@@ -64,7 +64,6 @@
   >
     <mat-icon
       [matBadge]="presets().length | number"
-      matBadgeColor="accent"
       matBadgePosition="above before"
       [matBadgeHidden]="!presets().length"
       svgIcon="list"
@@ -150,7 +149,7 @@
 </div>
 
 @if (!config()?.pedals?.length) {
-<p class="empty-board-message mat-subtitle-1">
+<p class="empty-board-message">
   No effects in you pedalboard :(<br>
   Use "Add new effect" button below to pick one.
 </p>
@@ -161,7 +160,6 @@
   aria-label="Add new effect"
   type="button"
   class="add-button"
-  color="accent"
   matTooltip="Add new effect"
   [matMenuTriggerFor]="pedalBoardMenu"
 >

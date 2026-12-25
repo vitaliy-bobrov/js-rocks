@@ -10,12 +10,17 @@
 html,
 body {
   height: 100%;
-  background-color: #303030;
+}
+
+html {
+  background-color: var(--mat-sys-surface);
 }
 
 body {
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
+  color: var(--mat-sys-on-background);
+  background-color: var(--mat-sys-surface);
 }
 
 button {
@@ -28,6 +33,17 @@ button {
   display: block;
   margin: 8px;
   font-size: 14px;
+}
+
+// The line toggle is portaled into the toolbar, outside the stage component.
+.line-toggle {
+  --mat-fab-container-color: var(--mat-sys-error-container);
+  --mat-fab-foreground-color: var(--mat-sys-on-error-container);
+
+  &.line-toggle--connected {
+    --mat-fab-container-color: var(--mat-sys-primary-container);
+    --mat-fab-foreground-color: var(--mat-sys-on-primary-container);
+  }
 }
 
 .visually-hidden {
@@ -53,7 +69,7 @@ button {
     transform: translateX(-50%);
     width: 74px;
     height: 74px;
-    background: #303030;
+    background: var(--mat-sys-surface);
     top: -9px;
     border-radius: 50%;
   }
