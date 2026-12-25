@@ -90,12 +90,6 @@
             "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
         },
-        "deploy": {
-          "builder": "@angular/fire:deploy",
-          "options": {
-            "buildTarget": "js-rocks:app-shell:production"
-          }
-        },
         "server": {
           "builder": "@angular-devkit/build-angular:server",
           "options": {
@@ -134,31 +128,6 @@
               "browserTarget": "js-rocks:build:production",
               "serverTarget": "js-rocks:server:production"
             }
-          }
-        }
-      }
-    },
-    "js-rocks-e2e": {
-      "root": "e2e/",
-      "projectType": "application",
-      "prefix": "",
-      "architect": {
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "e2e/protractor.conf.js",
-            "devServerTarget": "js-rocks:serve"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "js-rocks:serve:production"
-            }
-          }
-        },
-        "lint": {
-          "builder": "@angular-eslint/builder:lint",
-          "options": {
-            "lintFilePatterns": ["e2e/**/*.ts"]
           }
         }
       }

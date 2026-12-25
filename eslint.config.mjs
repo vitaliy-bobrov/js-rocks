@@ -10,8 +10,7 @@ const projects = [
   'src/tsconfig.app.json',
   'src/tsconfig.server.json',
   'tsconfig.spec.json',
-  'tsconfig.worker.json',
-  'e2e/tsconfig.e2e.json'
+  'tsconfig.worker.json'
 ];
 
 export default tseslint.config(

@@ -4,11 +4,18 @@ verifyDepsBeforeRun: false
 overrides:
   "@emnapi/core": 2.0.0-beta.3
   "@emnapi/runtime": 2.0.0-beta.3
+  "http-proxy-middleware@4.2.1": 4.2.2
+  "loader-utils@2.0.0": 2.0.4
+  "terser@5.51.2": 5.51.4
+  "glob@10.5.0": 14.0.9
+  "glob@13.0.7": 14.0.9
+  "minimatch@10.2.6": 11.0.23
+  "minimatch@9.0.9": 11.0.23
+  "parse5@7.3.0": 8.1.1
 
 allowBuilds:
   "@angular/cli": true
   "@parcel/watcher": false
-  "@firebase/util": false
   esbuild: true
   husky: false
   lmdb: false
@@ -17,3 +24,5 @@ allowBuilds:
   re2: false
 minimumReleaseAgeExclude:
   - knip@6.58.0
+  - "@isaacs/nonrecursive-glob-match@1.1.11"
+  - minimatch@11.0.23

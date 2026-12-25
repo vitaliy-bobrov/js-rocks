@@ -1,8 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The Angular plugin does not discover legacy Protractor config files.
-  "entry": ["e2e/protractor.conf.js", "e2e/src/**/*.e2e-spec.ts"],
-  "project": ["src/**/*.ts", "e2e/**/*.ts"],
+  "project": ["src/**/*.ts"],
   "ignoreDependencies": [
     // Required by the Angular devkit toolchain (see AGENTS.md compatibility pins).
     "@angular-devkit/architect"
