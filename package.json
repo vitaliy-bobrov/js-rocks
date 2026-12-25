@@ -78,8 +78,7 @@
     "protractor": "~7.0.0",
     "pwa-asset-generator": "8.1.7",
     "ts-node": "~10.9.2",
-    "typescript": "5.9.3",
-    "zone.js": "~0.16.0"
+    "typescript": "5.9.3"
   },
   "jest": {
     "preset": "jest-preset-angular",
