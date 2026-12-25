@@ -9,6 +9,15 @@
     z-index: 1;
   }
 
+  .amp-container {
+    display: flex;
+    justify-content: center;
+  }
+
+  jsr-amp {
+    flex: 1 1 auto;
+  }
+
   .empty-board-message {
     color: var(--mat-sys-on-surface-variant);
     text-align: center;
