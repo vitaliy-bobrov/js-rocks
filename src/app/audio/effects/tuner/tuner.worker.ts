@@ -27,7 +27,7 @@ const noteStrings = [
 function findFundamentalFreq(buffer: Uint8Array, sampleRate: number) {
   const len = buffer.length;
   let sum = 0;
-  let prevSum = 0;
+  let prevSum: number;
   let state = 0;
   let period = 0;
   let thresh = 0;

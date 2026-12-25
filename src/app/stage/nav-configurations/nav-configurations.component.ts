@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PortalOutletComponent } from '../portal-outlet/portal-outlet.component';
 
 @Component({
@@ -8,6 +8,7 @@ import { PortalOutletComponent } from '../portal-outlet/portal-outlet.component'
       <ng-content></ng-content>
     </jsr-portal-outlet>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PortalOutletComponent]
 })
 export class NavConfigurationsComponent {}

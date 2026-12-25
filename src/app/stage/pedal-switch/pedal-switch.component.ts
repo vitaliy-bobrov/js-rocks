@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
 import { LargeSwitchComponent } from '../large-switch/large-switch.component';
@@ -28,6 +28,7 @@ import { PedalDescriptor } from '../pedal.interface';
       }
     `
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LargeSwitchComponent]
 })
 export class PedalSwitchComponent {

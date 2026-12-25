@@ -1,19 +1,18 @@
 packageImportMethod: copy
 verifyDepsBeforeRun: false
 
+overrides:
+  "@emnapi/core": 2.0.0-beta.3
+  "@emnapi/runtime": 2.0.0-beta.3
+
 allowBuilds:
   "@angular/cli": true
   "@parcel/watcher": false
   "@firebase/util": false
   esbuild: true
-  core-js: false
-  core-js-pure: false
-  es5-ext: false
   husky: false
   lmdb: false
   msgpackr-extract: false
-  nice-napi: false
-  nx: false
   protobufjs: false
   re2: false
 minimumReleaseAgeExclude:

@@ -3,5 +3,13 @@
   "compilerOptions": {
     "outDir": "../out-tsc/app"
   },
-  "files": ["main.ts"]
+  "files": ["main.ts"],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

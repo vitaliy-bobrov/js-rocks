@@ -4,5 +4,13 @@
     "outDir": "../out-tsc/app-server",
     "types": ["node"]
   },
-  "files": ["main.server.ts"]
+  "files": ["main.server.ts"],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

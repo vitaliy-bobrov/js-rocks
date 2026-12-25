@@ -3,6 +3,7 @@ import { CdkPortal, DomPortalOutlet } from '@angular/cdk/portal';
 import type { AfterViewInit, OnDestroy } from '@angular/core';
 import {
   ApplicationRef,
+  ChangeDetectionStrategy,
   Component,
   Injector,
   inject,
@@ -17,6 +18,7 @@ import {
       <ng-content></ng-content>
     </ng-template>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkPortal]
 })
 export class PortalOutletComponent implements AfterViewInit, OnDestroy {

@@ -1,8 +1,8 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
+    "strict": false,
     "sourceMap": true,
     "declaration": false,
     "module": "esnext",
@@ -18,14 +18,14 @@
     "importHelpers": true,
     "target": "ES2022",
     "typeRoots": ["node_modules/@types"],
+    "types": ["jest", "node"],
     "paths": {
-      "@audio/*": ["src/app/audio/*"],
-      "@shared/*": ["src/app/shared/*"]
+      "@audio/*": ["./src/app/audio/*"],
+      "@shared/*": ["./src/app/shared/*"]
     },
     "useDefineForClassFields": false
   },
   "angularCompilerOptions": {
-    "fullTemplateTypeCheck": true,
     "strictTemplates": true
   }
 }

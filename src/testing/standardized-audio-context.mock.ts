@@ -22,17 +22,11 @@ class AudioParamMock {
     this.value = value;
   }
 
-  cancelScheduledValues(): void {
-    this.value = this.value;
-  }
+  cancelScheduledValues(): void {}
 
-  cancelAndHoldAtTime(): void {
-    this.value = this.value;
-  }
+  cancelAndHoldAtTime(): void {}
 
-  setValueCurveAtTime(): void {
-    this.value = this.value;
-  }
+  setValueCurveAtTime(): void {}
 }
 
 class AudioNodeMock {

@@ -1,6 +1,7 @@
 import { isPlatformServer } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import {
+  ChangeDetectionStrategy,
   Component,
   inject,
   PLATFORM_ID,
@@ -15,14 +16,15 @@ import { MatDrawer, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { GoogleTagManagerService } from 'angular-google-tag-manager';
 import { environment } from '../environments/environment';
+import { GoogleTagManagerService } from './analytics/google-tag-manager.service';
 import { SwUpdateService } from './sw-update/sw-update.service';
 
 @Component({
   selector: 'jsr-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButtonModule,
     MatDividerModule,

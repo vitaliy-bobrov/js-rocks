@@ -11,10 +11,10 @@ import {
   NavigationStart,
   Router
 } from '@angular/router';
-import { GoogleTagManagerService } from 'angular-google-tag-manager';
 import { of, Subject } from 'rxjs';
 import { environment } from '../environments/environment';
 import { AppComponentHarness } from '../testing/harnesses/app.harness';
+import { GoogleTagManagerService } from './analytics/google-tag-manager.service';
 import { AppComponent } from './app.component';
 import { SwUpdateService } from './sw-update/sw-update.service';
 
