@@ -134,16 +134,17 @@
 
 <jsr-amp [config]="config().cabinet"></jsr-amp>
 
-<div>
+<div
+  cdkDropList
+  cdkDropListOrientation="mixed"
+  (cdkDropListDropped)="dropPedal($event)"
+>
   @for (pedal of config()?.pedals; track pedal) {
   <jsr-loadable-pedal
-    ngSortgridItem
-    [ngSortGridItems]="config()?.pedals"
-    [autoScroll]="true"
+    cdkDrag
     [model]="pedal.model"
     [show]="true"
     (init)="initPedal($event, pedal)"
-    (sorted)="dropPedal($event, pedal)"
   ></jsr-loadable-pedal>
   }
 </div>

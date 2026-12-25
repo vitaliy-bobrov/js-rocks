@@ -1,4 +1,5 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
+import type { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { DecimalPipe } from '@angular/common';
 import type { ComponentRef, OnDestroy, OnInit } from '@angular/core';
 import { Component, inject, signal } from '@angular/core';
@@ -20,8 +21,6 @@ import { AudioContextManager } from '@audio/audio-context-manager.service';
 import type { EffectInfo } from '@audio/effects/effect';
 import type { Preset, PresetInfo } from '@audio/preset-manager.service';
 import { PresetManagerService } from '@audio/preset-manager.service';
-import type { NgsgOrderChange } from 'ng-sortgrid';
-import { NgsgModule } from 'ng-sortgrid';
 import { AmpComponent } from '../amp/amp.component';
 import {
   LoadablePedalComponent,
@@ -58,7 +57,8 @@ import { PickByPropPipe } from './pick-by-prop.pipe';
     MatOption,
     AmpComponent,
     LoadablePedalComponent,
-    NgsgModule,
+    CdkDrag,
+    CdkDropList,
     MatMenuContent,
     DecimalPipe,
     PickByPropPipe
@@ -259,9 +259,15 @@ export class StageComponent implements OnInit, OnDestroy {
   /**
    * Reordering pedals on DnD interactions.
    */
-  dropPedal(event: NgsgOrderChange<EffectInfo>, pedal: EffectInfo): void {
-    const previousIndex = event.previousOrder.indexOf(pedal);
-    const currentIndex = event.currentOrder.indexOf(pedal);
+  dropPedal(
+    event: Pick<CdkDragDrop<EffectInfo[]>, 'previousIndex' | 'currentIndex'>
+  ): void {
+    const { previousIndex, currentIndex } = event;
+
+    if (previousIndex === currentIndex) {
+      return;
+    }
+
     const pedals = [...this.config().pedals];
     moveItemInArray(pedals, previousIndex, currentIndex);
     this.config.update(config => ({ ...config, pedals }));

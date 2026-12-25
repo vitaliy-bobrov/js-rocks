@@ -13,7 +13,6 @@ import { ConvolverService } from '@audio/convolver.service';
 import type { EffectInfo } from '@audio/effects/effect';
 import type { Preset, PresetInfo } from '@audio/preset-manager.service';
 import { PresetManagerService } from '@audio/preset-manager.service';
-import type { NgsgOrderChange } from 'ng-sortgrid';
 import type { Observable } from 'rxjs';
 import { of, Subject } from 'rxjs';
 import { createAudioContextManagerMock } from '../../../testing/audio-context-manager.mock';
@@ -321,13 +320,9 @@ describe('StageComponent', () => {
 
   it('moves dropped pedals in config and manager', async () => {
     const component = await createComponent();
-    const pedalA = component.addPedal('a');
-    const pedalB = component.addPedal('b');
-    const pedalC = component.addPedal('c');
-    const event: NgsgOrderChange<EffectInfo> = {
-      previousOrder: [pedalA, pedalB, pedalC],
-      currentOrder: [pedalB, pedalA, pedalC]
-    };
+    component.addPedal('a');
+    component.addPedal('b');
+    component.addPedal('c');
 
     await settle();
     expect((await harness.getPedals()).map(pedal => pedal.model)).toEqual([
@@ -336,7 +331,7 @@ describe('StageComponent', () => {
       'c'
     ]);
 
-    component.dropPedal(event, pedalB);
+    component.dropPedal({ previousIndex: 1, currentIndex: 0 });
     await settle();
 
     expect((await harness.getPedals()).map(pedal => pedal.model)).toEqual([
@@ -345,6 +340,22 @@ describe('StageComponent', () => {
       'c'
     ]);
     expect(manager.moveEffect).toHaveBeenCalledWith(1, 0);
+  });
+
+  it('ignores a drop that does not change the pedal order', async () => {
+    const component = await createComponent();
+    component.addPedal('a');
+    component.addPedal('b');
+    await settle();
+
+    component.dropPedal({ previousIndex: 1, currentIndex: 1 });
+    await settle();
+
+    expect((await harness.getPedals()).map(pedal => pedal.model)).toEqual([
+      'a',
+      'b'
+    ]);
+    expect(manager.moveEffect).not.toHaveBeenCalled();
   });
 
   it('opens the preset dialog, restores focus, and saves a new preset', async () => {
