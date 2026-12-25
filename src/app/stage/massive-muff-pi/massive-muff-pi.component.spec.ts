@@ -63,7 +63,7 @@ describe('MassiveMuffPiComponent', () => {
 
   it('should create a muff effect with the component settings', () => {
     const tunings = (
-      component.effect as unknown as {
+      component['effect'] as unknown as {
         tunings: {
           curveType: string;
           boost: number;
@@ -74,8 +74,8 @@ describe('MassiveMuffPiComponent', () => {
       }
     ).tunings;
 
-    expect(component.effect).toBeInstanceOf(Muff);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Muff);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'js-bmf',
       params: {
         active: false,
@@ -111,7 +111,7 @@ describe('MassiveMuffPiComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

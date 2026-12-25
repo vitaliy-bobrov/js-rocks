@@ -34,7 +34,7 @@ describe('DialogActionsComponent', () => {
 
   it('should create with default confirm label', () => {
     expect(component).toBeTruthy();
-    expect(component.confirmLabel()).toBe('Save');
+    expect(component['confirmLabel']()).toBe('Save');
   });
 
   it('should render cancel and confirm labels', async () => {

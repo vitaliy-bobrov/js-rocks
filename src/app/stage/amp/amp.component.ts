@@ -2,6 +2,7 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -49,10 +50,10 @@ export class AmpComponent implements OnInit, OnDestroy {
   private manager = inject(AudioContextManager);
   private convolverService = inject(ConvolverService);
 
-  effect: Cabinet;
-  masterVolume = this.manager.masterVolume;
+  protected effect: Cabinet;
+  protected readonly masterVolume = this.manager.masterVolume;
 
-  cabinets: CabinetModel[] = [
+  protected readonly cabinets: CabinetModel[] = [
     {
       brand: 'Captain',
       model: 'JCM800', // Marshall JCM800
@@ -127,16 +128,29 @@ export class AmpComponent implements OnInit, OnDestroy {
     }
   ];
   defaultCabinet = this.cabinets[0];
-  readonly selectedModel = signal(this.defaultCabinet);
+  protected readonly selectedModel = signal(this.defaultCabinet);
+  protected readonly classes = computed(() => {
+    const theme = `theme-${this.selectedModel().theme}`;
 
-  readonly config = input<CabinetInfo>(undefined);
+    return {
+      inputs: `inputs ${theme}`,
+      plate: `plate ${theme}`,
+      master: `master ${theme}`,
+      gain: `gain ${theme}`,
+      bass: `bass ${theme}`,
+      mid: `mid ${theme}`,
+      treble: `treble ${theme}`
+    };
+  });
+
+  protected readonly config = input.required<CabinetInfo>();
   private appliedConfig: CabinetInfo | undefined;
 
   constructor() {
     effect(() => {
       const config = this.config();
 
-      if (!(config && this.effect) || config === this.appliedConfig) {
+      if (!this.effect || config === this.appliedConfig) {
         return;
       }
 
@@ -163,10 +177,8 @@ export class AmpComponent implements OnInit, OnDestroy {
     this.manager.addEffect(this.effect, true);
 
     const config = this.config();
-    if (config) {
-      this.appliedConfig = config;
-      this.setupConfig(config);
-    }
+    this.appliedConfig = config;
+    this.setupConfig(config);
   }
 
   ngOnDestroy() {

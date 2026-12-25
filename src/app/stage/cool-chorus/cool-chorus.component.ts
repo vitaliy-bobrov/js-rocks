@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-cool-chorus',
+  host: { class: 'pedal' },
   templateUrl: './cool-chorus.component.html',
   styleUrls: ['./cool-chorus.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class CoolChorusComponent
   implements OnInit, OnDestroy, PedalComponent<ChorusSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -42,7 +39,7 @@ export class CoolChorusComponent
     active: false
   };
 
-  effect: Chorus;
+  protected effect: Chorus;
 
   private readonly effectController: PedalEffectController;
 

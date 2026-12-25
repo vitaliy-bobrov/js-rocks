@@ -1,4 +1,4 @@
-import { Component, HostBinding, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { Effect } from '@audio/effects/effect';
 import type { Active } from '@audio/interfaces/active.interface';
 import { LargeSwitchComponent } from '../large-switch/large-switch.component';
@@ -6,6 +6,7 @@ import { PedalDescriptor } from '../pedal.interface';
 
 @Component({
   selector: 'jsr-pedal-switch',
+  host: { class: 'switch' },
   template: `
     <jsr-large-switch
       [attr.center]="center() ? '' : null"
@@ -30,12 +31,9 @@ import { PedalDescriptor } from '../pedal.interface';
   imports: [LargeSwitchComponent]
 })
 export class PedalSwitchComponent {
-  @HostBinding('class.switch')
-  switchClass = true;
+  protected readonly info = input.required<PedalDescriptor>();
 
-  readonly info = input<PedalDescriptor>(undefined);
+  protected readonly effect = input.required<Effect<Active>>();
 
-  readonly effect = input<Effect<Active>>(undefined);
-
-  readonly center = input(false);
+  protected readonly center = input(false);
 }

@@ -37,7 +37,7 @@ describe('PresetNameDialogComponent', () => {
 
   it('should create with dialog data', () => {
     expect(component).toBeTruthy();
-    expect(component.data.name).toBe('Rock');
+    expect(component['data'].name).toBe('Rock');
   });
 
   it('should render dialog title', () => {

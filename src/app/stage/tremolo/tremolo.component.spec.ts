@@ -64,8 +64,8 @@ describe('TremoloComponent', () => {
   });
 
   it('should create a tremolo effect with the component settings', () => {
-    expect(component.effect).toBeInstanceOf(Tremolo);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Tremolo);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'jtr-2',
       params: {
         active: false,
@@ -96,7 +96,7 @@ describe('TremoloComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

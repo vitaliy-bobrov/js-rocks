@@ -33,9 +33,9 @@ import { MatDialogActions, MatDialogClose } from '@angular/material/dialog';
   imports: [MatDialogActions, MatButton, MatDialogClose]
 })
 export class DialogActionsComponent {
-  readonly confirmLabel = input('Save');
+  protected readonly confirmLabel = input('Save');
 
-  readonly confirmData = input<unknown>(undefined);
+  protected readonly confirmData = input<unknown>(undefined);
 
   readonly cancelAction = output();
 }

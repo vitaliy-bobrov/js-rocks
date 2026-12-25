@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-phase-pi-by-two',
+  host: { class: 'pedal' },
   templateUrl: './phase-pi-by-two.component.html',
   styleUrls: ['./phase-pi-by-two.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class PhasePiByTwoComponent
   implements OnInit, OnDestroy, PedalComponent<PhaserSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -39,7 +36,7 @@ export class PhasePiByTwoComponent
     active: false
   };
 
-  effect: Phaser;
+  protected effect: Phaser;
 
   private readonly effectController: PedalEffectController;
 

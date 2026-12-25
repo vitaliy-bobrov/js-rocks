@@ -1,4 +1,4 @@
-<div class="inputs theme-{{ selectedModel().theme }}">
+<div [class]="classes().inputs">
   <button
     type="button"
     aria-label="Select cabinet model"
@@ -42,12 +42,12 @@
   </svg:svg>
   }
 </div>
-<div class="plate theme-{{ selectedModel().theme }}">
+<div [class]="classes().plate">
   <section class="volume-controls">
     <jsr-knob
       dots
       silver
-      class="master theme-{{ selectedModel().theme }}"
+      [class]="classes().master"
       label="MASTER"
       [value]="masterVolume()"
       (valueChanged)="updateMasterVolume($event)"
@@ -56,7 +56,7 @@
     <jsr-knob
       dots
       silver
-      class="gain theme-{{ selectedModel().theme }}"
+      [class]="classes().gain"
       label="VOLUME"
       [min]="1"
       [max]="selectedModel().maxVolume"
@@ -70,7 +70,7 @@
     <jsr-knob
       dots
       silver
-      class="bass theme-{{ selectedModel().theme }}"
+      [class]="classes().bass"
       label="BASS"
       units="dB"
       [min]="-12"
@@ -84,7 +84,7 @@
     <jsr-knob
       dots
       silver
-      class="mid theme-{{ selectedModel().theme }}"
+      [class]="classes().mid"
       label="MID"
       units="dB"
       [min]="-12"
@@ -98,7 +98,7 @@
     <jsr-knob
       dots
       silver
-      class="treble theme-{{ selectedModel().theme }}"
+      [class]="classes().treble"
       label="TREBLE"
       units="dB"
       [min]="-12"

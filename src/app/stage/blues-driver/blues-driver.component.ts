@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-blues-driver',
+  host: { class: 'pedal' },
   templateUrl: './blues-driver.component.html',
   styleUrls: ['./blues-driver.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class BluesDriverComponent
   implements OnInit, OnDestroy, PedalComponent<DistortionSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -39,7 +36,7 @@ export class BluesDriverComponent
     active: false
   };
 
-  effect: Distortion;
+  protected effect: Distortion;
 
   private readonly effectController: PedalEffectController;
 

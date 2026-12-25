@@ -92,7 +92,7 @@ describe('AppComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
-    expect(component.showIcons()).toBe(true);
+    expect(component['showIcons']()).toBe(true);
     expect(iconRegistry.addSvgIcon).toHaveBeenCalledTimes(expectedIcons.length);
     expect(sanitizer.bypassSecurityTrustResourceUrl).toHaveBeenCalledTimes(
       expectedIcons.length
@@ -113,7 +113,7 @@ describe('AppComponent', () => {
 
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.showIcons()).toBe(false);
+    expect(fixture.componentInstance['showIcons']()).toBe(false);
   });
 
   it('skips analytics and updates on the server in production', () => {

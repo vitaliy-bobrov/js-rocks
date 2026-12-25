@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-delay',
+  host: { class: 'pedal' },
   templateUrl: './delay.component.html',
   styleUrls: ['./delay.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class DelayComponent
   implements OnInit, OnDestroy, PedalComponent<DelaySettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -39,7 +36,7 @@ export class DelayComponent
     active: false
   };
 
-  effect: Delay;
+  protected effect: Delay;
 
   private readonly effectController: PedalEffectController;
 

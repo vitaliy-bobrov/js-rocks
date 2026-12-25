@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-overdrive',
+  host: { class: 'pedal' },
   templateUrl: './overdrive.component.html',
   styleUrls: ['./overdrive.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class OverdriveComponent
   implements OnInit, OnDestroy, PedalComponent<DistortionSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -39,7 +36,7 @@ export class OverdriveComponent
     active: false
   };
 
-  effect: Distortion;
+  protected effect: Distortion;
 
   private readonly effectController: PedalEffectController;
 

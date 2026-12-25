@@ -63,8 +63,8 @@ describe('LemonSqueezeComponent', () => {
   });
 
   it('should create a compressor effect with the component settings', () => {
-    expect(component.effect).toBeInstanceOf(Compressor);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Compressor);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'jcp-1',
       params: {
         active: false,
@@ -95,7 +95,7 @@ describe('LemonSqueezeComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

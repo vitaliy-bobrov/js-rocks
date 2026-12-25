@@ -63,7 +63,7 @@ describe('DsOneComponent', () => {
 
   it('should create a distortion effect with the component settings', () => {
     const tunings = (
-      component.effect as unknown as {
+      component['effect'] as unknown as {
         tunings: {
           curveType: string;
           preFilterRange: [number, number];
@@ -74,8 +74,8 @@ describe('DsOneComponent', () => {
       }
     ).tunings;
 
-    expect(component.effect).toBeInstanceOf(Distortion);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Distortion);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'jds-1',
       params: {
         active: false,
@@ -111,7 +111,7 @@ describe('DsOneComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

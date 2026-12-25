@@ -27,7 +27,7 @@ import { StompboxComponent } from '../stompbox/stompbox.component';
   imports: [StompboxComponent]
 })
 export class PedalShellComponent {
-  readonly boss = input(true);
+  protected readonly boss = input(true);
 
   readonly remove = output();
 }

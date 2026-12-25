@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -14,6 +13,7 @@ import type { PedalComponent, PedalDescriptor } from '../pedal.interface';
 
 @Component({
   selector: 'jsr-dynamic-pedal',
+  host: { class: 'pedal' },
   template: '',
   styleUrls: ['./dynamic-pedal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -24,12 +24,9 @@ export class DynamicPedalComponent
   private manager = inject(AudioContextManager);
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
   readonly remove = output();
 
-  effect: Effect<Active>;
+  protected effect: Effect<Active>;
 
   params: unknown = {
     active: false

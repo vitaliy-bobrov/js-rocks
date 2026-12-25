@@ -40,7 +40,7 @@ describe('WapUrlDialogComponent', () => {
 
   it('should create with dialog data', () => {
     expect(component).toBeTruthy();
-    expect(component.data).toEqual(data);
+    expect(component['data']).toEqual(data);
   });
 
   it('should render dialog title', () => {

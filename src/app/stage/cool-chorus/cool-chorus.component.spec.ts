@@ -65,10 +65,10 @@ describe('CoolChorusComponent', () => {
   });
 
   it('should create a chorus effect with the component settings', () => {
-    const snapshot = component.effect.takeSnapshot();
-    const type = (component.effect as unknown as { type?: string }).type;
+    const snapshot = component['effect'].takeSnapshot();
+    const type = (component['effect'] as unknown as { type?: string }).type;
 
-    expect(component.effect).toBeInstanceOf(Chorus);
+    expect(component['effect']).toBeInstanceOf(Chorus);
     expect(snapshot.model).toBe('jch-1');
     expect(snapshot.params).toMatchObject({
       active: false,
@@ -101,7 +101,7 @@ describe('CoolChorusComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

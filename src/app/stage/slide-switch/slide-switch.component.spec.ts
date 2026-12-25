@@ -21,6 +21,8 @@ describe('SlideSwitchComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SlideSwitchComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('options', []);
+    fixture.componentRef.setInput('group', 'switch-test');
     fixture.detectChanges();
   });
 

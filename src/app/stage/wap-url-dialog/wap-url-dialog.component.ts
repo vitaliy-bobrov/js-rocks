@@ -33,7 +33,7 @@ export interface WapData {
 })
 export class WapUrlDialogComponent {
   dialogRef = inject<MatDialogRef<WapUrlDialogComponent>>(MatDialogRef);
-  data = inject<WapData>(MAT_DIALOG_DATA);
+  protected data = inject<WapData>(MAT_DIALOG_DATA);
 
   onCancel() {
     this.dialogRef.close();

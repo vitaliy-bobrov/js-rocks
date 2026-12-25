@@ -63,11 +63,11 @@ describe('PhasePiByTwoComponent', () => {
   });
 
   it('should create a phaser effect with the component settings', () => {
-    const filters = (component.effect as unknown as { filters: unknown[] })
+    const filters = (component['effect'] as unknown as { filters: unknown[] })
       .filters;
 
-    expect(component.effect).toBeInstanceOf(Phaser);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Phaser);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'js-phase-pi-by-2',
       params: {
         active: false,
@@ -98,7 +98,7 @@ describe('PhasePiByTwoComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

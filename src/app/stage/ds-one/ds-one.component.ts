@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-ds-one',
+  host: { class: 'pedal' },
   templateUrl: './ds-one.component.html',
   styleUrls: ['./ds-one.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class DsOneComponent
   implements OnInit, OnDestroy, PedalComponent<DistortionSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -39,7 +36,7 @@ export class DsOneComponent
     active: false
   };
 
-  effect: Distortion;
+  protected effect: Distortion;
 
   private readonly effectController: PedalEffectController;
 

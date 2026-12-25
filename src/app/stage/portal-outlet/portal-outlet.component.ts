@@ -23,7 +23,7 @@ export class PortalOutletComponent implements AfterViewInit, OnDestroy {
   private injector = inject(Injector);
   private appRef = inject(ApplicationRef);
 
-  readonly container = input<string>(undefined);
+  protected readonly container = input<string>(undefined);
 
   private portalHost: PortalOutlet;
 

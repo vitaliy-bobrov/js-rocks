@@ -2,8 +2,6 @@ import type { ElementRef } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
-  HostListener,
   input,
   output,
   viewChildren
@@ -16,26 +14,28 @@ export interface SwitchOption {
 
 @Component({
   selector: 'jsr-slide-switch',
+  host: {
+    '[attr.tabindex]': '0',
+    '(focus)': 'onFocus()',
+    '(keyup.arrowup)': 'selectPrev()',
+    '(keyup.arrowdown)': 'selectNext()'
+  },
   templateUrl: './slide-switch.component.html',
   styleUrls: ['./slide-switch.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: []
 })
 export class SlideSwitchComponent {
-  @HostBinding('attr.tabindex')
-  tabIndex = '0';
+  protected readonly options = input.required<SwitchOption[]>();
 
-  readonly options = input<SwitchOption[]>(undefined);
+  protected readonly group = input.required<string>();
 
-  readonly group = input<string>(undefined);
-
-  readonly value = input<string>(undefined);
+  protected readonly value = input<string>(undefined);
 
   readonly valueChanged = output<string>();
 
   readonly controls = viewChildren<ElementRef<HTMLLabelElement>>('control');
 
-  @HostListener('focus')
   onFocus() {
     const controls = this.controls();
     if (!controls.length) {
@@ -46,7 +46,6 @@ export class SlideSwitchComponent {
     controls[index].nativeElement.focus();
   }
 
-  @HostListener('keyup.arrowup')
   selectPrev() {
     const currentIndex = this.selectedIndex();
 
@@ -56,7 +55,6 @@ export class SlideSwitchComponent {
     }
   }
 
-  @HostListener('keyup.arrowdown')
   selectNext() {
     const currentIndex = this.selectedIndex();
 

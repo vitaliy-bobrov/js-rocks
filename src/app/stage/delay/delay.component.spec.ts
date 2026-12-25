@@ -63,13 +63,13 @@ describe('DelayComponent', () => {
 
   it('should create a delay effect with the component settings', () => {
     const preDelayLP = (
-      component.effect as unknown as {
+      component['effect'] as unknown as {
         preDelayLP: { frequency: { value: number } };
       }
     ).preDelayLP;
 
-    expect(component.effect).toBeInstanceOf(Delay);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Delay);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'jdm-2',
       params: {
         active: false,
@@ -100,7 +100,7 @@ describe('DelayComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

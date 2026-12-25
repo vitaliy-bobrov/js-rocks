@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output,
   signal
@@ -22,6 +21,7 @@ interface ReverbConvolver extends SwitchOption {
 
 @Component({
   selector: 'jsr-reverb',
+  host: { class: 'pedal' },
   templateUrl: './reverb.component.html',
   styleUrls: ['./reverb.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +32,6 @@ export class ReverbComponent
 {
   private manager = inject(AudioContextManager);
   private convolverService = inject(ConvolverService);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -48,9 +45,9 @@ export class ReverbComponent
     type: 'Hall'
   };
 
-  effect: Reverb;
+  protected effect: Reverb;
 
-  types: ReverbConvolver[] = [
+  protected readonly types: ReverbConvolver[] = [
     {
       label: 'Spring',
       value: 'reverb/spring.wav',
@@ -77,7 +74,7 @@ export class ReverbComponent
       gain: 6
     }
   ];
-  readonly selectedType = signal(this.types[3]);
+  protected readonly selectedType = signal(this.types[3]);
   private readonly effectController: PedalEffectController;
 
   constructor() {

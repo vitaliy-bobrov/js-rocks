@@ -26,25 +26,25 @@ describe('SevenSegmentLcdComponent', () => {
   it('should normalize uppercase symbol', () => {
     fixture.componentRef.setInput('symbol', 'A');
 
-    expect(component.normalizedSymbol()).toBe(0b1111110);
+    expect(component['normalizedSymbol']()).toBe(0b1111110);
   });
 
   it('should resolve lowercase symbol', () => {
     fixture.componentRef.setInput('symbol', 'g');
 
-    expect(component.normalizedSymbol()).toBe(0b1101011);
+    expect(component['normalizedSymbol']()).toBe(0b1101011);
   });
 
   it('should clear normalized symbol for unknown symbol', () => {
     fixture.componentRef.setInput('symbol', 'z');
 
-    expect(component.normalizedSymbol()).toBeUndefined();
+    expect(component['normalizedSymbol']()).toBeUndefined();
   });
 
   it('should clear normalized symbol for null symbol', () => {
     fixture.componentRef.setInput('symbol', null);
 
-    expect(component.normalizedSymbol()).toBeUndefined();
+    expect(component['normalizedSymbol']()).toBeUndefined();
   });
 
   it('should activate segments through the bit mask pipe', () => {

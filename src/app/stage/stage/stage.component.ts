@@ -4,7 +4,6 @@ import type { ComponentRef, OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   inject,
   signal
 } from '@angular/core';
@@ -44,6 +43,7 @@ import { PickByPropPipe } from './pick-by-prop.pipe';
 
 @Component({
   selector: 'jsr-stage',
+  host: { '(window:keyup)': 'handlePresetShortcut($event)' },
   templateUrl: './stage.component.html',
   styleUrls: ['./stage.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,32 +79,32 @@ export class StageComponent implements OnInit, OnDestroy {
   /**
    * Whether the audio stream source is currently active.
    */
-  readonly isLinePlugged = signal(false);
+  protected readonly isLinePlugged = signal(false);
 
   /**
    * Current stage amp and pedals configurations.
    */
-  readonly config = signal<Preset>(undefined);
+  protected readonly config = signal<Preset>(undefined);
 
   /**
    * Currently selected preset id, empty for default preset.
    */
-  readonly selectedPresetId = signal('');
+  protected readonly selectedPresetId = signal('');
 
   /**
    * Previously saved user presets.
    */
-  readonly presets = signal<PresetInfo[]>([]);
+  protected readonly presets = signal<PresetInfo[]>([]);
 
-  readonly activeInputDevice = this.manager.activeInput;
-  readonly activeOutputDevice = this.manager.activeOutput;
-  readonly inputDevices = this.manager.inputDevices;
-  readonly outputDevices = this.manager.outputDevices;
+  protected readonly activeInputDevice = this.manager.activeInput;
+  protected readonly activeOutputDevice = this.manager.activeOutput;
+  protected readonly inputDevices = this.manager.inputDevices;
+  protected readonly outputDevices = this.manager.outputDevices;
 
   /**
    * Effect types used to group pedals.
    */
-  readonly effectTypes = [
+  protected readonly effectTypes = [
     'Tuner',
     'Compressor',
     'Overdrive',
@@ -120,7 +120,7 @@ export class StageComponent implements OnInit, OnDestroy {
   /**
    * All available pedals meta data.
    */
-  readonly availablePedals: PedalDescriptor[] = [
+  protected readonly availablePedals: PedalDescriptor[] = [
     {
       id: 'jtu-3',
       type: 'Tuner',
@@ -236,7 +236,6 @@ export class StageComponent implements OnInit, OnDestroy {
     void this.manager.changeOutputDevice(event.value as string);
   }
 
-  @HostListener('window:keyup', ['$event'])
   handlePresetShortcut(event: KeyboardEvent): void {
     const id = this.presetKeyMap[event.key];
 

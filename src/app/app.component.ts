@@ -41,9 +41,9 @@ export class AppComponent implements OnInit {
   private router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
 
-  readonly drawer = viewChild(MatDrawer);
+  protected readonly drawer = viewChild(MatDrawer);
 
-  readonly showIcons = signal(true);
+  protected readonly showIcons = signal(true);
 
   constructor() {
     const iconRegistry = this.iconRegistry;

@@ -7,8 +7,6 @@ import {
   DOCUMENT,
   ElementRef,
   effect,
-  HostBinding,
-  HostListener,
   inject,
   input,
   output,
@@ -20,6 +18,11 @@ import { ValueLabelPipe } from './value-label.pipe';
 
 @Component({
   selector: 'jsr-knob',
+  host: {
+    '[attr.tabindex]': '0',
+    '(focus)': 'onFocus()',
+    '(mousewheel)': 'onMouseWheel($event)'
+  },
   templateUrl: './knob.component.html',
   styleUrls: ['./knob.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,58 +32,55 @@ export class KnobComponent implements AfterViewInit, OnDestroy {
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
   private document = inject<Document>(DOCUMENT);
 
-  @HostBinding('attr.tabindex')
-  tabIndex = '0';
-
   /**
    * Label used for the knob.
    */
-  readonly label = input('Knob');
+  protected readonly label = input('Knob');
 
   /**
    * Label position - 'top' or 'bottom'.
    */
-  readonly labelPosition = input<'top' | 'bottom'>('bottom');
+  protected readonly labelPosition = input<'top' | 'bottom'>('bottom');
 
   /**
    * Units used for value in tooltip.
    */
-  readonly units = input('');
+  protected readonly units = input('');
 
   /**
    * Whether tooltip should show +/- sign for value.
    */
-  readonly showValueSign = input(false);
+  protected readonly showValueSign = input(false);
 
   /**
    * Minimum value.
    */
-  readonly min = input(0);
+  protected readonly min = input(0);
 
   /**
    * Maximum value.
    */
-  readonly max = input(1);
+  protected readonly max = input(1);
 
   /**
    * Value change step.
    */
-  readonly step = input(0.01);
+  protected readonly step = input(0.01);
 
   /**
    * Knob value.
    */
-  readonly value = input(0);
+  protected readonly value = input(0);
 
   /**
    * Minimum value knob degree [0, 360].
    */
-  readonly startDegree = input(-135);
+  protected readonly startDegree = input(-135);
 
   /**
    * Maximum value knob degree [0, 360].
    */
-  readonly endDegree = input(135);
+  protected readonly endDegree = input(135);
 
   readonly valueChanged = output<number>();
 
@@ -175,12 +175,10 @@ export class KnobComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  @HostListener('focus')
   onFocus() {
     this.control().nativeElement.focus();
   }
 
-  @HostListener('mousewheel', ['$event'])
   onMouseWheel(event: WheelEvent) {
     event.stopPropagation();
     event.preventDefault();

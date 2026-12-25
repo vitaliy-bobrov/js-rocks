@@ -2,8 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostBinding,
-  HostListener,
   input,
   output,
   viewChild
@@ -13,24 +11,21 @@ import { LedComponent } from '../led/led.component';
 
 @Component({
   selector: 'jsr-small-switch',
+  host: { '[attr.tabindex]': '0', '(focus)': 'onFocus()' },
   templateUrl: './small-switch.component.html',
   styleUrls: ['./small-switch.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LedComponent]
 })
 export class SmallSwitchComponent {
-  @HostBinding('attr.tabindex')
-  tabIndex = '0';
+  protected readonly active = input(false);
 
-  readonly active = input(false);
-
-  readonly showLed = input(true);
+  protected readonly showLed = input(true);
 
   readonly switch = output();
 
   readonly control = viewChild<ElementRef<HTMLButtonElement>>('control');
 
-  @HostListener('focus')
   onFocus() {
     this.control().nativeElement.focus();
   }

@@ -38,9 +38,9 @@ describe('LargeSwitchComponent', () => {
   });
 
   it('should have default inputs', () => {
-    expect(component.name()).toBe('Effect');
-    expect(component.model()).toBe('JE-0');
-    expect(component.active()).toBe(false);
+    expect(component['name']()).toBe('Effect');
+    expect(component['model']()).toBe('JE-0');
+    expect(component['active']()).toBe(false);
   });
 
   it('should reflect active state in aria-pressed', async () => {

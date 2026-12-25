@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-tremolo',
+  host: { class: 'pedal' },
   templateUrl: './tremolo.component.html',
   styleUrls: ['./tremolo.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class TremoloComponent
   implements OnInit, OnDestroy, PedalComponent<TremoloSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -41,7 +38,7 @@ export class TremoloComponent
     type: 'trapezoid'
   };
 
-  effect: Tremolo;
+  protected effect: Tremolo;
 
   private readonly effectController: PedalEffectController;
 

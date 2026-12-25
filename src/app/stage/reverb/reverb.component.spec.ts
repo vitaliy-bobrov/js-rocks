@@ -76,11 +76,11 @@ describe('ReverbComponent', () => {
   it('should create a reverb effect for the configured type', () => {
     fixture.detectChanges();
 
-    expect(component.effect).toBeInstanceOf(Reverb);
-    expect(component.selectedType()).toBe(component.types[2]);
-    expect(component.selectedType().label).toBe('Hall');
+    expect(component['effect']).toBeInstanceOf(Reverb);
+    expect(component['selectedType']()).toBe(component['types'][2]);
+    expect(component['selectedType']().label).toBe('Hall');
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'jrv-6',
       params: {
         active: false,
@@ -94,14 +94,14 @@ describe('ReverbComponent', () => {
 
   it('should switch to another reverb type', () => {
     fixture.detectChanges();
-    const updateSpy = jest.spyOn(component.effect, 'updateConvolver');
+    const updateSpy = jest.spyOn(component['effect'], 'updateConvolver');
     const ir = Promise.resolve({} as AudioBuffer);
     loadIR.mockReturnValue(ir);
 
     component.switchType('reverb/plate.wav');
 
-    expect(component.selectedType()).toBe(component.types[1]);
-    expect(component.selectedType().label).toBe('Plate');
+    expect(component['selectedType']()).toBe(component['types'][1]);
+    expect(component['selectedType']().label).toBe('Plate');
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'reverb/plate.wav'
@@ -114,8 +114,8 @@ describe('ReverbComponent', () => {
 
     component.switchType('reverb/unknown.wav');
 
-    expect(component.selectedType()).toBe(component.types[2]);
-    expect(component.selectedType().label).toBe('Hall');
+    expect(component['selectedType']()).toBe(component['types'][2]);
+    expect(component['selectedType']().label).toBe('Hall');
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
       'reverb/unknown.wav'
@@ -126,7 +126,7 @@ describe('ReverbComponent', () => {
     component.params.type = 'Unknown';
     fixture.detectChanges();
 
-    expect(component.selectedType()).toBe(component.types[2]);
+    expect(component['selectedType']()).toBe(component['types'][2]);
     expect(loadIR).toHaveBeenCalledWith(manager.context, 'reverb/hall.wav');
   });
 
@@ -153,7 +153,7 @@ describe('ReverbComponent', () => {
 
   it('should detach and dispose the effect on destroy', () => {
     fixture.detectChanges();
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

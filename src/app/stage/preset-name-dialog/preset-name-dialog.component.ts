@@ -32,7 +32,7 @@ export interface DialogData {
 })
 export class PresetNameDialogComponent {
   dialogRef = inject<MatDialogRef<PresetNameDialogComponent>>(MatDialogRef);
-  data = inject<DialogData>(MAT_DIALOG_DATA);
+  protected data = inject<DialogData>(MAT_DIALOG_DATA);
 
   onCancel() {
     this.dialogRef.close();

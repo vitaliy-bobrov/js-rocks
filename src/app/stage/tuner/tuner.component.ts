@@ -3,7 +3,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -19,6 +18,7 @@ import { PitchClassNamePipe } from './pitch-class-name.pipe';
 
 @Component({
   selector: 'jsr-tuner',
+  host: { class: 'pedal' },
   templateUrl: './tuner.component.html',
   styleUrls: ['./tuner.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,9 +35,6 @@ export class TunerComponent
 {
   private manager = inject(AudioContextManager);
 
-  @HostBinding('class.pedal')
-  pedalClassName = true;
-
   readonly remove = output();
 
   info: PedalDescriptor;
@@ -46,7 +43,7 @@ export class TunerComponent
     active: false
   };
 
-  effect: Tuner;
+  protected effect: Tuner;
 
   private readonly effectController: PedalEffectController;
 

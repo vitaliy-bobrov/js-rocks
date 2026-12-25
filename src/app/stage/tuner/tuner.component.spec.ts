@@ -60,8 +60,8 @@ describe('TunerComponent', () => {
   });
 
   it('should create a tuner effect with the component settings', () => {
-    expect(component.effect).toBeInstanceOf(Tuner);
-    expect(component.effect.takeSnapshot()).toEqual({
+    expect(component['effect']).toBeInstanceOf(Tuner);
+    expect(component['effect'].takeSnapshot()).toEqual({
       model: 'jtu-3',
       params: {
         active: false
@@ -70,7 +70,7 @@ describe('TunerComponent', () => {
   });
 
   it('should start with an empty note', () => {
-    const note: Note = component.effect.note;
+    const note: Note = component['effect'].note;
 
     expect(note).toEqual({
       symbol: '',
@@ -99,7 +99,7 @@ describe('TunerComponent', () => {
   });
 
   it('should detach and dispose the effect on destroy', () => {
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();

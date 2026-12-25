@@ -41,6 +41,17 @@ describe('AmpComponent', () => {
     fixture = TestBed.createComponent(AmpComponent);
     component = fixture.componentInstance;
     element = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('config', {
+      model: 'Captain 1960',
+      params: {
+        active: true,
+        bass: 0,
+        mid: 0,
+        treble: 0,
+        gain: 4,
+        volume: 1
+      }
+    });
   });
 
   afterEach(() => {
@@ -56,13 +67,13 @@ describe('AmpComponent', () => {
   it('should create a cabinet effect for the default cabinet', () => {
     fixture.detectChanges();
 
-    expect(component.effect).toBeInstanceOf(Cabinet);
-    expect(component.selectedModel()).toBe(component.defaultCabinet);
+    expect(component['effect']).toBeInstanceOf(Cabinet);
+    expect(component['selectedModel']()).toBe(component.defaultCabinet);
     expect(loadIR).toHaveBeenCalledWith(
       manager.context,
       'cabinet/captain_1960.wav'
     );
-    expect(manager.addEffect).toHaveBeenCalledWith(component.effect, true);
+    expect(manager.addEffect).toHaveBeenCalledWith(component['effect'], true);
   });
 
   it('should apply the config when it is provided on init', () => {
@@ -80,9 +91,9 @@ describe('AmpComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.selectedModel()).toBe(component.cabinets[2]);
-    expect(component.selectedModel().model).toBe('Bassman');
-    expect(component.effect.takeSnapshot().params).toMatchObject({
+    expect(component['selectedModel']()).toBe(component['cabinets'][2]);
+    expect(component['selectedModel']().model).toBe('Bassman');
+    expect(component['effect'].takeSnapshot().params).toMatchObject({
       active: true,
       bass: 2,
       mid: 3,
@@ -103,8 +114,8 @@ describe('AmpComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.selectedModel()).toBe(component.defaultCabinet);
-    expect(component.effect.takeSnapshot().params).toMatchObject({
+    expect(component['selectedModel']()).toBe(component.defaultCabinet);
+    expect(component['effect'].takeSnapshot().params).toMatchObject({
       active: false,
       bass: 0,
       mid: 0,
@@ -124,14 +135,14 @@ describe('AmpComponent', () => {
 
   it('should switch the cabinet and update the convolver', () => {
     fixture.detectChanges();
-    const updateSpy = jest.spyOn(component.effect, 'updateConvolver');
+    const updateSpy = jest.spyOn(component['effect'], 'updateConvolver');
     const ir = Promise.resolve({} as AudioBuffer);
     loadIR.mockReturnValue(ir);
-    const cabinet = component.cabinets[2];
+    const cabinet = component['cabinets'][2];
 
     component.selectCabinet(cabinet);
 
-    expect(component.selectedModel()).toBe(cabinet);
+    expect(component['selectedModel']()).toBe(cabinet);
     expect(loadIR).toHaveBeenLastCalledWith(manager.context, cabinet.path);
     expect(updateSpy).toHaveBeenCalledWith(
       ir,
@@ -160,8 +171,8 @@ describe('AmpComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(selectSpy).toHaveBeenCalledWith(component.cabinets[3]);
-    expect(component.selectedModel()).toBe(component.cabinets[3]);
+    expect(selectSpy).toHaveBeenCalledWith(component['cabinets'][3]);
+    expect(component['selectedModel']()).toBe(component['cabinets'][3]);
     expect(manager.master).toBe(0.6);
     expect(loadIR).toHaveBeenLastCalledWith(
       manager.context,
@@ -190,8 +201,8 @@ describe('AmpComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(selectSpy).toHaveBeenCalledWith(component.cabinets[2]);
-    expect(component.effect.takeSnapshot().params).toMatchObject({
+    expect(selectSpy).toHaveBeenCalledWith(component['cabinets'][2]);
+    expect(component['effect'].takeSnapshot().params).toMatchObject({
       active: true,
       bass: 2,
       mid: 3,
@@ -202,7 +213,7 @@ describe('AmpComponent', () => {
 
   it('should remove and dispose the cabinet effect on destroy', () => {
     fixture.detectChanges();
-    const effect = component.effect;
+    const effect = component['effect'];
     const disposeSpy = jest.spyOn(effect, 'dispose');
 
     fixture.destroy();
@@ -213,7 +224,7 @@ describe('AmpComponent', () => {
 
   it('should render the selected cabinet', () => {
     fixture.detectChanges();
-    component.selectCabinet(component.cabinets[4]);
+    component.selectCabinet(component['cabinets'][4]);
     fixture.detectChanges();
 
     expect(element.textContent).toContain('Franklin');

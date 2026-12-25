@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-lemon-squeeze',
+  host: { class: 'pedal' },
   templateUrl: './lemon-squeeze.component.html',
   styleUrls: ['./lemon-squeeze.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class LemonSqueezeComponent
   implements OnInit, OnDestroy, PedalComponent<CompressorSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -40,7 +37,7 @@ export class LemonSqueezeComponent
     active: false
   };
 
-  effect: Compressor;
+  protected effect: Compressor;
 
   private readonly effectController: PedalEffectController;
 

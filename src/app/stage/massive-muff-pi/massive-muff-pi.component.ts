@@ -2,7 +2,6 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  HostBinding,
   inject,
   output
 } from '@angular/core';
@@ -15,6 +14,7 @@ import { PEDAL_UI_IMPORTS } from '../pedal-ui-imports';
 
 @Component({
   selector: 'jsr-massive-muff-pi',
+  host: { class: 'pedal' },
   templateUrl: './massive-muff-pi.component.html',
   styleUrls: ['./massive-muff-pi.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,6 @@ export class MassiveMuffPiComponent
   implements OnInit, OnDestroy, PedalComponent<MuffSettings>
 {
   private manager = inject(AudioContextManager);
-
-  @HostBinding('class.pedal')
-  pedalClassName = true;
 
   readonly remove = output();
 
@@ -39,7 +36,7 @@ export class MassiveMuffPiComponent
     active: false
   };
 
-  effect: Muff;
+  protected effect: Muff;
 
   private readonly effectController: PedalEffectController;
 

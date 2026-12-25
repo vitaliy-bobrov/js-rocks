@@ -176,10 +176,10 @@ describe('StageComponent', () => {
 
     const component = createComponent();
 
-    expect(component.presets()).toBe(presets);
-    expect(component.selectedPresetId()).toBe('preset-1');
-    expect(component.config().cabinet).not.toBe(originalCabinet);
-    expect(component.config().cabinet).toEqual(originalCabinet);
+    expect(component['presets']()).toBe(presets);
+    expect(component['selectedPresetId']()).toBe('preset-1');
+    expect(component['config']().cabinet).not.toBe(originalCabinet);
+    expect(component['config']().cabinet).toEqual(originalCabinet);
   });
 
   it('exposes the manager devices', () => {
@@ -187,8 +187,8 @@ describe('StageComponent', () => {
     manager.inputDevices.set([{ id: 'mic-1', label: 'USB Mic' }]);
     manager.outputDevices.set([{ id: 'speaker-1', label: 'Main Output' }]);
 
-    const inputs = component.inputDevices();
-    const outputs = component.outputDevices();
+    const inputs = component['inputDevices']();
+    const outputs = component['outputDevices']();
 
     expect(inputs).toEqual([{ id: 'mic-1', label: 'USB Mic' }]);
     expect(outputs).toEqual([{ id: 'speaker-1', label: 'Main Output' }]);
@@ -226,18 +226,18 @@ describe('StageComponent', () => {
 
     component.toggleLineConnection();
 
-    expect(component.isLinePlugged()).toBe(true);
+    expect(component['isLinePlugged']()).toBe(true);
     expect(manager.plugLineIn).toHaveBeenCalledTimes(1);
     expect(manager.unplugLineIn).not.toHaveBeenCalled();
   });
 
   it('unplugs the line in when toggled off', () => {
     const component = createComponent();
-    component.isLinePlugged.set(true);
+    component['isLinePlugged'].set(true);
 
     component.toggleLineConnection();
 
-    expect(component.isLinePlugged()).toBe(false);
+    expect(component['isLinePlugged']()).toBe(false);
     expect(manager.unplugLineIn).toHaveBeenCalledTimes(1);
     expect(manager.plugLineIn).not.toHaveBeenCalled();
   });
@@ -247,8 +247,8 @@ describe('StageComponent', () => {
     const pedalA: EffectInfo = { model: 'a', params: { active: true } };
     const pedalB: EffectInfo = { model: 'b', params: { active: true } };
     const pedalC: EffectInfo = { model: 'c', params: { active: true } };
-    component.config.set({
-      ...component.config(),
+    component['config'].set({
+      ...component['config'](),
       pedals: [pedalA, pedalB, pedalC]
     });
     const event: NgsgOrderChange<EffectInfo> = {
@@ -258,7 +258,7 @@ describe('StageComponent', () => {
 
     component.dropPedal(event, pedalB);
 
-    expect(component.config().pedals).toEqual([pedalB, pedalA, pedalC]);
+    expect(component['config']().pedals).toEqual([pedalB, pedalA, pedalC]);
     expect(manager.moveEffect).toHaveBeenCalledWith(1, 0);
   });
 
@@ -293,8 +293,8 @@ describe('StageComponent', () => {
       snapshot,
       'Clean Tone'
     );
-    expect(component.presets()).toBe(newPresets);
-    expect(component.selectedPresetId()).toBe('generated-1');
+    expect(component['presets']()).toBe(newPresets);
+    expect(component['selectedPresetId']()).toBe('generated-1');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('generated-1');
   });
 
@@ -377,8 +377,8 @@ describe('StageComponent', () => {
     component.savePreset('Lead');
 
     expect(presetsManager.addPreset).toHaveBeenCalledWith(snapshot, 'Lead');
-    expect(component.presets()).toBe(newPresets);
-    expect(component.selectedPresetId()).toBe('generated-1');
+    expect(component['presets']()).toBe(newPresets);
+    expect(component['selectedPresetId']()).toBe('generated-1');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('generated-1');
     expect(presetsManager.updatePreset).not.toHaveBeenCalled();
   });
@@ -416,9 +416,9 @@ describe('StageComponent', () => {
     component.deletePreset();
 
     expect(presetsManager.removePreset).toHaveBeenCalledWith('preset-1');
-    expect(component.presets()).toBe(remainingPresets);
-    expect(component.selectedPresetId()).toBe('');
-    expect(component.config()).toEqual(defaultPreset);
+    expect(component['presets']()).toBe(remainingPresets);
+    expect(component['selectedPresetId']()).toBe('');
+    expect(component['config']()).toEqual(defaultPreset);
     expect(presetsManager.getCurrentPreset).toHaveBeenCalledTimes(1);
   });
 
@@ -452,9 +452,9 @@ describe('StageComponent', () => {
 
     component.blankPreset();
 
-    expect(component.selectedPresetId()).toBe('');
+    expect(component['selectedPresetId']()).toBe('');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('');
-    expect(component.config()).toEqual(defaultPreset);
+    expect(component['config']()).toEqual(defaultPreset);
     expect(presetsManager.getCurrentPreset).toHaveBeenCalledTimes(1);
   });
 
@@ -466,18 +466,18 @@ describe('StageComponent', () => {
 
     component.activatePreset('preset-3');
 
-    expect(component.selectedPresetId()).toBe('preset-3');
+    expect(component['selectedPresetId']()).toBe('preset-3');
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('preset-3');
-    expect(component.config()).toEqual(activatedPreset);
+    expect(component['config']()).toEqual(activatedPreset);
   });
 
   it('appends a pedal to the configuration', () => {
     const component = createComponent();
-    component.config.set({ ...component.config(), pedals: [] });
+    component['config'].set({ ...component['config'](), pedals: [] });
 
     component.addPedal('jbd-2');
 
-    expect(component.config().pedals).toEqual([
+    expect(component['config']().pedals).toEqual([
       { model: 'jbd-2', params: null }
     ]);
   });
@@ -506,7 +506,7 @@ describe('StageComponent', () => {
     });
     expect(blurSpy).toHaveBeenCalledTimes(1);
     expect(focusSpy).toHaveBeenCalledTimes(1);
-    expect(component.config().pedals).toEqual([
+    expect(component['config']().pedals).toEqual([
       {
         model: 'wap',
         params: null,
@@ -529,7 +529,7 @@ describe('StageComponent', () => {
       width: '320px',
       data: { url: '' }
     });
-    expect(component.config().pedals).toEqual([]);
+    expect(component['config']().pedals).toEqual([]);
   });
 
   it('ignores a wap dialog without a symbol', () => {
@@ -540,7 +540,7 @@ describe('StageComponent', () => {
 
     component.requestWAP();
 
-    expect(component.config().pedals).toEqual([]);
+    expect(component['config']().pedals).toEqual([]);
   });
 
   it('ignores a wap dialog without a url', () => {
@@ -551,7 +551,7 @@ describe('StageComponent', () => {
 
     component.requestWAP();
 
-    expect(component.config().pedals).toEqual([]);
+    expect(component['config']().pedals).toEqual([]);
   });
 
   it('initializes a known pedal descriptor and applies params', () => {
@@ -607,15 +607,15 @@ describe('StageComponent', () => {
       model: 'jch-1',
       params: { active: false }
     };
-    component.config.set({
-      ...component.config(),
+    component['config'].set({
+      ...component['config'](),
       pedals: [pedal, otherPedal]
     });
     component.initPedal(fake.componentRef, pedal);
 
     fake.remove.next();
 
-    expect(component.config().pedals).toEqual([otherPedal]);
+    expect(component['config']().pedals).toEqual([otherPedal]);
     expect(fake.destroy).toHaveBeenCalledTimes(1);
   });
 
@@ -626,13 +626,13 @@ describe('StageComponent', () => {
       model: 'jbd-2',
       params: { active: true }
     };
-    component.config.set({ ...component.config(), pedals: [pedal] });
+    component['config'].set({ ...component['config'](), pedals: [pedal] });
     component.initPedal(fake.componentRef, pedal);
     fake.destroyPedal();
 
     fake.remove.next();
 
-    expect(component.config().pedals).toEqual([pedal]);
+    expect(component['config']().pedals).toEqual([pedal]);
     expect(fake.destroy).not.toHaveBeenCalled();
   });
 
@@ -651,8 +651,8 @@ describe('StageComponent', () => {
     );
 
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('preset-2');
-    expect(component.selectedPresetId()).toBe('preset-2');
-    expect(component.config()).toEqual(activatedPreset);
+    expect(component['selectedPresetId']()).toBe('preset-2');
+    expect(component['config']()).toEqual(activatedPreset);
   });
 
   it('activates the default preset from the zero shortcut', () => {
@@ -670,8 +670,8 @@ describe('StageComponent', () => {
     );
 
     expect(presetsManager.setCurrentPreset).toHaveBeenCalledWith('');
-    expect(component.selectedPresetId()).toBe('');
-    expect(component.config()).toEqual(defaultPreset);
+    expect(component['selectedPresetId']()).toBe('');
+    expect(component['config']()).toEqual(defaultPreset);
   });
 
   it('ignores unmapped shortcut keys', () => {

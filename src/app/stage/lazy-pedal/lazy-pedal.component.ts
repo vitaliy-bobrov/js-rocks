@@ -27,9 +27,9 @@ export class LoadablePedalComponent implements OnDestroy {
   private readonly loaders =
     inject<Record<string, LoadablePedalLoader>>(PEDAL_LOADERS);
 
-  readonly model = input<string>(undefined);
+  protected readonly model = input<string>(undefined);
 
-  readonly show = input(false);
+  protected readonly show = input(false);
 
   readonly init = output<ComponentRef<PedalComponent<unknown>>>();
 

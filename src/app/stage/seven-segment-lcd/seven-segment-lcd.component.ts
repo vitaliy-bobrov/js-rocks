@@ -24,17 +24,17 @@ export class SevenSegmentLcdComponent {
     ['g', 0b1101011]
   ]);
 
-  segmentAMask = 0b1000000;
-  segmentBMask = 0b0100000;
-  segmentCMask = 0b0010000;
-  segmentDMask = 0b0001000;
-  segmentEMask = 0b0000100;
-  segmentFMask = 0b0000010;
-  segmentGMask = 0b0000001;
+  protected readonly segmentAMask = 0b1000000;
+  protected readonly segmentBMask = 0b0100000;
+  protected readonly segmentCMask = 0b0010000;
+  protected readonly segmentDMask = 0b0001000;
+  protected readonly segmentEMask = 0b0000100;
+  protected readonly segmentFMask = 0b0000010;
+  protected readonly segmentGMask = 0b0000001;
 
-  readonly symbol = input<string>(undefined);
+  protected readonly symbol = input<string>(undefined);
 
-  readonly normalizedSymbol = computed(() => {
+  protected readonly normalizedSymbol = computed(() => {
     const value = this.symbol();
     const lowerValue = value ? value.toLowerCase() : value;
     return SevenSegmentLcdComponent.dictionary.get(lowerValue);
